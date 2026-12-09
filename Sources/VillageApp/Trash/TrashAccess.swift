@@ -1,22 +1,27 @@
 import AppKit
+import VillageCore
 
 /// Where the trash is and whether we may look at it.
 ///
-/// `DV_TRASH_DIR=<folder>` (development only) stands in for the trash.
+/// `DV_TRASH_DIR=<folder>[:<folder>...]` (development only) stands in for the trash, the first for ~/.Trash.
 enum TrashAccess {
-    private static let standIn: URL? = ProcessInfo.processInfo.environment["DV_TRASH_DIR"]
-        .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
+    private static let standIn = TrashFolders(standIn: ProcessInfo.processInfo.environment["DV_TRASH_DIR"])
 
-    static var homeTrash: URL {
-        standIn ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash", isDirectory: true)
-    }
+    private static let folders: TrashFolders = standIn ?? {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        return TrashFolders(
+            primary: home.appendingPathComponent(".Trash", isDirectory: true),
+            extras: [home.appendingPathComponent("Library/Mobile Documents/.Trash", isDirectory: true)])   // iCloud
+    }()
 
-    /// `homeTrash` first, then the trash of every mounted local volume, whether or not it exists yet.
-    /// Only touch the others with Full Disk Access: without it macOS asks about each volume.
+    /// The trash that decides whether we have access.
+    static var homeTrash: URL { folders.primary }
+
+    /// `homeTrash` first, then the iCloud trash and the trash of every mounted local volume.
+    /// Only touch the others with Full Disk Access: without it macOS asks the user about them.
     static var trashURLs: [URL] {
-        guard standIn == nil else { return [homeTrash] }
-        return [homeTrash] + localVolumes().map {
-            URL(fileURLWithPath: "\($0)/.Trashes/\(getuid())", isDirectory: true)
+        folders.watched(volumes: standIn == nil ? localVolumes() : []) {
+            FileManager.default.fileExists(atPath: $0.path)
         }
     }
 
@@ -31,9 +36,9 @@ enum TrashAccess {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
     }
 
-    /// Mount points of local, writable volumes. Asks the kernel's mount table, so a disk that does not
+    /// The trash of local, writable volumes, whether or not it exists yet. Asks the kernel's mount table, so a disk that does not
     /// answer cannot hold this up.
-    private static func localVolumes() -> [String] {
+    private static func localVolumes() -> [URL] {
         let count = getfsstat(nil, 0, MNT_NOWAIT)
         guard count > 0 else { return [] }
         var table = Array<statfs>(repeating: .init(), count: Int(count))
@@ -42,7 +47,7 @@ enum TrashAccess {
             let flags = Int32(bitPattern: volume.f_flags)
             guard flags & MNT_LOCAL != 0, flags & (MNT_RDONLY | MNT_DONTBROWSE) == 0 else { return nil }
             let path = withUnsafeBytes(of: volume.f_mntonname) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-            return path.hasPrefix("/Volumes/") ? path : nil
+            return path.hasPrefix("/Volumes/") ? TrashFolders.folder("\(path)/.Trashes/\(getuid())") : nil
         }
     }
 }

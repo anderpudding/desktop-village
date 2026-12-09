@@ -11,7 +11,7 @@ import VillageCore
 ///     DV_DEMO_SKY=<phase>     dawn | day | sunset | night
 ///     DV_DEMO_SNAPSHOT=<path> write a PNG of the scene and quit; with a path ending in "/", a whole set
 ///     DV_DEMO_SIZE=<w>x<h>    screen size in points for the snapshot (default: the main screen)
-///     DV_TRASH_DIR=<folder>   watch this folder instead of the trash (see TrashAccess)
+///     DV_TRASH_DIR=<folder>   watch this folder instead of the trash; several with ":" (see TrashAccess)
 ///     DV_DATA_DIR=<folder>    keep the save here instead of in Application Support (see AppDelegate)
 struct DemoOptions {
     var dropsFiles: Bool

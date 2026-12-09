@@ -62,6 +62,38 @@ private func run(_ sim: inout TownSim, seconds: Double, dt: Double = 0.05,
         #expect(sim.files.count == 25)
     }
 
+    @Test func moreFilesJoinAWaitingBundleOfTheSameCategory() {
+        var sim = TownSim(villagerCount: 1, minX: 0, maxX: 300, seed: 17)
+        let r1 = sim.addToWaitingBundle(category: .art, count: 3)
+        #expect(!r1)   // none yet
+        sim.dropBundle(category: .art, count: 5, landingX: 50)
+        let r2 = sim.addToWaitingBundle(category: .art, count: 3)
+        #expect(r2)    // falling
+        let r3 = sim.addToWaitingBundle(category: .tech, count: 3)
+        #expect(!r3)
+        #expect(sim.files.count == 1)
+        let events = run(&sim, seconds: 300)
+        #expect(events.count == 1)
+        if case .delivered(.art, let n, _) = events.first { #expect(n == 8) } else { Issue.record("not delivered") }
+    }
+
+    /// The villager pulling it would not notice.
+    @Test func filesDoNotJoinABundleOnItsWay() {
+        var sim = TownSim(villagerCount: 1, minX: 0, maxX: 300, seed: 18)
+        sim.dropBundle(category: .art, count: 5, fromX: 50, fromHeight: 0, landingX: 50)
+        for _ in 0..<2000 where !sim.files[0].isCarried { _ = sim.step(dt: 0.05) { _ in 290 } }
+        #expect(sim.files[0].isCarried)
+        let r4 = sim.addToWaitingBundle(category: .art, count: 3)
+        #expect(!r4)
+    }
+
+    @Test func aPlainFileIsNotABundle() {
+        var sim = TownSim(villagerCount: 0, minX: 0, maxX: 300, seed: 19)
+        _ = sim.dropFile(category: .art, fromX: 50, fromHeight: 0, landingX: 50)
+        let r5 = sim.addToWaitingBundle(category: .art, count: 3)
+        #expect(!r5)
+    }
+
     @Test func extraFilesWaitForFreeVillagers() {
         var sim = TownSim(villagerCount: 1, minX: 0, maxX: 300, seed: 4)
         for _ in 0..<3 { _ = sim.dropFile(category: .mystic, fromX: 100, fromHeight: 0, landingX: 100) }

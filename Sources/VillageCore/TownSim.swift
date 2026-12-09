@@ -209,6 +209,15 @@ public struct TownSim: Sendable {
             height: fromHeight ?? TownSim.bundleDropHeight, landingX: landingX)
     }
 
+    /// False when no bundle of this category is falling or waiting on the ground.
+    public mutating func addToWaitingBundle(category: Category, count: Int) -> Bool {
+        guard let i = items.firstIndex(where: { $0.isBundle && $0.category == category && $0.phase != .carried }) else {
+            return false
+        }
+        items[i].count += max(0, count)
+        return true
+    }
+
     private mutating func add(category: Category, count: Int, isBundle: Bool, fromX: Double, height: Double, landingX: Double) {
         let landing = clamp(landingX)
         let h = height.isFinite ? max(0, height) : 0

@@ -33,8 +33,7 @@ final class GameController: ObservableObject {
 
     private let keeper: GameKeeper
     private lazy var watcher = TrashWatcher { [weak self] in self?.handle($0) }
-    private var duplicates = DuplicateFilter()
-    private var batcher = DeletionBatcher()
+    private var intake = DeletionIntake()
     private var flushTimer: Timer?
     private var accessTimer: Timer?
 
@@ -68,16 +67,16 @@ final class GameController: ObservableObject {
         accessTimer?.invalidate()
         flushTimer?.invalidate()
         watcher.stop()
-        keeper.finish(batcher.flush(now: .distantFuture), calendar: .current)
+        keeper.finish(intake.flush(now: .distantFuture), calendar: .current)
     }
 
+    /// The villagers come for the files right away; scoring waits until the whole cleanup has arrived.
     func handle(_ items: [DeletedItem]) {
-        guard !settings.paused else { return }
-        let now = Date()
-        let new = items.filter { duplicates.admit($0, at: now) }
-        batcher.add(new, at: now)
+        let new = intake.take(items, at: Date(), paused: settings.paused)
         Self.log.notice("\(items.count) file(s) thrown away, \(new.count) new")
-        if !new.isEmpty, flushTimer == nil { startFlushTimer() }
+        guard !new.isEmpty else { return }
+        onDeletions?(state.activeVillageID, new)
+        if flushTimer == nil { startFlushTimer() }
     }
 
     // MARK: Access
@@ -114,17 +113,11 @@ final class GameController: ObservableObject {
     }
 
     private func flush() {
-        guard let batch = batcher.flush(now: Date()) else { return }
+        guard let batch = intake.flush(now: Date()) else { return }
         flushTimer?.invalidate()
         flushTimer = nil
-        let categories = batch.items.map(\.category)
         keeper.apply(batch, calendar: .current) { [weak self] outcome in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    self?.show(outcome)
-                    self?.onDeletions?(outcome.village, categories)
-                }
-            }
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(outcome) } }
         }
     }
 

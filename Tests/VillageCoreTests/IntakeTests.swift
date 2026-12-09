@@ -103,3 +103,63 @@ private func seoul() -> Calendar {
         #expect(back == 1)
     }
 }
+
+private func file(_ identity: Int, _ category: VillageCore.Category) -> DeletedItem {
+    var i = item(identity: identity)
+    i.category = category
+    return i
+}
+
+@Suite struct DeletionIntakeTests {
+    @Test func aFileIsShownAtOnceAndScoredLater() {
+        var intake = DeletionIntake()
+        let shown = intake.take([file(1, .art), file(2, .music)], at: t0, paused: false)
+        #expect(shown == [.art, .music])
+        let r1 = intake.flush(now: t0.addingTimeInterval(1))
+        #expect(r1 == nil)
+        let batch = intake.flush(now: t0.addingTimeInterval(2.1))
+        #expect(batch?.items.map(\.category) == [.art, .music])
+    }
+
+    /// One user action can arrive in several callbacks.
+    @Test func aSplitBurstIsShownOnceAndScoredOnceTogether() {
+        var intake = DeletionIntake()
+        var shown: [VillageCore.Category] = []
+        for n in 0..<10 {
+            let part = (0..<100).map { file(n * 100 + $0, .tech) }
+            shown += intake.take(part, at: t0.addingTimeInterval(Double(n) * 0.3), paused: false)
+        }
+        #expect(shown.count == 1000)
+        let batch = intake.flush(now: t0.addingTimeInterval(10))
+        #expect(batch?.items.count == 1000)
+        let r2 = intake.flush(now: t0.addingTimeInterval(20))
+        #expect(r2 == nil)
+    }
+
+    @Test func aDuplicateIsNeitherShownNorScored() {
+        var intake = DeletionIntake()
+        _ = intake.take([file(1, .art)], at: t0, paused: false)
+        _ = intake.flush(now: t0.addingTimeInterval(3))
+        let r3 = intake.take([file(1, .art)], at: t0.addingTimeInterval(10), paused: false)
+        #expect(r3 == [])
+        let r4 = intake.flush(now: .distantFuture)
+        #expect(r4 == nil)
+    }
+
+    @Test func whatIsTakenWhilePausedIsNeitherShownNorScored() {
+        var intake = DeletionIntake()
+        let r5 = intake.take([file(1, .art)], at: t0, paused: true)
+        #expect(r5 == [])
+        let r6 = intake.flush(now: .distantFuture)
+        #expect(r6 == nil)
+    }
+
+    /// Shown before the pause, so it must count.
+    @Test func whatWasShownBeforeAPauseIsStillScored() {
+        var intake = DeletionIntake()
+        _ = intake.take([file(1, .art)], at: t0, paused: false)
+        _ = intake.take([file(2, .art)], at: t0.addingTimeInterval(1), paused: true)
+        let r7 = intake.flush(now: .distantFuture)
+        #expect(r7?.items.map(\.identity) == [1])
+    }
+}

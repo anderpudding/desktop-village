@@ -67,6 +67,7 @@ private final class Watch: @unchecked Sendable {
     @MainActor var report: ((Report) -> Void)?
 
     private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "trash")
+    private static let reportSize = 200
     private let queue = DispatchQueue(label: "dev.desktopvillage.trash", qos: .utility)
     private var ledger = TrashLedger()
     private var streams: [String: FolderStream] = [:]   // by folder path
@@ -118,10 +119,17 @@ private final class Watch: @unchecked Sendable {
         guard !cancelled, streams[folder.path] != nil else { return }
         switch ledger.look(at: folder) {
         case .unreadable:
-            drop(folder.path)   // a volume is tried again at the next refresh
+            drop(folder.path)   // any but the home trash is simply tried again at the next refresh
             if folder.path == TrashAccess.homeTrash.path { send(.lost) }
         case .added(let urls):
-            let items = urls.flatMap { url in autoreleasepool { TrashScanner.readItems(at: url) } }
+            var items: [DeletedItem] = []
+            for url in urls {
+                items += autoreleasepool { TrashScanner.readItems(at: url) }
+                if items.count >= Self.reportSize {   // the villagers need not wait for the rest
+                    send(.items(items))
+                    items = []
+                }
+            }
             if !items.isEmpty { send(.items(items)) }
         }
     }

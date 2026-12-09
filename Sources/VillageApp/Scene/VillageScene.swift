@@ -26,6 +26,10 @@ final class VillageView: NSView, FrameDriven {
     private var sim: TownSim?
     private var range: ClosedRange<Double> = 0...0
     private var doors: [Category: Double] = [:]
+    /// Files come from the upper right of the screen; the town only knows its own stretch of ground, so a
+    /// falling file leans out to the right the higher it is. Stays put while files are falling: the village
+    /// often grows just then, and they must not jump.
+    private var lean = 0.0
     private var clock = 0.0
     private var pending = 0.0
     private var rng = SystemRandomNumberGenerator()
@@ -167,10 +171,14 @@ final class VillageView: NSView, FrameDriven {
     // MARK: Deletions
 
     /// Drops one file per deletion from the upper right; once 20 are about, the rest come as one bundle
-    /// per category.
+    /// per category, or join one that is still waiting. So however many calls a big cleanup arrives in,
+    /// the scene never fills up.
     func spawnDeletion(_ categories: [Category]) {
         guard sim != nil, let ground = baked?.groundY else { return }
         let top = Double(logicalSize.height) - Double(ground)
+        if !sim!.files.contains(where: { $0.height > 0 }) {
+            lean = max(0, Double(logicalSize.width) * 0.86 - range.upperBound) / max(1, top * 0.75)
+        }
         var extra: [Category: Int] = [:]
         var delay = 0.0   // each starts higher than the one before, so they arrive one by one
         func start() -> (x: Double, height: Double) {
@@ -185,7 +193,7 @@ final class VillageView: NSView, FrameDriven {
             }
         }
         for c in Category.allCases {
-            guard let n = extra[c] else { continue }
+            guard let n = extra[c], !sim!.addToWaitingBundle(category: c, count: n) else { continue }
             let from = start()
             sim!.dropBundle(category: c, count: n, fromX: from.x, fromHeight: from.height, landingX: .random(in: range))
             delay += .random(in: 16...30)
@@ -241,10 +249,6 @@ final class VillageView: NSView, FrameDriven {
         }
         prune(&villagers, keeping: people.map(\.id))
 
-        // Files come from the upper right of the screen; the town only knows its own stretch of ground, so a
-        // falling file leans out to the right the higher it is.
-        let top = Double(baked.height - ground)
-        let lean = max(0, Double(baked.width) * 0.86 - range.upperBound) / max(1, top * 0.75)
         let items = sim.files
         for f in items {
             var image = art.fileImage(f.category, bundle: f.isBundle)

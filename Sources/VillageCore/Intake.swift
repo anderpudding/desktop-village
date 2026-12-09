@@ -67,3 +67,25 @@ public struct DeletionBatcher {
         return batch
     }
 }
+
+/// Takes in what is thrown away. Each new file goes to the scene once, right away, and into the batch to
+/// be scored once, so what is shown and what is scored never differ.
+public struct DeletionIntake {
+    private var duplicates = DuplicateFilter()
+    private var batcher = DeletionBatcher()
+
+    public init() {}
+
+    /// Returns what to show now.
+    public mutating func take(_ items: [DeletedItem], at: Date, paused: Bool) -> [Category] {
+        guard !paused else { return [] }
+        let new = items.filter { duplicates.admit($0, at: at) }
+        batcher.add(new, at: at)
+        return new.map(\.category)
+    }
+
+    /// What to score now, if anything.
+    public mutating func flush(now: Date) -> DeletionBatch? {
+        batcher.flush(now: now)
+    }
+}
