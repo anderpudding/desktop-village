@@ -163,4 +163,19 @@ private struct AlwaysZero: RandomNumberGenerator {
         var zero = AlwaysZero()
         #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &zero) == ["empty_box"])
     }
+
+    @Test func rollsOncePerMatchingFile() {
+        // First draw fails (max), every later draw succeeds (0).
+        struct FailThenPass: RandomNumberGenerator {
+            var calls = 0
+            mutating func next() -> UInt64 { defer { calls += 1 }; return calls == 0 ? .max : 0 }
+        }
+        let empty = item(size: 0) // only empty_box (chance 0.5) matches this
+        var two = FailThenPass()
+        let both = DeletionBatch(items: [empty, empty], startedAt: wed)
+        #expect(RelicRoller.roll(batch: both, alreadyFound: [], calendar: seoul(), rng: &two) == ["empty_box"])
+        var one = FailThenPass()
+        let single = DeletionBatch(items: [empty], startedAt: wed)
+        #expect(RelicRoller.roll(batch: single, alreadyFound: [], calendar: seoul(), rng: &one).isEmpty)
+    }
 }

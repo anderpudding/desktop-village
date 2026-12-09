@@ -24,6 +24,8 @@ public struct RelicContext {
 public struct Relic: Identifiable, Sendable {
     public let id: String
     public let grade: RelicGrade
+    /// Probability per matching file: each item context that satisfies `condition` gets its own
+    /// roll (and the batch context one roll), so N files match with N chances.
     public let chance: Double
     public let nameKo: String
     public let nameEn: String
@@ -267,6 +269,8 @@ public enum RelicCatalog {
 }
 
 public enum RelicRoller {
+    /// `chance` is a per-file probability: every satisfied item context rolls independently, plus one
+    /// roll for the batch context, so deleting files together has the same odds as one by one.
     /// Evaluates every eligible relic against each item context and one batch context;
     /// each satisfied context rolls `chance`. Returns at most one id (highest grade wins;
     /// ties go to catalog order). Already-found and granted-only relics are skipped.
