@@ -39,6 +39,8 @@ plutil -lint "$APP/Contents/Info.plist" >/dev/null
 # Product-specific extras (e.g. embedding and signing Sparkle.framework for VillageApp,
 # frameworks first, then the app) go here.
 
+# NOTE: --timestamp=none is for local dev builds only. Developer ID / notarized release builds
+# must use a secure timestamp (--timestamp) instead.
 codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" "$APP"
 codesign --verify --strict "$APP"
 echo "bundle.sh: built $APP ($BUNDLE_ID, signed with '$SIGN_IDENTITY')"
