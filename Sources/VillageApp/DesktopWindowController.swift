@@ -1,0 +1,122 @@
+import AppKit
+import os
+import VillageCore
+
+@MainActor
+protocol FrameDriven: AnyObject {
+    func tick(dt: Double)
+}
+
+/// One desktop-level, click-through window covering a screen, plus the timer that drives its scene.
+/// The timer runs only while the window can be seen. Call `close()` before letting go of it.
+@MainActor
+final class DesktopWindowController: NSObject {
+    nonisolated private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "window")
+
+    let content: NSView & FrameDriven
+
+    var framesPerSecond = FramePolicy.fullFPS {
+        didSet {
+            guard framesPerSecond != oldValue else { return }
+            Self.log.notice("\(self.name, privacy: .public): \(oldValue) -> \(self.framesPerSecond) fps")
+            if timer != nil { startTimer() }
+        }
+    }
+
+    private let window: NSWindow
+    private let name: String
+    private var displayID: CGDirectDisplayID
+    private var timer: DispatchSourceTimer?
+    private var lastTick: CFTimeInterval = 0
+    private var closed = false
+
+    init(screen: NSScreen, content: NSView & FrameDriven) {
+        self.content = content
+        name = screen.displayKey
+        displayID = screen.displayID
+
+        window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.setFrame(screen.frame, display: false)
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
+        window.ignoresMouseEvents = true
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        window.isOpaque = true
+        window.hasShadow = false
+        window.isReleasedWhenClosed = false
+        content.frame = NSRect(origin: .zero, size: screen.frame.size)
+        content.wantsLayer = true
+        window.contentView = content
+        super.init()
+
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(occlusionChanged),
+            name: NSWindow.didChangeOcclusionStateNotification, object: window)
+        window.orderFrontRegardless()
+        Self.log.notice("\(self.name, privacy: .public): opened #\(self.window.windowNumber) at \(NSStringFromRect(screen.frame), privacy: .public)")
+        refreshRunState()
+    }
+
+    deinit {
+        Self.log.notice("\(self.name, privacy: .public): released")
+    }
+
+    func updateFrame(for screen: NSScreen) {
+        guard !closed else { return }
+        displayID = screen.displayID
+        if window.frame != screen.frame {
+            window.setFrame(screen.frame, display: true)
+            Self.log.notice("\(self.name, privacy: .public): moved to \(NSStringFromRect(screen.frame), privacy: .public)")
+        }
+    }
+
+    /// Starts or stops the timer to match what can be seen now. Safe to call at any time.
+    func refreshRunState() {
+        guard !closed else { return }
+        let visible = window.occlusionState.contains(.visible)
+        let asleep = CGDisplayIsAsleep(displayID) != 0
+        let run = FramePolicy.shouldRun(visible: visible, displayAsleep: asleep)
+        guard run != (timer != nil) else { return }
+        Self.log.notice("\(self.name, privacy: .public): \(run ? "resume" : "pause", privacy: .public) (visible \(visible), display asleep \(asleep), \(self.framesPerSecond) fps)")
+        if run { startTimer() } else { stopTimer() }
+    }
+
+    func close() {
+        guard !closed else { return }
+        closed = true
+        stopTimer()
+        NotificationCenter.default.removeObserver(self)
+        window.contentView = nil
+        window.close()
+        Self.log.notice("\(self.name, privacy: .public): closed")
+    }
+
+    @objc private func occlusionChanged(_ notification: Notification) {
+        refreshRunState()
+    }
+
+    private func startTimer() {
+        stopTimer()
+        lastTick = CACurrentMediaTime()
+        let interval = 1.0 / Double(framesPerSecond)
+        let t = DispatchSource.makeTimerSource(queue: .main)
+        t.schedule(deadline: .now() + interval, repeating: interval, leeway: .milliseconds(3))
+        t.setEventHandler { [weak self] in self?.fire() }
+        t.resume()
+        timer = t
+    }
+
+    private func stopTimer() {
+        timer?.cancel()
+        timer = nil
+    }
+
+    private func fire() {
+        let now = CACurrentMediaTime()
+        let dt = FramePolicy.clampedDT(now - lastTick)
+        lastTick = now
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        content.tick(dt: dt)
+        CATransaction.commit()
+    }
+}

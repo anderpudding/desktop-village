@@ -7,18 +7,17 @@
 | # | 위험 (스펙 §7) | 결과 |
 |---|---|---|
 | 1 | 휴지통 감시 (FDA 없음 감지) | **통과**: "NO PERMISSION" 출력, 5초마다 재확인 |
-| 1 | 휴지통 감시 (FDA 켠 뒤: 파일 1개 / 폴더 1개 / 20개, 지연) | **통과**: 22개 항목 모두 확장자·크기·생성일과 함께 출력됨. 최대 지연 0.32초 (목표 < 2초). `FileManager.trashItem` 경로만 해당하며, Finder 경로는 자동화 동의 대기로 미확인 |
+| 1 | 휴지통 감시 (FDA 켠 뒤: 파일 1개 / 폴더 1개 / 20개, 지연) | **통과**: 22개 항목 모두 확장자·크기·생성일과 함께 출력됨. 최대 지연 0.32초 (목표 < 2초, `FileManager.trashItem` 경로). Finder 경로도 **통과** (2026-12-09, 사용자가 Finder에서 직접 버린 파일 1개가 감지됨. 지연은 잴 수 없었음) |
 | 1 | 권한을 켠 뒤 재시작 없이 감시 시작 | **부분 확인**: 실행을 나눠서 확인함 (권한 전 NO PERMISSION → 권한 후 permission OK). 같은 프로세스 안의 5초 재확인 경로는 구현되어 있다. 실행 중에 권한을 켜는 실험은 다시 하지 않았다 (사용자가 권한을 다시 껐다 켜야 하므로) |
 | 2 | 바탕화면 레벨 창: 아이콘 아래 레이어, 클릭 통과 | **통과 (프로그램으로 확인)**: 창 레이어 −2147483623 < Finder 아이콘 레이어 −2147483603, `ignoresMouseEvents = true` |
-| 2 | 화면으로 보는 확인 (아이콘이 위에 보이는지, Space·전체화면·Mission Control·배경화면 클릭으로 데스크탑 보기) | **PENDING USER visual check** (컨트롤러가 사용자와 진행 중) |
+| 2 | 화면으로 보는 확인 (아이콘이 위에 보이는지, Space·전체화면·Mission Control·배경화면 클릭으로 데스크탑 보기) | **통과 (2026-12-09, 사용자 확인)**: 아이콘이 위에 보이고 클릭·드래그됨, Space 전환, Mission Control, 배경화면 클릭 모두 정상. 전체화면 앱은 묻지 않음 |
 | 2 | 시스템 배경화면 설정 / 원래 배경화면 복원 | **결정됨, 시험은 Task 14로 미룸**: 이 Mac의 배경화면은 `desktopImageURL(for:)`로 기록·복원할 수 없다. 사용자 결정: 동기화는 유지하고, 미리 경고한 뒤 복원은 사용자가 직접 하도록 안내한다 (아래 참고) |
 | 3 | 성능: SpriteKit 30fps가 §5.2 예산(CPU 평균 < 2%, 메모리 < 150MB) 안에 드는지 | **SpriteKit 실패 (CPU) → 결정: Core Animation**: SpriteKit은 화면 1개 30fps 약 5–6%, 15fps에서도 약 4%. Core Animation은 0.5–1.0%. 메모리는 통과 (약 40–50MB) |
 
-**게이트 판정:** 처음 판정은 BLOCKED였다. 위험 3(CPU)이 SpriteKit에서 예산을 넘었고, 위험 2의 배경화면 복원은 이 Mac의 기본 배경화면에서 손실이 생겼기 때문이다. 사용자가 둘 다 결정했다: 렌더러는 Core Animation, 배경화면은 동기화 유지 + 미리 경고 + 안내에 따른 직접 복원. 이후 휴지통 검사가 FDA를 켠 상태에서 통과했다 (`FileManager.trashItem` 경로. Finder 경로는 아래 참고).
+**게이트 판정:** 처음 판정은 BLOCKED였다. 위험 3(CPU)이 SpriteKit에서 예산을 넘었고, 위험 2의 배경화면 복원은 이 Mac의 기본 배경화면에서 손실이 생겼기 때문이다. 사용자가 둘 다 결정했다: 렌더러는 Core Animation, 배경화면은 동기화 유지 + 미리 경고 + 안내에 따른 직접 복원. 이후 휴지통 검사가 FDA를 켠 상태에서 통과했다 (`FileManager.trashItem` 경로와 Finder 경로 모두).
 
 **아직 닫히지 않은 항목:**
-- **창을 화면으로 보는 확인: pending user (컨트롤러가 사용자와 진행 중)** (§2)
-- Finder로 휴지통에 보내는 경로: 자동화(Apple Events) 동의 대기로 미확인 (§1)
+- 전체화면 앱이 떠 있을 때 바탕화면 창의 동작: 사용자에게 묻지 않음 (§2)
 - 배경화면 시험: Task 14
 - 다시 서명해도 FDA가 유지되는지: 미확인, **Task 12 전에 확인 필요**
 - 실제 장면 CPU 재측정: Task 11 (§3)
@@ -27,7 +26,7 @@
 
 - `scripts/bundle.sh <product>`: `swift build -c release --product <product>` 실행 → `build/<Name>.app/Contents/{MacOS,Resources,Frameworks}` 조립 → `Resources/Info.plist`의 `$(BUNDLE_ID)`, `$(EXECUTABLE)`, `$(APP_NAME)` 치환 → `codesign --force --options runtime --timestamp=none --sign "${DV_SIGN_IDENTITY:--}"` → `codesign --verify --strict`.
   - `DVSpike` → `build/DVSpike.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}.spike`
-  - `VillageApp` (기본값) → `build/DesktopVillage.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}`. Sparkle 임베드는 스크립트에 표시한 자리에 추가한다.
+  - `VillageApp` (기본값) → `build/DesktopVillage.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}`. Sparkle.framework를 `Contents/Frameworks`에 넣고 안쪽부터 서명한다 (Task 10). ad-hoc 서명(`-`)일 때는 Hardened Runtime을 켜지 않는다. ad-hoc 서명에는 팀이 없어 라이브러리 검증이 Sparkle 로드를 막기 때문이다.
 - 서명 ID: 키체인에 **Apple Development** 인증서가 하나 있다 (Developer ID Application 인증서는 없음). 사용: `DV_SIGN_IDENTITY="Apple Development"` (일치하는 ID가 하나뿐이라 부분 이름으로 충분하다). 결과: `flags=0x10000(runtime)`, Hardened Runtime 켜짐, 경고 없이 빌드됨.
 - "Apple Development"에 맞는 인증서가 둘 이상이 되면 부분 이름이 모호해진다. 그때는 `DV_SIGN_IDENTITY`에 인증서 SHA-1(`security find-identity -v -p codesigning`의 40자리 해시)을 넣는다.
 - `--timestamp=none`은 로컬 개발 빌드 전용이다. Developer ID 서명·공증 빌드는 보안 타임스탬프(`--timestamp`)를 써야 한다 (`bundle.sh`에 주석으로도 남김).
@@ -81,7 +80,9 @@
 | 폴더 1개 (안에 파일 3개) | 1 (`folder`, items=3, 600 B = 100+200+300) | 25 ms | 통과 |
 | 20개 동시 | 20 (`log`, 7 B씩), 콜백 2번 (12 + 8) | 첫 항목 20 ms, 마지막 항목 324 ms | 통과 |
 
-### Finder 경로 (`osascript … Finder to delete`): 미확인, 자동화 동의 대기
+### Finder 경로: 통과 (2026-12-09, 사용자가 직접 확인)
+
+`trash` 감시를 띄운 상태에서 사용자가 Finder로 파일 1개를 직접 휴지통에 버렸고, 감시가 새 항목으로 감지했다. 버린 시각을 기록할 수 없어 지연은 재지 못했다. 아래는 그 전에 `osascript`로 시도했다가 실패한 기록이다.
 
 위의 20/1/1 검사는 모두 `FileManager.trashItem`을 썼다. Finder를 거치는 경로는 따로 시험했다 (06:30–06:33):
 
@@ -99,12 +100,6 @@ osascript -e 'tell application "Finder" to delete POSIX file "<repo>/.superpower
 ```
 
 `osascript`는 120초 동안 막혀 있다가 `-1712`(AppleEvent 시간 초과)로 끝났다. 그동안 `UserNotificationCenter`가 떠 있었다. 호스트 앱이 Finder를 제어하도록 허용할지 묻는 **자동화(Apple Events) 동의 창**이 사용자 화면에 떴을 가능성이 높다. 에이전트는 이 창을 승인할 수 없으므로 다시 시도하지 않았다. 파일은 휴지통에 들어가지 않았고, `trash` 로그에도 새 항목이 없다 (예상대로).
-
-마저 확인하려면 둘 중 하나를 한다:
-- (가장 간단) `trash` 감시를 띄운 상태에서 사용자가 Finder로 `.superpowers/sdd/2026-12-09-desktop-village/spike/trash-test/finder-1796823058/dv-finder.md`를 선택하고 ⌘⌫를 누른다.
-- 사용자가 동의 창에서 허용한 뒤 위 `osascript`를 다시 실행한다.
-
-Finder의 "휴지통으로 이동"도 결국 같은 `~/.Trash` 디렉터리에 항목을 옮기므로 같은 FSEvents가 올 것으로 예상한다. 그러나 실제로 확인한 것은 아니다.
 
 ### 시험하지 않은 것
 - **외장 볼륨 휴지통** (`/Volumes/<X>/.Trashes/<uid>`): 시험하지 않았다. 스파이크는 `~/.Trash`만 감시한다. 외장 디스크에서 버린 파일은 이 감시에 잡히지 않는다.
@@ -141,9 +136,19 @@ layer=-2147483626 owner=Window Server win=891  bounds=0,0 2560x1440
 
 화면 3개 모두에서 스파이크 창은 Finder 아이콘 창보다 **아래**, 시스템 배경화면 레이어(`WindowManager`)보다 **위**에 있다. 스파이크 로그: `ignoresMouseEvents=true`, `level=-2147483623`.
 
-### PENDING USER visual check
+### 화면으로 보는 확인: 통과 (2026-12-09, 사용자 확인)
 
-`screencapture`는 이 세션에서 실패했다 ("could not create image from display": 호스트 앱에 화면 기록 권한이 없음). 실제 바탕화면 클릭은 허용되지 않았다. 사용자가 `open -n build/DVSpike.app --args window 120`을 실행하고 다음을 기록한다.
+`screencapture`는 이 세션에서 실패했고 ("could not create image from display": 호스트 앱에 화면 기록 권한이 없음) 실제 바탕화면 클릭도 허용되지 않아, 사용자가 직접 보고 확인했다.
+
+| 항목 | 결과 |
+|---|---|
+| 바탕화면 아이콘이 창 위에 보이고 클릭·드래그됨 | 통과 |
+| Space 전환 | 통과 |
+| Mission Control | 통과 |
+| 배경화면 클릭으로 데스크탑 보기 | 통과 |
+| 전체화면 앱 | 묻지 않음 |
+
+확인을 부탁하며 적었던 목록 (답을 받은 것은 위 표뿐이다):
 
 - 초록 배경과 움직이는 노란 사각형 **위에** 바탕화면 아이콘이 보이는가? 아이콘 클릭, 드래그, 이름 바꾸기, 바탕화면 우클릭 메뉴, 드래그 선택이 되는가?
 - Space 전환 (Ctrl+←/→): 모든 Space에 창이 있는가? 전환 애니메이션 중에 깜빡이거나 같이 미끄러지는가?

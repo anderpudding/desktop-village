@@ -5,7 +5,7 @@
 #
 # Environment:
 #   DV_BUNDLE_ID      base bundle id (default dev.desktopvillage.app; DVSpike appends .spike)
-#   DV_SIGN_IDENTITY  codesign identity (default "-" = ad-hoc; prefer "Apple Development"
+#   DV_SIGN_IDENTITY  codesign identity (default "-" = ad-hoc, no hardened runtime; prefer "Apple Development"
 #                     so TCC grants such as Full Disk Access survive rebuilds)
 set -euo pipefail
 
@@ -36,11 +36,27 @@ plist="${plist//'$(APP_NAME)'/$APP_NAME}"
 printf '%s\n' "$plist" > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
-# Product-specific extras (e.g. embedding and signing Sparkle.framework for VillageApp,
-# frameworks first, then the app) go here.
-
 # NOTE: --timestamp=none is for local dev builds only. Developer ID / notarized release builds
 # must use a secure timestamp (--timestamp) instead.
-codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" "$APP"
-codesign --verify --strict "$APP"
+SIGN=(codesign --force --timestamp=none --sign "$SIGN_IDENTITY")
+# The hardened runtime only loads frameworks signed by the same team. An ad-hoc signature has no
+# team, so an ad-hoc hardened app would crash while loading Sparkle.
+[[ "$SIGN_IDENTITY" == "-" ]] || SIGN+=(--options runtime)
+
+if [[ "$PRODUCT" == "VillageApp" ]]; then
+    cp -R "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/"   # -R keeps the symlinks
+    # Full path: other toolchains (e.g. conda) put their own install_name_tool first in PATH.
+    /usr/bin/install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/$PRODUCT"
+
+    # Inside-out: helpers, then the framework, then (below) the app.
+    SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+    "${SIGN[@]}" "$SPARKLE/Versions/B/XPCServices/Installer.xpc"
+    "${SIGN[@]}" --preserve-metadata=entitlements "$SPARKLE/Versions/B/XPCServices/Downloader.xpc"
+    "${SIGN[@]}" "$SPARKLE/Versions/B/Autoupdate"
+    "${SIGN[@]}" "$SPARKLE/Versions/B/Updater.app"
+    "${SIGN[@]}" "$SPARKLE"
+fi
+
+"${SIGN[@]}" "$APP"
+codesign --verify --deep --strict "$APP"
 echo "bundle.sh: built $APP ($BUNDLE_ID, signed with '$SIGN_IDENTITY')"
