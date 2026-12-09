@@ -7,8 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "app")
 
     private let power = PowerMonitor()
-    private var settings = AppSettings()
-    private var state = GameState.fresh()
+    private let game: GameController
     private let art: ArtProvider = PlaceholderArt()
     private var desktops: [String: DesktopWindowController] = [:]
     private let demo: DemoOptions
@@ -17,14 +16,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     init(demo: DemoOptions) {
         self.demo = demo
+        if let village = demo.village {
+            // Made up: never saved, and the real save is not even read.
+            game = GameController(store: nil, state: GameState(villages: [village], activeVillageID: village.id),
+                                  settings: AppSettings())
+        } else {
+            let store = SaveStore(directory: Self.saveDirectory)
+            game = GameController(store: store, state: store.loadGame(), settings: store.loadSettings())
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let store = SaveStore(directory: Self.saveDirectory)
-        settings = store.loadSettings()
-        state = store.loadGame()
-        if let village = demo.village { state = GameState(villages: [village], activeVillageID: village.id) }
-        if let sky = demo.sky { settings.skyMode = .fixed(sky) }
+        game.onChange = { [weak self] in self?.syncDesktops() }
+        game.onDeletions = { [weak self] village, categories in
+            self?.desktops.values.filter { $0.villageID == village }.forEach { $0.present(categories) }
+        }
 
         power.onChange = { [weak self] fps in
             Self.log.notice("power changed: \(fps) fps")
@@ -41,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self, selector: #selector(environmentChanged), name: name, object: nil)
         }
 
-        // Showing or hiding the Dock does not always send a notification.
+        // Showing or hiding the Dock does not always send a notification, and the sky follows the clock.
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.syncDesktops() }
         }
@@ -50,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         recheck = timer
 
         syncDesktops()
+        game.startup()
         if demo.dropsFiles { startDemoDrops() }
     }
 
@@ -57,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         recheck?.invalidate()
         demoTimer?.invalidate()
         power.stop()
+        game.shutdown()
         desktops.values.forEach { $0.close() }
         desktops = [:]
     }
@@ -87,15 +95,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.framesPerSecond = power.framesPerSecond
             desktops[key] = controller
         }
+        game.viewsByScreen = desktops.mapValues(\.view)
+        var settings = game.settings
+        if let sky = demo.sky { settings.skyMode = .fixed(sky) }
         for (key, controller) in desktops {
             guard let screen = screens[key], let content = wanted[key] else { continue }
-            controller.update(for: screen, content: content, villages: state.villages, settings: settings)
+            controller.update(for: screen, content: content, villages: game.state.villages, settings: settings)
             controller.refreshRunState()
         }
     }
 
     private func wantedContent(screenIDs: [String], mainKey: String) -> [String: ScreenContent] {
-        var saved = settings.screens
+        let state = game.state
+        var saved = game.settings.screens
         if ProcessInfo.processInfo.environment["DV_ALL_SCREENS"] == "1" {
             saved = ScreenAssignment.showingAllScreens(saved: saved, screenIDs: screenIDs, mainScreenID: mainKey)
             // With a made-up village, every screen gets it: the heaviest case, for measuring.
@@ -112,15 +124,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 let category = Category.allCases.randomElement()!
-                self?.desktops.values.forEach { $0.view.spawnDeletion([category]) }
+                self?.desktops.values.forEach { $0.present([category]) }
             }
         }
         RunLoop.main.add(timer, forMode: .common)
         demoTimer = timer
     }
 
+    /// `DV_DATA_DIR=<folder>` (development only) replaces the usual place.
     private static var saveDirectory: URL {
-        FileManager.default.homeDirectoryForCurrentUser
+        if let path = ProcessInfo.processInfo.environment["DV_DATA_DIR"], !path.isEmpty {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/DesktopVillage", isDirectory: true)
     }
 }

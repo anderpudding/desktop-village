@@ -1,8 +1,12 @@
 import Foundation
 
 public struct DuplicateFilter {
+    private static let pruneInterval: TimeInterval = 3600
+
     private let window: TimeInterval
     private var seen: [Int: Date] = [:]
+    private var lastPrune: Date?
+    var count: Int { seen.count }
 
     public init(window: TimeInterval = 86_400) {
         self.window = window
@@ -10,12 +14,19 @@ public struct DuplicateFilter {
 
     /// Returns false when the same identity was admitted within `window`.
     public mutating func admit(_ item: DeletedItem, at: Date) -> Bool {
-        seen = seen.filter { at.timeIntervalSince($0.value) < window }
+        pruneIfDue(at)
         if let last = seen[item.identity], at.timeIntervalSince(last) < window {
             return false
         }
         seen[item.identity] = at
         return true
+    }
+
+    /// Going through every entry for every file would make a bulk delete O(N²).
+    private mutating func pruneIfDue(_ now: Date) {
+        if let last = lastPrune, (0..<Self.pruneInterval).contains(now.timeIntervalSince(last)) { return }
+        lastPrune = now
+        seen = seen.filter { now.timeIntervalSince($0.value) < window }
     }
 }
 

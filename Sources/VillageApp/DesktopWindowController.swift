@@ -30,6 +30,11 @@ final class DesktopWindowController: NSObject {
     private var lastTick: CFTimeInterval = 0
     private var closed = false
     private var look: SceneLook?
+    /// What was thrown away while nobody could see this screen.
+    private var replay = ReplayQueue()
+
+    /// The village shown here; nil when it is only scenery.
+    var villageID: UUID? { look?.village?.id }
 
     init(screen: NSScreen, art: ArtProvider) {
         view = VillageView(logicalSize: FramePolicy.logicalSize(for: screen.frame.size),
@@ -72,6 +77,7 @@ final class DesktopWindowController: NSObject {
             frame: screen.frame, visibleFrame: screen.visibleFrame,
             date: Date(), calendar: .current)
         guard new != look else { return }
+        if new.village?.id != villageID { replay = ReplayQueue() }
         look = new
         view.show(new)
         Self.log.notice("\(self.name, privacy: .public): sky \(new.sky.rawValue, privacy: .public), village level \(new.village?.level ?? 0), inset \(Double(new.groundInset)) pt")
@@ -93,7 +99,24 @@ final class DesktopWindowController: NSObject {
         let run = FramePolicy.shouldRun(visible: visible, displayAsleep: asleep)
         guard run != (timer != nil) else { return }
         Self.log.notice("\(self.name, privacy: .public): \(run ? "resume" : "pause", privacy: .public) (visible \(visible), display asleep \(asleep), \(self.framesPerSecond) fps)")
-        if run { startTimer() } else { stopTimer() }
+        guard run else { return stopTimer() }
+        startTimer()
+        let missed = replay.drain(now: Date()).flatMap { $0 }
+        if !missed.isEmpty {
+            Self.log.notice("\(self.name, privacy: .public): replaying \(missed.count) files")
+            view.spawnDeletion(missed)
+        }
+    }
+
+    /// Drops files into the village now, or once this screen can be seen again: a scene that is not being
+    /// drawn must not fill up with files.
+    func present(_ categories: [Category]) {
+        refreshRunState()
+        if timer != nil {
+            view.spawnDeletion(categories)
+        } else {
+            replay.push(categories, at: Date())
+        }
     }
 
     func close() {

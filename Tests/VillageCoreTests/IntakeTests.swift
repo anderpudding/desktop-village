@@ -28,6 +28,43 @@ private func seoul() -> Calendar {
         #expect(c)
     }
 
+    @Test func duplicateFilterStaysFastOnABulkDelete() {
+        var f = DuplicateFilter()
+        let start = Date()
+        var admitted = 0
+        for i in 0..<5000 where f.admit(item(identity: i), at: t0.addingTimeInterval(Double(i) / 1000)) { admitted += 1 }
+        #expect(admitted == 5000)
+        #expect(Date().timeIntervalSince(start) < 0.5)
+    }
+
+    @Test func duplicateFilterForgetsOldFiles() {
+        var f = DuplicateFilter()
+        for i in 0..<100 { _ = f.admit(item(identity: i), at: t0) }
+        _ = f.admit(item(identity: 1000), at: t0.addingTimeInterval(3600))
+        #expect(f.count == 101)
+        _ = f.admit(item(identity: 1001), at: t0.addingTimeInterval(86_400 + 1))
+        #expect(f.count == 2)
+    }
+
+    /// Between prunes an expired entry is still in memory, but no longer blocks its file.
+    @Test func expiredDuplicateIsAdmittedBetweenPrunes() {
+        var f = DuplicateFilter()
+        _ = f.admit(item(identity: 1), at: t0.addingTimeInterval(1))
+        _ = f.admit(item(identity: 2), at: t0.addingTimeInterval(86_400))   // prunes; 1 has a second to go
+        #expect(f.count == 2)
+        let again = f.admit(item(identity: 1), at: t0.addingTimeInterval(86_402))
+        #expect(again)
+    }
+
+    @Test func clockSetBackDoesNotStopPruning() {
+        var f = DuplicateFilter()
+        let later = t0.addingTimeInterval(30 * 86_400)
+        _ = f.admit(item(identity: 1), at: later)
+        _ = f.admit(item(identity: 2), at: t0)
+        _ = f.admit(item(identity: 3), at: t0.addingTimeInterval(86_400 + 1))
+        #expect(f.count == 2)   // 2 has expired; 1 is in the future
+    }
+
     @Test func batcherQuietWindow() {
         var b = DeletionBatcher()
         b.add([item(identity: 1), item(identity: 2), item(identity: 3)], at: t0)

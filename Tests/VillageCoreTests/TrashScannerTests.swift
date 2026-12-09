@@ -62,6 +62,21 @@ import Foundation
         #expect(TrashScanner.readItems(at: d).isEmpty)
     }
 
+    @Test func vanishedFileYieldsNothing() throws {
+        let d = try makeDir(); defer { try? FileManager.default.removeItem(at: d) }
+        #expect(TrashScanner.readItems(at: d.appendingPathComponent("gone.txt")).isEmpty)
+        #expect(TrashScanner.readItems(at: d.appendingPathComponent("gone-folder")).isEmpty)
+    }
+
+    @Test func zeroByteFileIsStillAnItem() throws {
+        let d = try makeDir(); defer { try? FileManager.default.removeItem(at: d) }
+        let u = d.appendingPathComponent("empty.txt")
+        try Data().write(to: u)
+        let items = TrashScanner.readItems(at: u)
+        #expect(items.count == 1)
+        #expect(items.first?.sizeBytes == 0)
+    }
+
     @Test func packageIsSingleItem() throws {
         let d = try makeDir(); defer { try? FileManager.default.removeItem(at: d) }
         let app = d.appendingPathComponent("Foo.app")

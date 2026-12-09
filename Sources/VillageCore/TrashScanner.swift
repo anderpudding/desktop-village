@@ -15,11 +15,11 @@ public enum TrashScanner {
         .isDirectoryKey, .isPackageKey, .isRegularFileKey,
     ]
 
+    /// A folder yields the files inside it. Something that has already vanished yields nothing.
     public static func readItems(at url: URL, maxFiles: Int = 500) -> [DeletedItem] {
-        guard maxFiles > 0 else { return [] }
-        let values = try? url.resourceValues(forKeys: Set(keys))
-        let isDir = values?.isDirectory ?? false
-        let isPackage = values?.isPackage ?? false
+        guard maxFiles > 0, let values = try? url.resourceValues(forKeys: Set(keys)) else { return [] }
+        let isDir = values.isDirectory ?? false
+        let isPackage = values.isPackage ?? false
         if !isDir || isPackage {
             return [makeItem(url: url, values: values)]
         }
