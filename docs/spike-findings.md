@@ -7,13 +7,14 @@
 | # | 위험 (스펙 §7) | 결과 |
 |---|---|---|
 | 1 | 휴지통 감시 (FDA 없음 감지) | **통과**: "NO PERMISSION" 출력, 5초마다 재확인 |
-| 1 | 휴지통 감시 (FDA 켠 뒤: 이벤트, 지연, 재시작 없이 시작) | **PENDING USER**: `build/DVSpike.app`에 전체 디스크 접근 권한 부여 필요 |
+| 1 | 휴지통 감시 (FDA 켠 뒤: 파일 1개 / 폴더 1개 / 20개, 지연) | **통과**: 22개 항목 모두 확장자·크기·생성일과 함께 출력됨. 최대 지연 0.32초 (목표 < 2초) |
+| 1 | 권한을 켠 뒤 재시작 없이 감시 시작 | **부분 확인**: 실행을 나눠서 확인함 (권한 전 NO PERMISSION → 권한 후 permission OK). 같은 프로세스 안의 5초 재확인 경로는 구현되어 있다. 실행 중에 권한을 켜는 실험은 다시 하지 않았다 (사용자가 권한을 다시 껐다 켜야 하므로) |
 | 2 | 바탕화면 레벨 창: 아이콘 아래 레이어, 클릭 통과 | **통과 (프로그램으로 확인)**: 창 레이어 −2147483623 < Finder 아이콘 레이어 −2147483603, `ignoresMouseEvents = true` |
 | 2 | 화면으로 보는 확인 (아이콘이 위에 보이는지, Space·전체화면·Mission Control·배경화면 클릭으로 데스크탑 보기) | **PENDING USER visual check** |
-| 2 | 시스템 배경화면 설정 / 원래 배경화면 복원 | **실행 안 함, 결정 필요**: 이 Mac의 배경화면은 `desktopImageURL(for:)`로 기록·복원할 수 없음 (아래 참고) |
-| 3 | 성능: SpriteKit 30fps가 §5.2 예산(CPU 평균 < 2%, 메모리 < 150MB) 안에 드는지 | **실패 (CPU)**: 화면 1개 30fps 약 5–6%, 15fps에서도 약 4%. 메모리는 통과 (약 40–50MB) |
+| 2 | 시스템 배경화면 설정 / 원래 배경화면 복원 | **결정됨, 시험은 Task 14로 미룸**: 이 Mac의 배경화면은 `desktopImageURL(for:)`로 기록·복원할 수 없다. 사용자 결정: 동기화는 유지하고, 미리 경고한 뒤 복원은 사용자가 직접 하도록 안내한다 (아래 참고) |
+| 3 | 성능: SpriteKit 30fps가 §5.2 예산(CPU 평균 < 2%, 메모리 < 150MB) 안에 드는지 | **SpriteKit 실패 (CPU) → 결정: Core Animation**: SpriteKit은 화면 1개 30fps 약 5–6%, 15fps에서도 약 4%. Core Animation은 0.5–1.0%. 메모리는 통과 (약 40–50MB) |
 
-**게이트 판정: BLOCKED.** 위험 3(CPU)이 SpriteKit에서 예산을 넘고, 위험 2의 배경화면 복원은 이 Mac의 기본 배경화면에서 손실이 생긴다. 둘 다 계속 진행하기 전에 사용자의 결정이 필요하다.
+**게이트 판정:** 처음 판정은 BLOCKED였다. 위험 3(CPU)이 SpriteKit에서 예산을 넘었고, 위험 2의 배경화면 복원은 이 Mac의 기본 배경화면에서 손실이 생겼기 때문이다. 사용자가 둘 다 결정했다: 렌더러는 Core Animation, 배경화면은 동기화 유지 + 미리 경고 + 안내에 따른 직접 복원. 이후 휴지통 검사가 FDA를 켠 상태에서 통과했다. 남은 항목은 사용자가 화면으로 보는 확인(§2)과 배경화면 시험(Task 14)뿐이다.
 
 ## 빌드와 서명
 
@@ -21,7 +22,8 @@
   - `DVSpike` → `build/DVSpike.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}.spike`
   - `VillageApp` (기본값) → `build/DesktopVillage.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}`. Sparkle 임베드는 스크립트에 표시한 자리에 추가한다.
 - 서명 ID: 키체인에 **Apple Development** 인증서가 하나 있다 (Developer ID Application 인증서는 없음). 사용: `DV_SIGN_IDENTITY="Apple Development"` (일치하는 ID가 하나뿐이라 부분 이름으로 충분하다). 결과: `flags=0x10000(runtime)`, Hardened Runtime 켜짐, 경고 없이 빌드됨.
-- 실행은 `open -n build/DVSpike.app --stdout <log> --stderr <log> --args <subcommand>`로 한다. 터미널에서 실행 파일을 직접 띄우면 TCC가 **터미널 앱**을 책임 프로세스로 보기 때문에 FDA 결과가 틀릴 수 있다.
+- **반드시 LaunchServices로 실행한다:** `open -n --stdout <log> --stderr <log> build/DVSpike.app --args <subcommand>`. TCC는 *책임(responsible) 프로세스*를 기준으로 권한을 판단한다. 셸에서 `build/DVSpike.app/Contents/MacOS/DVSpike`를 직접 실행하면 셸 쪽 앱이 책임 프로세스가 되어, `DVSpike.app`에 FDA가 있어도 NO PERMISSION이 나온다. `open`으로 띄우면 `DVSpike.app` 자신이 책임 프로세스가 된다 (컨트롤러가 확인함).
+- FDA가 부여된 뒤에는 `DVSpike.app`을 다시 빌드하거나 다시 서명하지 않았다. 다시 서명해도 권한이 유지되는지는 아직 확인하지 않았다.
 
 ## 1. 휴지통 감시 (`DVSpike trash`)
 
@@ -38,15 +40,48 @@
 
 권한이 없을 때는 `NSCocoaErrorDomain 257`(NSFileReadNoPermissionError)로 확실하게 구분된다. 구경 모드로 전환하는 신호로 쓸 수 있다.
 
-### PENDING USER: grant Full Disk Access to build/DVSpike.app
+### FDA 켬: 통과 (2026-12-09 06:27, 사용자가 `build/DVSpike.app`에 FDA를 부여한 뒤)
 
-사용자가 할 일: 시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한 → `+` → 저장소의 `build/DVSpike.app` 추가. Apple Development로 서명했기 때문에, 다시 빌드해도 권한이 유지되어야 한다. 이것도 같이 확인할 항목이다.
+방법: `.superpowers/sdd/2026-12-09-desktop-village/spike/trash-test.sh`. 스크립트는 `spike/trash-test/run-<ts>/` 아래에 직접 만든 임시 파일만 다룬다. `open -n … --args trash`로 감시를 띄운 뒤, `swift trash-items.swift`로 `FileManager.trashItem`을 호출한다. 이 헬퍼는 휴지통에 보내기 **직전**에 `TEST trashing` 시각을 찍는다. 그 시각과 감시 쪽 `NEW` 시각을 합친 타임라인으로 지연을 잰다. 다른 파일은 휴지통에 보내지 않았다. 테스트 항목은 휴지통에 그대로 둔다 (비우지 않음).
 
-이후 컨트롤러가 실행할 명령 (저장소 루트에서). 스크립트는 `.superpowers/sdd/2026-12-09-desktop-village/spike/`에 있다 (gitignore 대상).
+```
+[06:27:44.166] trash: permission OK (21 existing items) — starting FSEvents stream
+[06:27:44.168] trash: stream started
+[06:27:47.464] TEST trashing single (1 item(s))
+[06:27:47.539] trash: 2 event(s) → 1 new, 0 removed
+[06:27:47.540]   NEW file   name=dv-single.txt ext=txt bytes=5 created=2026-12-09T13:27:44Z
+[06:27:48.091] trash: 1 event(s) → 0 new, 0 removed
+[06:27:51.769] TEST trashing folder (1 item(s))
+[06:27:51.792] trash: 2 event(s) → 1 new, 0 removed
+[06:27:51.794]   NEW folder name=dv-folder ext=- items=3 bytes=600 created=2026-12-09T13:27:44Z
+[06:27:56.015] TEST trashing batch20 (20 item(s))
+[06:27:56.035] trash: 9 event(s) → 12 new, 0 removed
+[06:27:56.035]   NEW file   name=dv-batch-01.log ext=log bytes=7 created=2026-12-09T13:27:44Z
+  … dv-batch-02 … 12.log (06:27:56.036–.040)
+[06:27:56.335] trash: 13 event(s) → 8 new, 0 removed
+[06:27:56.336]   NEW file   name=dv-batch-13.log ext=log bytes=7 created=2026-12-09T13:27:44Z
+  … dv-batch-14 … 20.log (06:27:56.336–.339)
+[06:27:58.991] trash: 17 event(s) → 0 new, 0 removed
+[06:27:59.292] trash: 5 event(s) → 0 new, 0 removed
+```
 
-- **권한을 켠 뒤 재시작 없이 감시 시작:** 권한을 켜기 **전에** `open -n build/DVSpike.app --stdout "$PWD/.superpowers/sdd/2026-12-09-desktop-village/spike/fda-on.out" --args trash`를 실행한다. 그다음 사용자가 권한을 켠다. 기대 결과: 5초 안에 같은 프로세스가 `permission OK … starting FSEvents stream` → `stream started`를 출력한다. (macOS가 "종료 후 다시 열기"를 묻는다면 그것도 기록한다.) 확인 후 `pkill -f "DVSpike.app/Contents/MacOS/DVSpike trash"`.
-- **파일 1개 / 폴더 1개 / 20개 동시:** `.superpowers/sdd/2026-12-09-desktop-village/spike/trash-test.sh`. 스크립트가 직접 만든 임시 파일만 `FileManager.trashItem`으로 휴지통에 보내고, `TEST trashing …` 시각과 `NEW …` 출력 시각을 합친 타임라인을 출력한다. 기대 결과: 각 단계마다 새 항목이 출력되고 지연은 2초 미만이다 (폴더 1개는 `NEW folder … items=3`, 20개는 `20 new`). 끝난 뒤 휴지통에 `dv-single.txt`, `dv-folder`, `dv-batch-NN.log`가 남는다.
-- Finder에서 직접 버리는 경우: 위 스크립트가 만든 형태의 임시 파일을 Finder에서 선택해 ⌘⌫로 버리고 `trash` 로그를 본다. (`osascript`로 Finder를 조종하면 자동화 권한 창이 뜨므로 쓰지 않았다.)
+| 경우 | 새 항목 | 지연 (휴지통 보냄 → NEW 출력) | 결과 |
+|---|---|---|---|
+| 파일 1개 | 1 (`txt`, 5 B, 생성일) | 76 ms | 통과 |
+| 폴더 1개 (안에 파일 3개) | 1 (`folder`, items=3, 600 B = 100+200+300) | 25 ms | 통과 |
+| 20개 동시 | 20 (`log`, 7 B씩), 콜백 2번 (12 + 8) | 첫 항목 20 ms, 마지막 항목 324 ms | 통과 |
+
+관찰 (Task 5/6 구현에 참고):
+- 한 번에 버린 묶음도 **여러 콜백으로 나뉘어** 온다 (20개 → 12 + 8, 약 0.3초 간격 = 스트림 지연 설정값). "콜백 1번 = 사용자 동작 1번"으로 가정하면 안 된다. 묶음 단위가 필요하면 짧은 디바운스가 필요하다.
+- 새 항목이 없는 뒤늦은 이벤트(`0 new, 0 removed`)가 1–3초 뒤에 온다 (`.DS_Store` 등 휴지통 메타데이터 갱신으로 추정). 이벤트 수가 아니라 **디렉터리 목록 비교**로 새 항목을 판단해야 한다 (스파이크가 이미 그렇게 함).
+- 폴더는 최상위 항목 하나로 들어오며, 안의 파일 수와 크기는 직접 순회해서 얻는다.
+- `created`는 원본 파일의 생성일이 그대로 유지된다 (휴지통에 들어간 시각이 아님).
+
+### 권한을 켠 뒤 재시작 없이 시작: 부분 확인
+
+- 실행을 나눠서 관찰했다: 06:09–06:10 실행에서는 `NO PERMISSION (NSCocoaErrorDomain 257)`. 사용자가 FDA를 켠 뒤의 실행(컨트롤러의 실행, 그리고 06:27:44 실행)에서는 `permission OK (21 existing items)`. 두 실행 사이에 앱을 다시 빌드하거나 서명하지 않았다.
+- 같은 프로세스 안에서 전환하는 경로(목록 실패 → 5초마다 재확인 → 성공하면 즉시 스트림 시작)는 `TrashWatcher.checkPermission()`에 구현되어 있다. 권한 없음 상태에서 5초 재확인이 계속 도는 것도 확인했다.
+- **실행 중에 권한을 켜는 실험은 다시 하지 않았다** (사용자가 권한을 껐다 다시 켜야 하므로). 확인하려면: FDA를 끄고 → `open -n --stdout "$PWD/.superpowers/sdd/2026-12-09-desktop-village/spike/fda-on.out" build/DVSpike.app --args trash` 실행 → FDA를 켠다 → 5초 안에 같은 로그에 `permission OK … stream started`가 나오는지 본다. macOS가 "종료 후 다시 열기"를 묻는지도 기록한다.
 
 ## 2. 바탕화면 레벨 창 (`DVSpike window [seconds] [fps] [all|main|<index>] [sk|ca]`)
 
@@ -95,12 +130,14 @@ screen=3 H27T27                  url=file:///System/Library/CoreServices/Default
 
 따라서 `set` 뒤 `restore`를 하면 기록된 URL(`DefaultDesktop.heic`)을 **정지 이미지 배경화면**으로 설정하게 된다. 원래의 확장 기능 배경화면으로는 돌아가지 않는다. 그런데도 URL 비교로는 "복원됨"으로 보인다. 사용자의 배경화면을 되돌릴 수 없게 바꿀 수 있어서 실행하지 않았다. **스펙 §5.1의 "원래 배경화면 기록·복원" 설계는 macOS 14+ 기본 배경화면(에어리얼/동적/확장)을 쓰는 사용자에게 그대로는 동작하지 않는다.**
 
-사용자가 결정할 선택지:
+**사용자 결정 (2026-12-09): (a)를 택함.** 동기화는 유지한다. 처음 설정하기 전에 미리 경고하고, 복원할 때는 사용자가 배경화면 설정 패널에서 직접 다시 고르도록 안내한다. 배경화면 set/restore를 눈으로 보는 확인은 사용자와 함께 Task 14에서 한다 (이번 스파이크에서는 실행하지 않음).
+
+검토했던 선택지:
 - (a) 복원할 때 원래 배경화면이 파일이 아니면 (기록된 URL이 `/System/Library/CoreServices/DefaultDesktop.heic`이거나 확장 제공자인 경우) 시스템 설정의 배경화면 패널을 열어 사용자가 다시 고르게 안내한다. 처음 설정하기 전에 미리 경고한다.
 - (b) `Index.plist`를 백업했다가 되돌리고 `WallpaperAgent`를 재시작한다. 비공개 형식이라 OS 업데이트마다 깨질 수 있어 권하지 않는다.
 - (c) 시스템 배경화면 동기화를 뺀다. 바탕화면 레벨 창이 이미 바탕화면 전체를 그리므로, 잃는 것은 Mission Control, 잠금 화면, Stage Manager, 앱이 꺼진 동안의 모습뿐이다.
 
-사용자가 (a)나 (c)에서 시험을 승인하면 실행할 명령 (PENDING USER visual check 포함):
+Task 14에서 쓸 명령 (PENDING USER visual check 포함):
 
 ```
 build/DVSpike.app/Contents/MacOS/DVSpike wallpaper set "$PWD/.superpowers/sdd/2026-12-09-desktop-village/spike/test-wallpaper.png"
@@ -127,10 +164,11 @@ build/DVSpike.app/Contents/MacOS/DVSpike wallpaper restore
 - 15fps로 낮춰도 CPU가 거의 그대로다 (5.1% → 4.2%). SKView의 프레임당 고정 비용이 크다는 뜻이다. 저전력 모드에서 15fps로 낮추는 것만으로는 예산에 들어가지 않는다.
 - 메모리는 모든 경우 150MB 예산 안에 든다.
 - WindowServer CPU도 같이 샘플링했지만, 기준선(스파이크 없음)에서 평균 26%이고 10–43% 사이를 오갈 만큼 사용자 작업에 따른 변동이 컸다. 그래서 합성 비용 차이는 이 방법으로 분리할 수 없다 (참고값 SK 메인 11.0%, CA 메인 8.7%, CA 전체 22.5%, SK 전체 19.8%). 원본: 같은 폴더의 `cpu-*.txt`.
-- **결론:** SpriteKit `SKView` 30fps는 §5.2의 "보이는 동안 평균 CPU 2% 미만"을 화면 1개에서도 2–3배 넘는다. 같은 움직임을 Core Animation 레이어와 앱 타이머로 그리면 예산 안에 든다 (0.5–1.0%). 렌더링 방식(SpriteKit 유지 + 예산 완화, 또는 CALayer 기반 렌더러로 변경)을 결정해야 한다.
+- **결론:** SpriteKit `SKView` 30fps는 §5.2의 "보이는 동안 평균 CPU 2% 미만"을 화면 1개에서도 2–3배 넘는다. 같은 움직임을 Core Animation 레이어와 앱 타이머로 그리면 예산 안에 든다 (0.5–1.0%). **사용자 결정 (2026-12-09): 렌더러는 Core Animation**으로 한다 (CALayer 기반, 앱 타이머로 구동).
 
 ## 정리 상태
 
 - 측정 후 남은 스파이크 프로세스 없음 (`pgrep -lf DVSpike` → 없음).
 - 배경화면은 바꾸지 않았다. `/tmp/dv-orig.json`은 만들지 않았다.
-- 휴지통에 아무것도 보내지 않았다.
+- 휴지통: 06:27 검사에서 스크립트가 만든 테스트 항목만 보냈다 (`dv-single.txt`, `dv-folder`, `dv-batch-01…20.log`). 사용자가 비울 수 있도록 그대로 둔다. 다른 파일은 건드리지 않았다.
+- 06:27 검사 뒤 `trash` 프로세스를 종료했다.
