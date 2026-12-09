@@ -13,7 +13,7 @@ protocol FrameDriven: AnyObject {
 final class DesktopWindowController: NSObject {
     nonisolated private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "window")
 
-    let content: NSView & FrameDriven
+    let view: VillageView
 
     var framesPerSecond = FramePolicy.fullFPS {
         didSet {
@@ -29,9 +29,11 @@ final class DesktopWindowController: NSObject {
     private var timer: DispatchSourceTimer?
     private var lastTick: CFTimeInterval = 0
     private var closed = false
+    private var look: SceneLook?
 
-    init(screen: NSScreen, content: NSView & FrameDriven) {
-        self.content = content
+    init(screen: NSScreen, art: ArtProvider) {
+        view = VillageView(logicalSize: FramePolicy.logicalSize(for: screen.frame.size),
+                           pixelScale: FramePolicy.pixelScale(screenHeight: screen.frame.height), art: art)
         name = screen.displayKey
         displayID = screen.displayID
 
@@ -43,9 +45,9 @@ final class DesktopWindowController: NSObject {
         window.isOpaque = true
         window.hasShadow = false
         window.isReleasedWhenClosed = false
-        content.frame = NSRect(origin: .zero, size: screen.frame.size)
-        content.wantsLayer = true
-        window.contentView = content
+        window.canHide = false   // Option-Command-H in another app must not hide the village
+        view.frame = NSRect(origin: .zero, size: screen.frame.size)
+        window.contentView = view
         super.init()
 
         NotificationCenter.default.addObserver(
@@ -60,8 +62,22 @@ final class DesktopWindowController: NSObject {
         Self.log.notice("\(self.name, privacy: .public): released")
     }
 
-    func updateFrame(for screen: NSScreen) {
+    /// Follows the screen and shows `content` on it. Does nothing when nothing changed.
+    func update(for screen: NSScreen, content: ScreenContent, villages: [Village], settings: AppSettings) {
         guard !closed else { return }
+        updateFrame(for: screen)
+        let new = SceneLook.resolve(
+            content: content, villages: villages,
+            skyMode: settings.skyMode, dockPlacement: settings.dockPlacement,
+            frame: screen.frame, visibleFrame: screen.visibleFrame,
+            date: Date(), calendar: .current)
+        guard new != look else { return }
+        look = new
+        view.show(new)
+        Self.log.notice("\(self.name, privacy: .public): sky \(new.sky.rawValue, privacy: .public), village level \(new.village?.level ?? 0), inset \(Double(new.groundInset)) pt")
+    }
+
+    private func updateFrame(for screen: NSScreen) {
         displayID = screen.displayID
         if window.frame != screen.frame {
             window.setFrame(screen.frame, display: true)
@@ -116,7 +132,7 @@ final class DesktopWindowController: NSObject {
         lastTick = now
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        content.tick(dt: dt)
+        view.tick(dt: dt)
         CATransaction.commit()
     }
 }

@@ -1,0 +1,371 @@
+import AppKit
+import VillageCore
+
+/// The whole desktop scene for one screen: one flattened picture for everything that stands still, plus a
+/// small layer for each villager, file and sparkle.
+final class VillageView: NSView, FrameDriven {
+    /// Height of the visible strip of ground above the Dock (or the screen edge), in logical pixels.
+    private static let groundStrip = 10
+    private static let maxSparkles = 60
+    private static let stepTime = 0.18
+    /// Seconds between updates when nothing is falling.
+    private static let calmStep = 0.06
+
+    var onDelivered: ((Category, Int) -> Void)?
+
+    private let art: ArtProvider
+    private var logicalSize: CGSize
+    private var pixelScale: CGFloat
+
+    private let scene = CALayer()
+    private let backdrop = CALayer()
+    private let actors = CALayer()
+
+    private var shown: (village: Village?, inset: CGFloat, sky: SkyPhase)?
+    private var baked: Backdrop.Content?
+    private var sim: TownSim?
+    private var range: ClosedRange<Double> = 0...0
+    private var doors: [Category: Double] = [:]
+    private var clock = 0.0
+    private var pending = 0.0
+    private var rng = SystemRandomNumberGenerator()
+
+    init(logicalSize: CGSize, pixelScale: CGFloat, art: ArtProvider) {
+        self.art = art
+        self.logicalSize = logicalSize
+        self.pixelScale = pixelScale
+        super.init(frame: NSRect(x: 0, y: 0, width: logicalSize.width * pixelScale, height: logicalSize.height * pixelScale))
+        let host = CALayer()
+        layer = host
+        wantsLayer = true
+        for l in [scene, backdrop, actors] {
+            l.anchorPoint = .zero
+            l.contentsScale = 1
+            l.magnificationFilter = .nearest
+        }
+        backdrop.isOpaque = true
+        scene.addSublayer(backdrop)
+        scene.addSublayer(actors)
+        host.addSublayer(scene)
+        applySize()
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        let size = FramePolicy.logicalSize(for: newSize)
+        let scale = FramePolicy.pixelScale(screenHeight: newSize.height)
+        guard newSize.width > 0, newSize.height > 0, size != logicalSize || scale != pixelScale else { return }
+        logicalSize = size
+        pixelScale = scale
+        applySize()
+        refresh()
+    }
+
+    private func applySize() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        scene.bounds = CGRect(origin: .zero, size: logicalSize)
+        scene.position = .zero
+        scene.transform = CATransform3DMakeScale(pixelScale, pixelScale, 1)
+        for l in [backdrop, actors] {
+            l.bounds = CGRect(origin: .zero, size: logicalSize)
+            l.position = .zero
+        }
+        CATransaction.commit()
+    }
+
+    // MARK: What to show
+
+    func show(_ look: SceneLook) {
+        if let village = look.village {
+            show(village: village, groundInset: look.groundInset, sky: look.sky)
+        } else {
+            showScenery(groundInset: look.groundInset, sky: look.sky)
+        }
+    }
+
+    /// `groundInset` is in points.
+    func show(village: Village, groundInset: CGFloat, sky: SkyPhase) {
+        shown = (village, groundInset, sky)
+        refresh()
+    }
+
+    /// Scenery without a village.
+    func showScenery(groundInset: CGFloat, sky: SkyPhase) {
+        shown = (nil, groundInset, sky)
+        refresh()
+    }
+
+    /// Rebuilds only what differs from what is on screen.
+    private func refresh() {
+        guard let shown else { return }
+        let width = Int(logicalSize.width), height = Int(logicalSize.height)
+        let inset = GroundInset.logicalPixels(points: shown.inset, pixelScale: pixelScale)
+        let groundY = min(inset + Self.groundStrip, height - 1)
+
+        var items: [PlacedItem] = []
+        var landmark = LandmarkAppearance(stage: 1, base: nil, accents: [])
+        if let v = shown.village {
+            landmark = Landmark.appearance(stage: v.level, history: v.landmarkHistory)
+            var levels: [Category: Int] = [:]
+            for c in Category.allCases { levels[c] = v.buildingLevel(c) }
+            items = VillageLayout.compute(
+                level: v.level, buildingLevels: levels, leader: v.leader, landmark: landmark,
+                relics: v.placedRelics, sceneWidth: width, metrics: art)
+        }
+        let content = Backdrop.Content(width: width, height: height, groundY: groundY, sky: shown.sky,
+                                       items: items, landmark: landmark)
+        guard content != baked else { return }
+        let skyChanged = baked?.sky != content.sky
+        baked = content
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        backdrop.contents = Backdrop.bake(content, art: art)
+        if skyChanged { dropVillagerImages() }
+        configureTown(items: items, level: shown.village?.level)
+        placeActors()
+        CATransaction.commit()
+    }
+
+    private func configureTown(items: [PlacedItem], level: Int?) {
+        doors = [:]
+        glints = []
+        guard let level else {
+            sim = nil
+            return
+        }
+        for item in items {
+            switch item.kind {
+            case .building(let c, _):
+                doors[c] = Double(item.x) + Double(item.width) / 2
+            case .relic(let id):
+                let grade = RelicGrade.ofRelic(id: id)
+                if let every = grade.glintInterval {
+                    glints.append(Glint(x: Double(item.x) + Double(item.width) / 2,
+                                        top: Double(art.image(for: item.kind, landmark: LandmarkAppearance(stage: 1, base: nil, accents: [])).height),
+                                        grade: grade, every: every, wait: every))
+                }
+            default: break
+            }
+        }
+        let width = Double(logicalSize.width)
+        let left = Double(items.map(\.x).min() ?? 0), right = Double(items.map { $0.x + $0.width }.max() ?? 0)
+        let minX = max(6, left - 14), maxX = min(width - 6, right + 14)
+        range = minX...max(minX, maxX)
+        let count = VillageLayout.villagerCount(level: level)
+        if sim == nil {
+            sim = TownSim(villagerCount: count, minX: minX, maxX: maxX, seed: rng.next())
+        } else {
+            sim?.configure(villagerCount: count, minX: minX, maxX: maxX)
+        }
+    }
+
+    // MARK: Deletions
+
+    /// Drops one file per deletion from the upper right; once 20 are about, the rest come as one bundle
+    /// per category.
+    func spawnDeletion(_ categories: [Category]) {
+        guard sim != nil, let ground = baked?.groundY else { return }
+        let top = Double(logicalSize.height) - Double(ground)
+        var extra: [Category: Int] = [:]
+        var delay = 0.0
+        for c in categories {
+            let ok = sim!.dropFile(category: c, fromX: range.upperBound - .random(in: 0...30),
+                                   fromHeight: top * 0.75 + .random(in: 0...20) + delay,
+                                   landingX: .random(in: range))
+            if ok { delay += .random(in: 6...22) } else { extra[c, default: 0] += 1 }
+        }
+        for c in Category.allCases {
+            if let n = extra[c] { sim!.dropBundle(category: c, count: n, landingX: .random(in: range)) }
+        }
+    }
+
+    // MARK: Frames
+
+    func tick(dt elapsed: Double) {
+        guard sim != nil else { return }
+        // People stroll a few pixels a second, so half the frames would show nothing new. Only falling files
+        // and bursts need them all.
+        pending += elapsed
+        let lively = sim!.files.contains { $0.height > 0 } || sparkles.contains { $0.vx != 0 }
+        guard lively || pending >= Self.calmStep else { return }
+        let dt = min(pending, FramePolicy.maxDT)
+        pending = 0
+        clock += dt
+        for case .delivered(let category, let count, let x) in sim!.step(dt: dt, buildingX: { doors[$0] }) {
+            onDelivered?(category, count)
+            burst(at: x, color: Pal.category(category), count: count > 1 ? 14 : 8)
+        }
+        for i in glints.indices {
+            glints[i].wait -= dt
+            guard glints[i].wait <= 0 else { continue }
+            glints[i].wait = glints[i].every * .random(in: 0.7...1.3)
+            let colors: [RelicGrade: RGB] = [.rare: 0xbfe0ff, .epic: 0xe3bfff, .legendary: 0xffe9a8]
+            for _ in 0..<glints[i].grade.rawValue {
+                addSparkle(x: glints[i].x + .random(in: -4...4), y: glints[i].top * .random(in: 0.5...1.05),
+                           vx: 0, vy: 2, life: 0.7, color: colors[glints[i].grade] ?? 0xffffff)
+            }
+        }
+        moveSparkles(dt)
+        placeActors()
+    }
+
+    private func placeActors() {
+        guard let sim, let baked else {
+            for (_, a) in villagers { a.layer.removeFromSuperlayer() }
+            for (_, a) in files { a.layer.removeFromSuperlayer() }
+            sparkles.forEach { $0.layer.removeFromSuperlayer() }
+            villagers = [:]; files = [:]; sparkles = []
+            return
+        }
+        let ground = baked.groundY
+
+        let people = sim.villagers
+        for v in people {
+            let frame = v.isWalking ? Int((clock + Double(v.id) * 0.07) / Self.stepTime) % 2 : 0
+            let image = villagerImage(shirt: v.id, frame: frame, facing: v.facing)
+            villagers[v.id, default: Actor(parent: actors, z: 1)].set(
+                image, x: Int(v.x.rounded()) - image.width / 2, y: ground)
+        }
+        prune(&villagers, keeping: people.map(\.id))
+
+        // Files come from the upper right of the screen; the town only knows its own stretch of ground, so a
+        // falling file leans out to the right the higher it is.
+        let top = Double(baked.height - ground)
+        let lean = max(0, Double(baked.width) * 0.86 - range.upperBound) / max(1, top * 0.75)
+        let items = sim.files
+        for f in items {
+            let image = art.fileImage(f.category, bundle: f.isBundle)
+            let x = f.x + (f.isBundle || f.isCarried ? 0 : f.height * lean)
+            files[f.id, default: Actor(parent: actors, z: 2)].set(
+                image, x: Int(x.rounded()) - image.width / 2, y: ground + (f.isCarried ? (f.isBundle ? 0 : 9) : Int(f.height.rounded())))
+        }
+        prune(&files, keeping: items.map(\.id))
+    }
+
+    /// Every id in `ids` already has an actor, so equal counts mean nothing is left over.
+    private func prune(_ actors: inout [Int: Actor], keeping ids: [Int]) {
+        guard actors.count != ids.count else { return }
+        let alive = Set(ids)
+        for id in actors.keys where !alive.contains(id) { actors.removeValue(forKey: id)?.layer.removeFromSuperlayer() }
+    }
+
+    // MARK: Layers
+
+    /// One moving sprite; touches its layer only when something really changed.
+    private struct Actor {
+        let layer = CALayer()
+        private var image: CGImage?
+        private var x = Int.min
+        private var y = Int.min
+
+        init(parent: CALayer, z: CGFloat) {
+            layer.anchorPoint = .zero
+            layer.contentsScale = 1
+            layer.magnificationFilter = .nearest
+            layer.zPosition = z
+            parent.addSublayer(layer)
+        }
+
+        mutating func set(_ new: CGImage, x newX: Int, y newY: Int) {
+            if image !== new {
+                image = new
+                layer.contents = new
+                let size = CGSize(width: new.width, height: new.height)
+                if layer.bounds.size != size { layer.bounds = CGRect(origin: .zero, size: size) }
+            }
+            if newX != x || newY != y {
+                x = newX; y = newY
+                layer.position = CGPoint(x: newX, y: newY)
+            }
+        }
+    }
+
+    private var villagers: [Int: Actor] = [:]
+    private var files: [Int: Actor] = [:]
+    private var villagerImages: [Int: CGImage] = [:]
+
+    private func villagerImage(shirt: Int, frame: Int, facing: Int) -> CGImage {
+        let n = shirt % ArtSpec.shirtCount
+        let key = n * 4 + frame * 2 + (facing < 0 ? 1 : 0)
+        if let cached = villagerImages[key] { return cached }
+        let frames = art.villagerFrames(shirt: n)
+        let image = HourLight.of(baked?.sky ?? .day).lit(frames[frame % frames.count], mirrored: facing < 0)
+        villagerImages[key] = image
+        return image
+    }
+
+    private func dropVillagerImages() { villagerImages = [:] }
+
+    // MARK: Sparkles
+
+    private struct Glint {
+        var x: Double, top: Double
+        var grade: RelicGrade
+        var every: Double, wait: Double
+    }
+
+    private struct Sparkle {
+        let layer: CALayer
+        var x: Double, y: Double, vx: Double, vy: Double, life: Double
+        var px = Int.min, py = Int.min
+    }
+
+    private var glints: [Glint] = []
+    private var sparkles: [Sparkle] = []
+
+    private func burst(at x: Double, color: RGB, count: Int) {
+        for i in 0..<count {
+            addSparkle(x: x, y: 8, vx: .random(in: -18...18), vy: .random(in: 14...40), life: .random(in: 0.6...1.1),
+                       color: i % 3 == 0 ? 0xfff2b0 : color)
+        }
+    }
+
+    private func addSparkle(x: Double, y: Double, vx: Double, vy: Double, life: Double, color: RGB) {
+        guard sparkles.count < Self.maxSparkles else { return }
+        let l = CALayer()
+        l.anchorPoint = .zero
+        l.zPosition = 3
+        l.bounds = CGRect(x: 0, y: 0, width: 1, height: 1)
+        l.backgroundColor = CGColor(srgbRed: CGFloat((color >> 16) & 0xff) / 255, green: CGFloat((color >> 8) & 0xff) / 255,
+                                    blue: CGFloat(color & 0xff) / 255, alpha: 1)
+        actors.addSublayer(l)
+        sparkles.append(Sparkle(layer: l, x: x, y: y + Double(baked?.groundY ?? 0), vx: vx, vy: vy, life: life))
+    }
+
+    private func moveSparkles(_ dt: Double) {
+        guard !sparkles.isEmpty else { return }
+        for i in sparkles.indices {
+            sparkles[i].life -= dt
+            if sparkles[i].vx != 0 { sparkles[i].vy -= 45 * dt }   // bursts fall back; glints drift up
+            sparkles[i].x += sparkles[i].vx * dt
+            sparkles[i].y += sparkles[i].vy * dt
+            let px = Int(sparkles[i].x.rounded()), py = Int(sparkles[i].y.rounded())
+            if px != sparkles[i].px || py != sparkles[i].py {
+                sparkles[i].px = px; sparkles[i].py = py
+                sparkles[i].layer.position = CGPoint(x: px, y: py)
+            }
+        }
+        for s in sparkles where s.life <= 0 { s.layer.removeFromSuperlayer() }
+        sparkles.removeAll { $0.life <= 0 }
+    }
+
+    // MARK: Snapshot
+
+    /// The scene as it looks now, at the screen's own pixel size.
+    func snapshot() -> CGImage {
+        let scale = window?.backingScaleFactor ?? 1
+        let w = Int(bounds.width * scale), h = Int(bounds.height * scale)
+        let ctx = CGContext(data: nil, width: max(1, w), height: max(1, h), bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                            bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
+        ctx.interpolationQuality = .none
+        ctx.setShouldAntialias(false)
+        ctx.scaleBy(x: scale, y: scale)
+        layer?.render(in: ctx)
+        return ctx.makeImage()!
+    }
+}

@@ -6,25 +6,29 @@ import VillageCore
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "app")
 
-    private struct Desktop {
-        let controller: DesktopWindowController
-        let view: FlatSceneView
-    }
-
     private let power = PowerMonitor()
     private var settings = AppSettings()
     private var state = GameState.fresh()
-    private var desktops: [String: Desktop] = [:]
+    private let art: ArtProvider = PlaceholderArt()
+    private var desktops: [String: DesktopWindowController] = [:]
+    private let demo: DemoOptions
+    private var demoTimer: Timer?
     private var recheck: Timer?
+
+    init(demo: DemoOptions) {
+        self.demo = demo
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let store = SaveStore(directory: Self.saveDirectory)
         settings = store.loadSettings()
         state = store.loadGame()
+        if let village = demo.village { state = GameState(villages: [village], activeVillageID: village.id) }
+        if let sky = demo.sky { settings.skyMode = .fixed(sky) }
 
         power.onChange = { [weak self] fps in
             Self.log.notice("power changed: \(fps) fps")
-            self?.desktops.values.forEach { $0.controller.framesPerSecond = fps }
+            self?.desktops.values.forEach { $0.framesPerSecond = fps }
         }
         power.start()
         Self.log.notice("started at \(self.power.framesPerSecond) fps")
@@ -46,12 +50,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         recheck = timer
 
         syncDesktops()
+        if demo.dropsFiles { startDemoDrops() }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         recheck?.invalidate()
+        demoTimer?.invalidate()
         power.stop()
-        desktops.values.forEach { $0.controller.close() }
+        desktops.values.forEach { $0.close() }
         desktops = [:]
     }
 
@@ -73,21 +79,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let plan = WindowPlan(open: Set(desktops.keys), wanted: wanted)
         for key in plan.remove {
-            desktops.removeValue(forKey: key)?.controller.close()
+            desktops.removeValue(forKey: key)?.close()
         }
         for key in plan.add {
             guard let screen = screens[key] else { continue }
-            let view = FlatSceneView(frame: NSRect(origin: .zero, size: screen.frame.size))
-            show(wanted[key], on: view, screen: screen)
-            let controller = DesktopWindowController(screen: screen, content: view)
+            let controller = DesktopWindowController(screen: screen, art: art)
             controller.framesPerSecond = power.framesPerSecond
-            desktops[key] = Desktop(controller: controller, view: view)
+            desktops[key] = controller
         }
-        for key in plan.keep {
-            guard let screen = screens[key], let desktop = desktops[key] else { continue }
-            desktop.controller.updateFrame(for: screen)
-            show(wanted[key], on: desktop.view, screen: screen)
-            desktop.controller.refreshRunState()
+        for (key, controller) in desktops {
+            guard let screen = screens[key], let content = wanted[key] else { continue }
+            controller.update(for: screen, content: content, villages: state.villages, settings: settings)
+            controller.refreshRunState()
         }
     }
 
@@ -95,6 +98,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         var saved = settings.screens
         if ProcessInfo.processInfo.environment["DV_ALL_SCREENS"] == "1" {
             saved = ScreenAssignment.showingAllScreens(saved: saved, screenIDs: screenIDs, mainScreenID: mainKey)
+            // With a made-up village, every screen gets it: the heaviest case, for measuring.
+            if demo.village != nil { for id in screenIDs { saved[id] = .village(state.activeVillageID) } }
         }
         return ScreenAssignment.resolve(
             screenIDs: screenIDs, mainScreenID: mainKey, saved: saved,
@@ -102,15 +107,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             existingVillages: Set(state.villages.map(\.id)))
     }
 
-    private func show(_ content: ScreenContent?, on view: FlatSceneView, screen: NSScreen) {
-        let look = FlatSceneView.Look(
-            sky: DayPhase.resolve(settings.skyMode, at: Date(), calendar: .current),
-            hasGround: content != .skyOnly,
-            groundInset: GroundInset.points(
-                frame: screen.frame, visibleFrame: screen.visibleFrame, placement: settings.dockPlacement))
-        guard view.look != look else { return }
-        view.show(look)
-        Self.log.notice("\(screen.displayKey, privacy: .public): sky \(look.sky.rawValue, privacy: .public), ground \(look.hasGround), inset \(Double(look.groundInset)) pt")
+    /// Development aid: a file of a random category falls every three seconds.
+    private func startDemoDrops() {
+        let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                let category = Category.allCases.randomElement()!
+                self?.desktops.values.forEach { $0.view.spawnDeletion([category]) }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        demoTimer = timer
     }
 
     private static var saveDirectory: URL {

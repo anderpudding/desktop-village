@@ -1,0 +1,159 @@
+import AppKit
+import ImageIO
+import UniformTypeIdentifiers
+import VillageCore
+
+/// Development switches, read from the environment:
+///
+///     DV_DEMO=1               a random file falls every 3 seconds
+///     DV_DEMO_LEVEL=<1-8>     show a made-up village of that level (nothing is saved)
+///     DV_DEMO_LEADER=<name>   its main category (default art)
+///     DV_DEMO_SKY=<phase>     dawn | day | sunset | night
+///     DV_DEMO_SNAPSHOT=<path> write a PNG of the scene and quit; with a path ending in "/", a whole set
+///     DV_DEMO_SIZE=<w>x<h>    screen size in points for the snapshot (default: the main screen)
+struct DemoOptions {
+    var dropsFiles: Bool
+    var village: Village?
+    var sky: SkyPhase?
+    var snapshotPath: String?
+    var snapshotSize: CGSize?
+
+    init(environment env: [String: String]) {
+        dropsFiles = env["DV_DEMO"] == "1"
+        let leader = env["DV_DEMO_LEADER"].flatMap(Category.init(rawValue:)) ?? .art
+        village = env["DV_DEMO_LEVEL"].flatMap { Int($0) }.map { Village.demo(level: $0, leader: leader) }
+        sky = env["DV_DEMO_SKY"].flatMap(SkyPhase.init(rawValue:))
+        snapshotPath = env["DV_DEMO_SNAPSHOT"].flatMap { $0.isEmpty ? nil : $0 }
+        if let parts = env["DV_DEMO_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), parts.count == 2, parts[0] > 0, parts[1] > 0 {
+            snapshotSize = CGSize(width: parts[0], height: parts[1])
+        }
+    }
+}
+
+@MainActor
+enum DemoSnapshots {
+    static func write(to path: String, _ demo: DemoOptions) {
+        let size = demo.snapshotSize ?? NSScreen.screens.first?.frame.size ?? CGSize(width: 1728, height: 1117)
+        guard path.hasSuffix("/") else {
+            save(scene(size, demo.village ?? .demo(level: 5), demo.sky ?? .sunset), path)
+            return
+        }
+        try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
+        let leaders = Category.allCases
+        for level in 1...8 {
+            save(scene(size, .demo(level: level, leader: leaders[(level + 2) % 6]), .sunset), path + "level\(level).png")
+        }
+        for sky in SkyPhase.allCases {
+            save(scene(size, .demo(level: 6, leader: .art), sky), path + "sky-\(sky.rawValue).png")
+        }
+        save(scene(size, nil, .night), path + "sky-only.png")
+        save(buildings(), path + "buildings.png")
+        save(landmarks(), path + "landmarks.png")
+        save(extras(), path + "sprites.png")
+        checkLandmarkSizes()
+    }
+
+    /// A scene that has been running for a while, with files at every stage of their journey.
+    private static func scene(_ size: CGSize, _ village: Village?, _ sky: SkyPhase) -> CGImage {
+        let view = VillageView(logicalSize: FramePolicy.logicalSize(for: size),
+                               pixelScale: FramePolicy.pixelScale(screenHeight: size.height), art: PlaceholderArt())
+        view.frame = NSRect(origin: .zero, size: size)
+        view.show(SceneLook(sky: sky, village: village, groundInset: 4))
+        for step in 0..<420 {
+            if step == 60 { view.spawnDeletion([.art, .trade]) }
+            if step == 150 { view.spawnDeletion([.music]) }
+            if step == 290 { view.spawnDeletion([.tech, .mystic]) }
+            if step == 370 { view.spawnDeletion([.history, .art, .music]) }
+            view.tick(dt: 1.0 / 30)
+        }
+        return view.snapshot()
+    }
+
+    // MARK: Sheets
+
+    private static func sheet(columns: Int, rows: Int, cell: (w: Int, h: Int), scale: Int,
+                              _ sprite: (Int, Int) -> CGImage?) -> CGImage {
+        let g = PixelCanvas(width: columns * cell.w, height: rows * cell.h)
+        for row in 0..<rows {
+            let y = (rows - 1 - row) * cell.h
+            g.rect(0, y, g.width, cell.h, 0x8f7f9c)
+            g.rect(0, y, g.width, 5, 0x4d7a42); g.rect(0, y + 4, g.width, 1, 0x6fa055)
+            for column in 0..<columns {
+                guard let s = sprite(column, row) else { continue }
+                g.draw(s, x: column * cell.w + (cell.w - s.width) / 2, y: y + 5)
+            }
+        }
+        let small = g.image()
+        let big = CGContext(data: nil, width: small.width * scale, height: small.height * scale, bitsPerComponent: 8,
+                            bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                            bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue)!
+        big.interpolationQuality = .none
+        big.draw(small, in: CGRect(x: 0, y: 0, width: big.width, height: big.height))
+        return big.makeImage()!
+    }
+
+    private static func buildings() -> CGImage {
+        let art = PlaceholderArt(), plain = LandmarkAppearance(stage: 1, base: nil, accents: [])
+        return sheet(columns: 8, rows: 6, cell: (56, 64), scale: 4) { column, row in
+            art.image(for: .building(Category.allCases[row], level: column + 1), landmark: plain)
+        }
+    }
+
+    private static func landmarks() -> CGImage {
+        let art = PlaceholderArt(), all = Category.allCases
+        return sheet(columns: 8, rows: 8, cell: (112, 108), scale: 2) { column, row in
+            if row < 6 { return art.image(for: .landmark, landmark: LandmarkAppearance(stage: column + 1, base: all[row], accents: [])) }
+            if row == 6 {   // one decoration at a time, then all of them
+                let accents = column < 6 ? [all[column]] : all.filter { $0 != .history }
+                let base: Category? = column == 0 ? .trade : column < 6 ? .art : column == 6 ? .history : nil
+                return art.image(for: .landmark, landmark: LandmarkAppearance(stage: 6, base: base, accents: accents))
+            }
+            return art.image(for: .landmark, landmark: LandmarkAppearance(stage: column + 1, base: nil, accents: []))
+        }
+    }
+
+    private static func extras() -> CGImage {
+        let art = PlaceholderArt(), plain = LandmarkAppearance(stage: 1, base: nil, accents: [])
+        var sprites: [CGImage] = []
+        for v in 0..<3 { for tall in [false, true] { sprites.append(art.image(for: .house(variant: v, tall: tall), landmark: plain)) } }
+        for v in 0..<3 { sprites.append(art.image(for: .tree(variant: v), landmark: plain)) }
+        for n in 0..<ArtSpec.shirtCount { sprites += art.villagerFrames(shirt: n) }
+        for c in Category.allCases { sprites += [art.fileImage(c, bundle: false), art.fileImage(c, bundle: true)] }
+        for r in RelicCatalog.all { sprites.append(art.image(for: .relic(id: r.id), landmark: plain)) }
+        sprites.append(art.image(for: .relic(id: "unknown"), landmark: plain))
+        let columns = 12
+        return sheet(columns: columns, rows: (sprites.count + columns - 1) / columns, cell: (20, 36), scale: 5) { column, row in
+            let i = row * columns + column
+            return i < sprites.count ? sprites[i] : nil
+        }
+    }
+
+    /// The landmark must tower over every research building, even one that is a level ahead.
+    private static func checkLandmarkSizes() {
+        let art = PlaceholderArt()
+        for stage in 1...8 {
+            let bases: [Category?] = stage == 1 ? [nil] : Category.allCases
+            for base in bases {
+                let hall = art.image(for: .landmark, landmark: LandmarkAppearance(stage: stage, base: base, accents: []))
+                for c in Category.allCases {
+                    let b = art.image(for: .building(c, level: min(8, stage + 1)), landmark: LandmarkAppearance(stage: 1, base: nil, accents: []))
+                    let sizes = "\(hall.width)x\(hall.height) vs \(b.width)x\(b.height)"
+                    if hall.width <= b.width || hall.height <= b.height || hall.width * hall.height * 10 < b.width * b.height * 15 {
+                        print("landmark too small: stage \(stage) \(base?.rawValue ?? "plain") \(sizes) \(c.rawValue)")
+                    }
+                    if b.width > 48 || b.height > 64 { print("building too big: \(c.rawValue) \(b.width)x\(b.height)") }
+                }
+            }
+        }
+        print("size check done")
+    }
+
+    private static func save(_ image: CGImage, _ path: String) {
+        let url = URL(fileURLWithPath: path)
+        guard let out = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+            print("cannot write \(path)"); return
+        }
+        CGImageDestinationAddImage(out, image, nil)
+        print(CGImageDestinationFinalize(out) ? "wrote \(path)" : "cannot write \(path)")
+    }
+}
