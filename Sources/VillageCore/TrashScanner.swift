@@ -38,9 +38,25 @@ public enum TrashScanner {
         return items
     }
 
+    /// Sum of regular-file sizes inside a package; stops after visiting 20,000 entries.
+    private static func packageSize(_ url: URL) -> Int64 {
+        let k: [URLResourceKey] = [.fileSizeKey, .totalFileAllocatedSizeKey, .isRegularFileKey]
+        guard let en = FileManager.default.enumerator(at: url, includingPropertiesForKeys: k) else { return 0 }
+        var total: Int64 = 0
+        var visited = 0
+        for case let child as URL in en {
+            visited += 1
+            if visited > 20_000 { break }
+            guard let v = try? child.resourceValues(forKeys: Set(k)), v.isRegularFile == true else { continue }
+            total += Int64(v.fileSize ?? v.totalFileAllocatedSize ?? 0)
+        }
+        return total
+    }
+
     private static func makeItem(url: URL, values: URLResourceValues?) -> DeletedItem {
         let ext = url.pathExtension.lowercased()
-        let size = Int64(values?.fileSize ?? 0)
+        let isPackage = values?.isPackage ?? false
+        let size = isPackage ? packageSize(url) : Int64(values?.fileSize ?? 0)
         let name = url.lastPathComponent
         var hasher = Hasher()
         hasher.combine(name)

@@ -72,4 +72,24 @@ import Foundation
         #expect(items.count == 1)
         #expect(items[0].category == .trade)
     }
+
+    @Test func packageSizeIsSummed() throws {
+        let d = try makeDir(); defer { try? FileManager.default.removeItem(at: d) }
+        let app = d.appendingPathComponent("Foo.app")
+        let macos = app.appendingPathComponent("Contents/MacOS")
+        try FileManager.default.createDirectory(at: macos, withIntermediateDirectories: true)
+        try Data([1, 2, 3]).write(to: macos.appendingPathComponent("x"))
+        try Data([1, 2, 3, 4, 5]).write(to: app.appendingPathComponent("Contents/y"))
+        let items = TrashScanner.readItems(at: app)
+        #expect(items.count == 1)
+        #expect(items[0].sizeBytes == 8)
+    }
+
+    @Test func copyMarkerFinderStyleAndBoundaries() {
+        #expect(NameAnalyzer.flags(for: "파일 2.png").hasCopyMarker)
+        #expect(!NameAnalyzer.flags(for: "a 1.png").hasCopyMarker)
+        #expect(NameAnalyzer.flags(for: "a 2.png").hasCopyMarker)
+        #expect(NameAnalyzer.flags(for: "a 99.png").hasCopyMarker)
+        #expect(!NameAnalyzer.flags(for: "a 100.png").hasCopyMarker)
+    }
 }
