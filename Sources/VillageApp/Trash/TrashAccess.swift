@@ -20,24 +20,26 @@ enum TrashAccess {
     /// `homeTrash` first, then the iCloud trash and the trash of every mounted local volume.
     /// Only touch the others with Full Disk Access: without it macOS asks the user about them.
     static var trashURLs: [URL] {
-        folders.watched(volumes: standIn == nil ? localVolumes() : []) {
-            FileManager.default.fileExists(atPath: $0.path)
+        folders.watched(volumes: standIn == nil ? localVolumes() : []) { url in
+            CloudFiles.withoutDownloading { FileManager.default.fileExists(atPath: url.path) }
         }
     }
 
     /// Only an attempt to list the trash; macOS never asks the user about this one.
     static func hasFullDiskAccess() -> Bool {
-        guard let dir = opendir(homeTrash.path) else { return false }
-        defer { closedir(dir) }
-        return readdir(dir) != nil   // "." at least
+        CloudFiles.withoutDownloading {
+            guard let dir = opendir(homeTrash.path) else { return false }
+            defer { closedir(dir) }
+            return readdir(dir) != nil   // "." at least
+        }
     }
 
     static func openPrivacySettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
     }
 
-    /// The trash of local, writable volumes, whether or not it exists yet. Asks the kernel's mount table, so a disk that does not
-    /// answer cannot hold this up.
+    /// The trash of local, writable volumes, whether or not it exists yet. Asks the kernel's mount table, so a
+    /// disk that does not answer cannot hold this up.
     private static func localVolumes() -> [URL] {
         let count = getfsstat(nil, 0, MNT_NOWAIT)
         guard count > 0 else { return [] }

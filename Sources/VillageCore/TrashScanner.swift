@@ -2,7 +2,7 @@ import Foundation
 
 public enum TrashScanner {
     public static func entries(in dir: URL) throws -> Set<String> {
-        let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        let names = try CloudFiles.withoutDownloading { try FileManager.default.contentsOfDirectory(atPath: dir.path) }
         return Set(names.filter { $0 != ".DS_Store" && !$0.hasPrefix(".") })
     }
 
@@ -15,13 +15,23 @@ public enum TrashScanner {
         .isDirectoryKey, .isPackageKey, .isRegularFileKey,
     ]
 
-    /// A folder yields the files inside it. Something that has already vanished yields nothing.
+    /// A folder yields the files inside it, or itself when it cannot be listed, as when it is only in the
+    /// cloud. Something that has already vanished yields nothing.
     public static func readItems(at url: URL, maxFiles: Int = 500) -> [DeletedItem] {
+        CloudFiles.withoutDownloading { read(url, maxFiles) }
+    }
+
+    private static func read(_ url: URL, _ maxFiles: Int) -> [DeletedItem] {
         guard maxFiles > 0, let values = try? url.resourceValues(forKeys: Set(keys)) else { return [] }
         let isDir = values.isDirectory ?? false
         let isPackage = values.isPackage ?? false
         if !isDir || isPackage {
             return [makeItem(url: url, values: values)]
+        }
+        switch listingError(url) {
+        case 0: break
+        case ENOENT: return []
+        default: return [makeItem(url: url, values: values)]
         }
         guard let en = FileManager.default.enumerator(
             at: url, includingPropertiesForKeys: keys,
@@ -36,6 +46,17 @@ public enum TrashScanner {
             }
         }
         return items
+    }
+
+    /// Why a folder cannot be listed, as an errno; 0 when it can.
+    private static func listingError(_ url: URL) -> Int32 {
+        var info = stat()
+        guard lstat(url.path, &info) == 0 else { return errno }
+        guard info.st_flags & UInt32(SF_DATALESS) == 0 else { return EDEADLK }   // only in the cloud
+        guard let dir = opendir(url.path) else { return errno }
+        defer { closedir(dir) }
+        errno = 0
+        return readdir(dir) == nil ? errno : 0
     }
 
     /// Sum of regular-file sizes inside a package; stops after visiting 20,000 entries.

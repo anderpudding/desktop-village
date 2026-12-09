@@ -67,9 +67,9 @@ private final class Watch: @unchecked Sendable {
     @MainActor var report: ((Report) -> Void)?
 
     private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "trash")
-    private static let reportSize = 200
     private let queue = DispatchQueue(label: "dev.desktopvillage.trash", qos: .utility)
     private var ledger = TrashLedger()
+    private var reports = ReportBuffer()
     private var streams: [String: FolderStream] = [:]   // by folder path
     private var due: Set<String> = []   // folder paths
     private var cancelled = false
@@ -80,9 +80,11 @@ private final class Watch: @unchecked Sendable {
             let folders = TrashAccess.trashURLs
             let current = Set(folders.map(\.path))
             let before = streams.count
-            for path in streams.keys where !current.contains(path) || volumes.contains(where: { path.hasPrefix($0 + "/") }) {
-                drop(path)
+            let isGone = { (path: String) in
+                !current.contains(path) || volumes.contains { path.hasPrefix($0 + "/") }
             }
+            for path in streams.keys where isGone(path) { drop(path) }
+            ledger.forget(where: isGone)
             for folder in folders where streams[folder.path] == nil {
                 // Listen first: whatever arrives after the first look is then sure to be noticed.
                 let stream = FolderStream(folder, queue: queue) { [weak self] in self?.lookSoon(at: folder) }
@@ -103,7 +105,6 @@ private final class Watch: @unchecked Sendable {
 
     private func drop(_ path: String) {
         streams.removeValue(forKey: path)?.cancel()
-        ledger.forget(URL(fileURLWithPath: path, isDirectory: true))
     }
 
     /// Emptying a big trash sends events far faster than it can be listed, so many share one look.
@@ -122,16 +123,16 @@ private final class Watch: @unchecked Sendable {
             drop(folder.path)   // any but the home trash is simply tried again at the next refresh
             if folder.path == TrashAccess.homeTrash.path { send(.lost) }
         case .added(let urls):
-            var items: [DeletedItem] = []
             for url in urls {
-                items += autoreleasepool { TrashScanner.readItems(at: url) }
-                if items.count >= Self.reportSize {   // the villagers need not wait for the rest
-                    send(.items(items))
-                    items = []
-                }
+                let items = autoreleasepool { TrashScanner.readItems(at: url) }
+                send(reports.add(items, at: ProcessInfo.processInfo.systemUptime))
             }
-            if !items.isEmpty { send(.items(items)) }
+            send(reports.finish(at: ProcessInfo.processInfo.systemUptime))
         }
+    }
+
+    private func send(_ items: [DeletedItem]) {
+        if !items.isEmpty { send(.items(items)) }
     }
 
     private func send(_ what: Report) {

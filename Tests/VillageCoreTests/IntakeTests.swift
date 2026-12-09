@@ -78,6 +78,39 @@ private func seoul() -> Calendar {
         #expect(again == nil)
     }
 
+    @Test func clockSetBackDoesNotStrandABatch() {
+        var b = DeletionBatcher()
+        b.add([item(identity: 1)], at: t0)
+        let batch = b.flush(now: t0.addingTimeInterval(-3600))
+        #expect(batch?.items.count == 1)
+    }
+
+    @Test func clockSetBackMidBatchLosesNothing() {
+        var b = DeletionBatcher()
+        b.add([item(identity: 1)], at: t0)
+        b.add([item(identity: 2)], at: t0.addingTimeInterval(-3600))
+        let batch = b.flush(now: t0.addingTimeInterval(-3599))
+        #expect(batch?.items.count == 2)
+    }
+
+    @Test func continuousStreamIsScoredAtLeastEvery30Seconds() {
+        var b = DeletionBatcher()
+        var sizes: [Int] = []
+        var last = 0
+        for second in 0...100 {
+            let now = t0.addingTimeInterval(Double(second))
+            b.add([item(identity: second)], at: now)
+            if let batch = b.flush(now: now) {
+                sizes.append(batch.items.count)
+                #expect(second - last <= 31)
+                last = second
+            }
+        }
+        #expect(sizes == [31, 31, 31])   // the rest, seconds 93 to 100, is still to come
+        let rest = b.flush(now: t0.addingTimeInterval(102))
+        #expect(rest?.items.count == 8)
+    }
+
     @Test func dailyCounterRollsOverMidBatch() {
         let cal = seoul()
         var c = DailyCounter()

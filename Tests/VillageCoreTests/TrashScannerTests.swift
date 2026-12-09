@@ -77,6 +77,23 @@ import Foundation
         #expect(items.first?.sizeBytes == 0)
     }
 
+    @Test func unlistableFolderIsOneItem() throws {
+        let d = try makeDir()
+        let folder = d.appendingPathComponent("sealed", isDirectory: true)
+        defer {
+            chmod(folder.path, 0o700)
+            try? FileManager.default.removeItem(at: d)
+        }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data([1]).write(to: folder.appendingPathComponent("a.png"))
+        chmod(folder.path, 0)
+        let items = TrashScanner.readItems(at: folder)
+        #expect(items.count == 1)
+        #expect(items.first?.isDirectory == true)
+        #expect(items.first?.sizeBytes == 0)
+        #expect(items.first?.category == .mystic)
+    }
+
     @Test func packageIsSingleItem() throws {
         let d = try makeDir(); defer { try? FileManager.default.removeItem(at: d) }
         let app = d.appendingPathComponent("Foo.app")
