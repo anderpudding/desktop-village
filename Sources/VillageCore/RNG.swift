@@ -1,7 +1,7 @@
 import Foundation
 
 /// SplitMix64: small, fast, deterministic. For tests and reproducible rolls.
-public struct SeededRNG: RandomNumberGenerator {
+public struct SeededRNG: RandomNumberGenerator, Sendable {
     private var state: UInt64
 
     public init(seed: UInt64) {
