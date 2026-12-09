@@ -20,6 +20,8 @@ public struct FileState: Equatable, Sendable {
     public let height: Double
     public let isBundle: Bool
     public let isCarried: Bool
+    /// Which way the villager carrying it faces (-1 or 1); nil when not carried.
+    public let carrierFacing: Int?
 }
 
 public struct ReplayQueue: Sendable {
@@ -119,10 +121,14 @@ public struct TownSim: Sendable {
     }
 
     public var files: [FileState] {
-        items.map {
-            FileState(id: $0.id, category: $0.category, x: $0.x, height: $0.height,
-                      isBundle: $0.isBundle,
-                      isCarried: $0.phase == .carried)
+        items.map { item in
+            var carrierFacing: Int?
+            if item.phase == .carried {
+                carrierFacing = people.first { if case .carrying(item.id) = $0.mode { return true }; return false }?.facing
+            }
+            return FileState(id: item.id, category: item.category, x: item.x, height: item.height,
+                             isBundle: item.isBundle, isCarried: item.phase == .carried,
+                             carrierFacing: carrierFacing)
         }
     }
 
@@ -196,9 +202,11 @@ public struct TownSim: Sendable {
     }
 
     /// Always accepted (a count below 1 is ignored).
-    public mutating func dropBundle(category: Category, count: Int, landingX: Double) {
+    /// Without a start it falls straight down from a little above the village.
+    public mutating func dropBundle(category: Category, count: Int, fromX: Double? = nil, fromHeight: Double? = nil, landingX: Double) {
         guard count >= 1 else { return }
-        add(category: category, count: count, isBundle: true, fromX: landingX, height: TownSim.bundleDropHeight, landingX: landingX)
+        add(category: category, count: count, isBundle: true, fromX: fromX ?? landingX,
+            height: fromHeight ?? TownSim.bundleDropHeight, landingX: landingX)
     }
 
     private mutating func add(category: Category, count: Int, isBundle: Bool, fromX: Double, height: Double, landingX: Double) {

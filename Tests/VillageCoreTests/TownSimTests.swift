@@ -208,4 +208,38 @@ private func run(_ sim: inout TownSim, seconds: Double, dt: Double = 0.05,
         #expect(q.drain(now: now) == [[.art], [.tech]])
         #expect(q.drain(now: now) == [])
     }
+
+    @Test func bundleFallsFromWhereItIsDropped() {
+        var sim = TownSim(villagerCount: 0, minX: 0, maxX: 300, seed: 14)
+        sim.dropBundle(category: .art, count: 4, fromX: 250, fromHeight: 180, landingX: 50)
+        #expect(sim.files[0].x == 250 && sim.files[0].height == 180)
+        _ = sim.step(dt: 0.75) { _ in nil }   // half way: 90 of 180
+        #expect(abs(sim.files[0].height - 90) < 0.001)
+        #expect(abs(sim.files[0].x - 150) < 0.001)
+        _ = sim.step(dt: 1) { _ in nil }
+        #expect(sim.files[0].x == 50 && sim.files[0].height == 0)
+        #expect(sim.files[0].isBundle)
+    }
+
+    @Test func bundleWithoutAStartFallsStraightDown() {
+        var sim = TownSim(villagerCount: 0, minX: 0, maxX: 300, seed: 15)
+        sim.dropBundle(category: .art, count: 4, landingX: 50)
+        #expect(sim.files[0].x == 50 && sim.files[0].height == 100)
+    }
+
+    @Test func carriedFileKnowsWhichWayItsCarrierFaces() {
+        for (dest, facing) in [(290.0, 1), (10.0, -1)] {
+            var sim = TownSim(villagerCount: 1, minX: 0, maxX: 300, seed: 16)
+            sim.dropBundle(category: .art, count: 4, fromX: 150, fromHeight: 0, landingX: 150)
+            #expect(sim.files[0].carrierFacing == nil)
+            var steps = 0
+            while sim.files.first?.isCarried == false, steps < 1000 {
+                _ = sim.step(dt: 0.05) { _ in dest }
+                steps += 1
+            }
+            _ = sim.step(dt: 0.1) { _ in dest }   // now walking toward the building
+            #expect(sim.files.first?.carrierFacing == facing)
+            #expect(sim.villagers[0].facing == facing)
+        }
+    }
 }

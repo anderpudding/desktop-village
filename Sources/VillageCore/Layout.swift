@@ -52,6 +52,16 @@ public enum VillageLayout {
 
     private enum Side { case left, right }
 
+    /// Where a file of `category` is taken: its own building, or while it has none the leader's, or the
+    /// landmark. The middle of that item; nil only when none of them is in `items`.
+    public static func deliveryX(for category: Category, leader: Category?, items: [PlacedItem]) -> Double? {
+        func building(_ c: Category?) -> PlacedItem? {
+            items.first { if case .building(let placed, _) = $0.kind { return placed == c }; return false }
+        }
+        let target = building(category) ?? building(leader) ?? items.first { $0.kind == .landmark }
+        return target.map { Double($0.x) + Double($0.width) / 2 }
+    }
+
     /// Layout rules: the landmark stands in the centre with a plaza margin; the leader's building is directly
     /// to its right; the other levelled buildings alternate left/right outward in `Category.allCases` order.
     /// Houses go in the gaps between buildings, then alternately at both ends; relic monuments follow the

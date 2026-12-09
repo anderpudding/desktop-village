@@ -127,4 +127,18 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
         let none = compute(levels: [:], leader: .art, width: 400, metrics: m)
         #expect(none.contains { $0.kind == .landmark })
     }
+
+    @Test func deliveriesGoToTheCategoryThenTheLeaderThenTheLandmark() {
+        let items = [PlacedItem(kind: .building(.music, level: 2), x: 10, width: 20),
+                     PlacedItem(kind: .landmark, x: 100, width: 50),
+                     PlacedItem(kind: .building(.tech, level: 1), x: 200, width: 15)]
+        func x(_ c: Category, leader: Category?, _ items: [PlacedItem]) -> Double? {
+            VillageLayout.deliveryX(for: c, leader: leader, items: items)
+        }
+        #expect(x(.music, leader: .tech, items) == 20)          // its own building
+        #expect(x(.art, leader: .tech, items) == 207.5)         // none yet: the leader's
+        #expect(x(.art, leader: .history, items) == 125)        // the leader has none either: the landmark
+        #expect(x(.art, leader: nil, items) == 125)
+        #expect(x(.art, leader: .tech, []) == nil)
+    }
 }

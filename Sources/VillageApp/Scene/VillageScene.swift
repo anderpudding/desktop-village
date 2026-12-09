@@ -125,22 +125,23 @@ final class VillageView: NSView, FrameDriven {
         CATransaction.setDisableActions(true)
         backdrop.contents = Backdrop.bake(content, art: art)
         if skyChanged { dropVillagerImages() }
-        configureTown(items: items, level: shown.village?.level)
+        configureTown(items: items, village: shown.village)
         placeActors()
         CATransaction.commit()
     }
 
-    private func configureTown(items: [PlacedItem], level: Int?) {
+    private func configureTown(items: [PlacedItem], village: Village?) {
         doors = [:]
         glints = []
-        guard let level else {
+        guard let village else {
             sim = nil
             return
         }
+        for c in Category.allCases {
+            doors[c] = VillageLayout.deliveryX(for: c, leader: village.leader, items: items)
+        }
         for item in items {
             switch item.kind {
-            case .building(let c, _):
-                doors[c] = Double(item.x) + Double(item.width) / 2
             case .relic(let id):
                 let grade = RelicGrade.ofRelic(id: id)
                 if let every = grade.glintInterval {
@@ -155,7 +156,7 @@ final class VillageView: NSView, FrameDriven {
         let left = Double(items.map(\.x).min() ?? 0), right = Double(items.map { $0.x + $0.width }.max() ?? 0)
         let minX = max(6, left - 14), maxX = min(width - 6, right + 14)
         range = minX...max(minX, maxX)
-        let count = VillageLayout.villagerCount(level: level)
+        let count = VillageLayout.villagerCount(level: village.level)
         if sim == nil {
             sim = TownSim(villagerCount: count, minX: minX, maxX: maxX, seed: rng.next())
         } else {
@@ -171,15 +172,23 @@ final class VillageView: NSView, FrameDriven {
         guard sim != nil, let ground = baked?.groundY else { return }
         let top = Double(logicalSize.height) - Double(ground)
         var extra: [Category: Int] = [:]
-        var delay = 0.0
+        var delay = 0.0   // each starts higher than the one before, so they arrive one by one
+        func start() -> (x: Double, height: Double) {
+            (range.upperBound - .random(in: 0...30), top * 0.75 + .random(in: 0...20) + delay)
+        }
         for c in categories {
-            let ok = sim!.dropFile(category: c, fromX: range.upperBound - .random(in: 0...30),
-                                   fromHeight: top * 0.75 + .random(in: 0...20) + delay,
-                                   landingX: .random(in: range))
-            if ok { delay += .random(in: 6...22) } else { extra[c, default: 0] += 1 }
+            let from = start()
+            if sim!.dropFile(category: c, fromX: from.x, fromHeight: from.height, landingX: .random(in: range)) {
+                delay += .random(in: 6...22)
+            } else {
+                extra[c, default: 0] += 1
+            }
         }
         for c in Category.allCases {
-            if let n = extra[c] { sim!.dropBundle(category: c, count: n, landingX: .random(in: range)) }
+            guard let n = extra[c] else { continue }
+            let from = start()
+            sim!.dropBundle(category: c, count: n, fromX: from.x, fromHeight: from.height, landingX: .random(in: range))
+            delay += .random(in: 16...30)
         }
     }
 
@@ -238,10 +247,23 @@ final class VillageView: NSView, FrameDriven {
         let lean = max(0, Double(baked.width) * 0.86 - range.upperBound) / max(1, top * 0.75)
         let items = sim.files
         for f in items {
-            let image = art.fileImage(f.category, bundle: f.isBundle)
-            let x = f.x + (f.isBundle || f.isCarried ? 0 : f.height * lean)
-            files[f.id, default: Actor(parent: actors, z: 2)].set(
-                image, x: Int(x.rounded()) - image.width / 2, y: ground + (f.isCarried ? (f.isBundle ? 0 : 9) : Int(f.height.rounded())))
+            var image = art.fileImage(f.category, bundle: f.isBundle)
+            let centre = Int((f.x + (f.isCarried ? 0 : f.height * lean)).rounded())
+            var x = centre - image.width / 2
+            var y = ground + Int(f.height.rounded())
+            if let facing = f.carrierFacing {
+                if f.isBundle {   // a cart, pulled along behind
+                    let half = art.villagerFrames(shirt: 0)[0].width / 2
+                    if facing < 0 { image = mirroredBundle(f.category) }
+                    x = facing > 0 ? centre - half - image.width : centre + half + 1
+                    x = min(max(x, 0), baked.width - image.width)
+                    y = ground
+                } else {          // held overhead
+                    y = ground + 9
+                }
+            }
+            // Carts stay behind people, files in front.
+            files[f.id, default: Actor(parent: actors, z: f.isBundle ? 0.5 : 2)].set(image, x: x, y: y)
         }
         prune(&files, keeping: items.map(\.id))
     }
@@ -296,6 +318,18 @@ final class VillageView: NSView, FrameDriven {
         let image = HourLight.of(baked?.sky ?? .day).lit(frames[frame % frames.count], mirrored: facing < 0)
         villagerImages[key] = image
         return image
+    }
+
+    private var mirroredBundles: [Category: CGImage] = [:]
+
+    private func mirroredBundle(_ c: Category) -> CGImage {
+        if let cached = mirroredBundles[c] { return cached }
+        let image = art.fileImage(c, bundle: true)
+        let g = PixelCanvas(width: image.width, height: image.height)
+        g.draw(image, x: 0, y: 0, mirrored: true)
+        let flipped = g.image()
+        mirroredBundles[c] = flipped
+        return flipped
     }
 
     private func dropVillagerImages() { villagerImages = [:] }
@@ -354,6 +388,9 @@ final class VillageView: NSView, FrameDriven {
     }
 
     // MARK: Snapshot
+
+    /// The files about just now, for choosing the moment of a snapshot.
+    var filesInTown: [FileState] { sim?.files ?? [] }
 
     /// The scene as it looks now, at the screen's own pixel size.
     func snapshot() -> CGImage {

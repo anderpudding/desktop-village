@@ -47,6 +47,7 @@ enum DemoSnapshots {
             save(scene(size, .demo(level: 6, leader: .art), sky), path + "sky-\(sky.rawValue).png")
         }
         save(scene(size, nil, .night), path + "sky-only.png")
+        save(bigCleanup(size), path + "bundles.png")
         save(buildings(), path + "buildings.png")
         save(landmarks(), path + "landmarks.png")
         save(extras(), path + "sprites.png")
@@ -55,10 +56,7 @@ enum DemoSnapshots {
 
     /// A scene that has been running for a while, with files at every stage of their journey.
     private static func scene(_ size: CGSize, _ village: Village?, _ sky: SkyPhase) -> CGImage {
-        let view = VillageView(logicalSize: FramePolicy.logicalSize(for: size),
-                               pixelScale: FramePolicy.pixelScale(screenHeight: size.height), art: PlaceholderArt())
-        view.frame = NSRect(origin: .zero, size: size)
-        view.show(SceneLook(sky: sky, village: village, groundInset: 4))
+        let view = makeView(size, village, sky)
         for step in 0..<420 {
             if step == 60 { view.spawnDeletion([.art, .trade]) }
             if step == 150 { view.spawnDeletion([.music]) }
@@ -67,6 +65,33 @@ enum DemoSnapshots {
             view.tick(dt: 1.0 / 30)
         }
         return view.snapshot()
+    }
+
+    /// Dozens of files thrown out at once, caught while some bundles are falling and others are being pulled.
+    private static func bigCleanup(_ size: CGSize) -> CGImage {
+        let view = makeView(size, .demo(level: 6, leader: .art), .day)
+        let all = Category.allCases
+        for step in 0..<20_000 {
+            if step % 400 == 30 { view.spawnDeletion((0..<23).map { _ in all.randomElement()! }) }
+            view.tick(dt: 1.0 / 30)
+            let bundles = view.filesInTown.filter(\.isBundle)
+            let falling = bundles.contains { $0.height > 60 && $0.height < 250 }
+            let pulled = bundles.filter(\.isCarried)
+            if falling, Set(pulled.map(\.carrierFacing)).count == 2 {   // pulled both ways
+                for b in pulled { print("pulled: \(b.category) at \(Int(b.x)), facing \(b.carrierFacing ?? 0)") }
+                return view.snapshot()
+            }
+        }
+        print("bundles.png: never saw bundles falling and pulled both ways at once")
+        return view.snapshot()
+    }
+
+    private static func makeView(_ size: CGSize, _ village: Village?, _ sky: SkyPhase) -> VillageView {
+        let view = VillageView(logicalSize: FramePolicy.logicalSize(for: size),
+                               pixelScale: FramePolicy.pixelScale(screenHeight: size.height), art: PlaceholderArt())
+        view.frame = NSRect(origin: .zero, size: size)
+        view.show(SceneLook(sky: sky, village: village, groundInset: 4))
+        return view
     }
 
     // MARK: Sheets
