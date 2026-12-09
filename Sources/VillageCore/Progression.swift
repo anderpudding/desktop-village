@@ -50,4 +50,10 @@ public enum Progression {
         guard level < villageThresholds.count else { return nil }
         return max(0, villageThresholds[level] - totalPoints)
     }
+
+    public static func pointsToNextBuildingLevel(points: Double) -> Double? {
+        let level = buildingLevel(points: points)
+        guard level < buildingThresholds.count else { return nil }
+        return max(0, buildingThresholds[level] - points)
+    }
 }

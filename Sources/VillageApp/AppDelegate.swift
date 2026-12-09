@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let power = PowerMonitor()
     private let game: GameController
     private let art: ArtProvider = PlaceholderArt()
+    private let windows: AppWindows
+    private let statusMenu: StatusMenu
     private var desktops: [String: DesktopWindowController] = [:]
     private let demo: DemoOptions
     private var demoTimer: Timer?
@@ -24,6 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let store = SaveStore(directory: Self.saveDirectory)
             game = GameController(store: store, state: store.loadGame(), settings: store.loadSettings())
         }
+        let login = LoginItem(live: demo.village == nil && Self.standInDirectory == nil,
+                              isOn: game.settings.launchAtLogin)
+        windows = AppWindows(game: game, login: login, art: art)
+        statusMenu = StatusMenu(game: game, windows: windows)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -57,6 +63,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         syncDesktops()
         game.startup()
+        NSApp.mainMenu = MainMenu.make(settings: #selector(openSettings))
+        statusMenu.install()
+        if needsGuide { windows.show(.guide) }
         if demo.dropsFiles { startDemoDrops() }
     }
 
@@ -67,6 +76,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         game.shutdown()
         desktops.values.forEach { $0.close() }
         desktops = [:]
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        windows.quitting = true
+        return .terminateNow
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Opening the app again is the way in when the menu bar is too full to show the house.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        windows.show(needsGuide ? .guide : .settings)
+        return false
+    }
+
+    /// Not for a made-up village: it would be back every time.
+    private var needsGuide: Bool { demo.village == nil && !game.settings.onboardingShown }
+
+    @objc private func openSettings() {
+        windows.show(.settings)
     }
 
     @objc private func environmentChanged(_ notification: Notification) {
@@ -131,12 +160,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         demoTimer = timer
     }
 
-    /// `DV_DATA_DIR=<folder>` (development only) replaces the usual place.
+    /// `DV_DATA_DIR=<folder>` (development only) replaces the usual place for the save.
+    private static var standInDirectory: URL? {
+        guard let path = ProcessInfo.processInfo.environment["DV_DATA_DIR"], !path.isEmpty else { return nil }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
     private static var saveDirectory: URL {
-        if let path = ProcessInfo.processInfo.environment["DV_DATA_DIR"], !path.isEmpty {
-            return URL(fileURLWithPath: path, isDirectory: true)
-        }
-        return FileManager.default.homeDirectoryForCurrentUser
+        standInDirectory ?? FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/DesktopVillage", isDirectory: true)
     }
 }

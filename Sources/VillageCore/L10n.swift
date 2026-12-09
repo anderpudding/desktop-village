@@ -1,0 +1,264 @@
+import Foundation
+
+public enum Language: Sendable {
+    case ko, en
+
+    /// Korean, unless English comes first in the list of languages the user prefers.
+    public static func preferred(from languages: [String]) -> Language {
+        let first = languages.first?.lowercased().split { $0 == "-" || $0 == "_" }.first
+        return first == "en" ? .en : .ko
+    }
+}
+
+/// Everything the app says, in Korean and English. (Relics carry their own names.)
+public enum L10n {
+    /// Fixed for as long as the app runs, like the system's own language.
+    public static let language = Language.preferred(from: Locale.preferredLanguages)
+
+    /// `arguments` fill the "%@" in order, or the "%1$@" by number.
+    public static func t(_ key: Key, _ arguments: String..., in language: Language = L10n.language) -> String {
+        let text = pick(key.text, language)
+        return arguments.isEmpty ? text : String(format: text, arguments: arguments)
+    }
+
+    /// The eight stages of a village, first to last.
+    public static func villageStages(in language: Language = L10n.language) -> [String] {
+        switch language {
+        case .ko: ["야영지", "작은 마을", "마을", "큰 마을", "읍내", "도시", "큰 도시", "수도"]
+        case .en: ["Camp", "Hamlet", "Village", "Large Village", "Town", "City", "Great City", "Capital"]
+        }
+    }
+
+    /// The name of a village of `level`, which starts at 1.
+    public static func villageStage(_ level: Int, in language: Language = L10n.language) -> String {
+        let stages = villageStages(in: language)
+        return stages[min(max(level, 1), stages.count) - 1]
+    }
+
+    fileprivate static func pick(_ text: (ko: String, en: String), _ language: Language) -> String {
+        language == .ko ? text.ko : text.en
+    }
+
+    public enum Key: String, CaseIterable, Sendable {
+        case appName
+        // Status
+        case level, point, points, toNextStage, toNextLevel, topLevel, expeditionWaiting, pausedNote
+        // Status menu
+        case observerHint, relicBookItem, newRelics, settingsItem, checkForUpdates, quit
+        // Main menu, for its keyboard shortcuts
+        case editMenu, undo, redo, cut, copy, paste, selectAll, windowMenu, minimize, closeWindow
+        // Settings
+        case settings, lookSection, dockPlacement, dockPlacementNote, sky, skyAuto
+        case screensSection, screensNote, screenVillage, screenSkyOnly, screenOff
+        case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
+        case wallpaperSection, wallpaperSync, wallpaperSyncNote, restoreWallpaper
+        case accessSection, accessOn, accessOff, guideAgain
+        // Relic book
+        case relicBook, relicsFound, relicsNote, relicUnknown, relicNotFoundYet, relicNew
+        // Guide
+        case guideTitle, guideIntro, guideSeesTitle, guideSeesFiles, guideSeesNames
+        case guideNeverTitle, guideNeverContents, guideNeverNames, guideNeverNetwork
+        case guideAskTitle, guideAskWhy, guideStep1, guideStep2, guideStep3, guideRevealApp, guideReopen
+        case guideDoneTitle, guideDoneText, guideLaunchAtLogin, guideLaunchNote, guideLaterNote
+        case guideOpenSettings, guideLater, guideStart, guideClose
+
+        fileprivate var text: (ko: String, en: String) {
+            switch self {
+            case .appName: ("바탕화면 마을", "Desktop Village")
+
+            case .level: ("Lv %@", "Lv %@")
+            case .point: ("%@점", "%@ pt")
+            case .points: ("%@점", "%@ pts")
+            case .toNextStage: ("다음 단계까지 %@", "%@ to the next stage")
+            case .toNextLevel: ("다음까지 %@", "%@ to next")
+            case .topLevel: ("최고 단계", "Top level")
+            case .expeditionWaiting: ("원정대가 길을 찾는 중", "The expedition is finding its way")
+            case .pausedNote: ("일시정지 중이라 버린 파일을 세지 않아요", "Paused: files you throw away don't count")
+
+            case .observerHint: ("권한을 켜면 마을이 자라요", "Allow access and your village will grow")
+            case .relicBookItem: ("유물 도감…", "Relic Book…")
+            case .newRelics: ("새 유물 %@개", "%@ new")
+            case .settingsItem: ("설정…", "Settings…")
+            case .checkForUpdates: ("업데이트 확인…", "Check for Updates…")
+            case .quit: ("종료", "Quit")
+
+            case .editMenu: ("편집", "Edit")
+            case .undo: ("실행 취소", "Undo")
+            case .redo: ("실행 복귀", "Redo")
+            case .cut: ("오려두기", "Cut")
+            case .copy: ("복사하기", "Copy")
+            case .paste: ("붙여넣기", "Paste")
+            case .selectAll: ("모두 선택", "Select All")
+            case .windowMenu: ("윈도우", "Window")
+            case .minimize: ("최소화", "Minimize")
+            case .closeWindow: ("닫기", "Close")
+
+            case .settings: ("설정", "Settings")
+            case .lookSection: ("마을 모습", "Village")
+            case .dockPlacement: ("Dock 위치", "Dock")
+            case .dockPlacementNote: (
+                "마을이 설 높이예요. 자동으로 두면 Dock에 가리지 않게 맞춰 줘요.",
+                "How high the village stands. Automatic keeps it clear of the Dock.")
+            case .sky: ("하늘", "Sky")
+            case .skyAuto: ("자동", "Automatic")
+            case .screensSection: ("화면", "Screens")
+            case .screensNote: (
+                "연결된 화면마다 무엇을 보여 줄지 골라요.",
+                "Choose what each connected screen shows.")
+            case .screenVillage: ("마을", "Village")
+            case .screenSkyOnly: ("하늘만", "Sky only")
+            case .screenOff: ("끄기", "Off")
+            case .behaviourSection: ("동작", "Behavior")
+            case .pause: ("일시정지", "Pause")
+            case .pauseNote: (
+                "쉬는 동안 버린 파일은 세지 않아요. 마을은 그대로 보여요.",
+                "Files you throw away meanwhile don't count. The village stays on screen.")
+            case .launchAtLogin: ("로그인할 때 자동으로 시작", "Start when I log in")
+            case .launchNeedsApproval: (
+                "macOS에서 한 번 더 허용해야 해요. 로그인 항목에서 DesktopVillage를 켜 주세요.",
+                "macOS needs your approval. Turn on DesktopVillage in Login Items.")
+            case .openLoginItems: ("로그인 항목 열기", "Open Login Items")
+            case .launchFailed: (
+                "바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.",
+                "That didn't work. Please try again in a moment.")
+            case .wallpaperSection: ("배경화면", "Wallpaper")
+            case .wallpaperSync: ("Mac 배경화면도 마을로 맞추기", "Match the Mac wallpaper to the village")
+            case .wallpaperSyncNote: (
+                "잠금 화면과 Mission Control에서도 마을이 보여요.",
+                "Shows the village on the lock screen and in Mission Control too.")
+            case .restoreWallpaper: ("원래 배경화면으로 되돌리기", "Restore My Original Wallpaper")
+            case .accessSection: ("휴지통 권한", "Trash access")
+            case .accessOn: ("켜져 있어요. 버린 파일로 마을이 자라요.", "On. Files you throw away help your village grow.")
+            case .accessOff: ("꺼져 있어요. 지금은 마을을 구경만 할 수 있어요.", "Off. For now you can only watch the village.")
+            case .guideAgain: ("안내 다시 보기", "Show the Guide Again")
+
+            case .relicBook: ("유물 도감", "Relic Book")
+            case .relicsFound: ("%2$@개 중 %1$@개를 찾았어요", "Found %1$@ of %2$@")
+            case .relicsNote: (
+                "버린 파일 속에서 가끔 유물이 나와요. 서두르지 않아도 괜찮아요.",
+                "Now and then a relic turns up among the files you throw away. No rush.")
+            case .relicUnknown: ("???", "???")
+            case .relicNotFoundYet: ("아직 찾지 못한 유물", "Not found yet")
+            case .relicNew: ("새로 찾음", "New")
+
+            case .guideTitle: ("바탕화면 마을에 오신 걸 환영해요", "Welcome to Desktop Village")
+            case .guideIntro: (
+                "파일을 휴지통에 버리면 주민들이 주워 가서 연구해요. 연구가 쌓이면 마을이 조금씩 자라요.",
+                "When you throw files away, the villagers pick them up and study them. Little by little, the village grows.")
+            case .guideSeesTitle: ("마을이 보는 것", "What the village looks at")
+            case .guideSeesFiles: (
+                "휴지통에 새로 들어온 파일의 종류, 크기, 날짜",
+                "The kind, size and dates of files newly put in the Trash")
+            case .guideSeesNames: (
+                "파일 이름도 잠깐 살펴봐요. 이름에 따라 나오는 유물이 있거든요",
+                "File names, for a moment: some relics depend on them")
+            case .guideNeverTitle: ("마을이 하지 않는 것", "What it never does")
+            case .guideNeverContents: ("파일을 열어 내용을 보지 않아요", "It never opens your files to look inside")
+            case .guideNeverNames: ("파일 이름을 저장하거나 보여 주지 않아요", "It never saves or shows file names")
+            case .guideNeverNetwork: ("인터넷으로 아무것도 보내지 않아요", "It never sends anything over the internet")
+            case .guideAskTitle: ("휴지통을 볼 수 있게 허용해 주세요", "Let the village see the Trash")
+            case .guideAskWhy: (
+                "macOS에는 휴지통만 허용하는 방법이 없어서 ‘전체 디스크 접근 권한’이 필요해요. 그래도 마을은 휴지통만 봐요.",
+                "macOS has no way to allow only the Trash, so this needs Full Disk Access. The village still looks only at the Trash.")
+            case .guideStep1: ("아래의 ‘시스템 설정 열기’를 눌러요.", "Click Open System Settings below.")
+            case .guideStep2: ("목록에서 DesktopVillage를 켜요.", "Turn on DesktopVillage in the list.")
+            case .guideStep3: (
+                "목록에 없으면 + 버튼을 누르고 이 앱을 골라 주세요.",
+                "Not in the list? Click the + button and choose this app.")
+            case .guideRevealApp: ("Finder에서 앱 보기", "Show App in Finder")
+            case .guideReopen: (
+                "macOS가 앱을 종료하고 다시 열겠다고 하면 그렇게 해 주세요.",
+                "If macOS offers to quit and reopen the app, go ahead.")
+            case .guideDoneTitle: ("잘됐어요! 이제 휴지통을 볼 수 있어요", "It worked! The village can see the Trash")
+            case .guideDoneText: (
+                "파일을 버리면 주민들이 주우러 나와요. 화면 아래쪽을 지켜봐 주세요.",
+                "Throw a file away and the villagers will come for it. Watch the bottom of your screen.")
+            case .guideLaunchAtLogin: ("로그인할 때 자동으로 시작하기", "Start when I log in")
+            case .guideLaunchNote: ("나중에 설정에서 바꿀 수 있어요.", "You can change this later in Settings.")
+            case .guideLaterNote: (
+                "나중에 켜도 괜찮아요. 그동안 마을은 자라지 않지만 구경할 수 있어요. 메뉴 막대의 집 아이콘에서 다시 켤 수 있어요.",
+                "It's fine to do this later. Until then the village won't grow, but you can watch it. Find it again under the house icon in the menu bar.")
+            case .guideOpenSettings: ("시스템 설정 열기", "Open System Settings")
+            case .guideLater: ("나중에", "Later")
+            case .guideStart: ("시작하기", "Start")
+            case .guideClose: ("닫기", "Close")
+            }
+        }
+    }
+}
+
+// MARK: - Names
+
+extension Category {
+    public var localizedName: String { name(in: L10n.language) }
+
+    public func name(in language: Language) -> String {
+        switch self {
+        case .art: L10n.pick(("미술 연구", "Art Research"), language)
+        case .history: L10n.pick(("역사 연구", "History Research"), language)
+        case .music: L10n.pick(("음악 연구", "Music Research"), language)
+        case .tech: L10n.pick(("기술 연구", "Tech Research"), language)
+        case .trade: L10n.pick(("교역 연구", "Trade Research"), language)
+        case .mystic: L10n.pick(("신비 연구", "Mystic Research"), language)
+        }
+    }
+}
+
+extension SkyPhase {
+    public var localizedName: String { name(in: L10n.language) }
+
+    public func name(in language: Language) -> String {
+        switch self {
+        case .dawn: L10n.pick(("새벽", "Dawn"), language)
+        case .day: L10n.pick(("낮", "Day"), language)
+        case .sunset: L10n.pick(("노을", "Sunset"), language)
+        case .night: L10n.pick(("밤", "Night"), language)
+        }
+    }
+}
+
+extension DockPlacement {
+    public var localizedName: String { name(in: L10n.language) }
+
+    public func name(in language: Language) -> String {
+        switch self {
+        case .auto: L10n.pick(("자동", "Automatic"), language)
+        case .aboveDock: L10n.pick(("Dock 위", "Above the Dock"), language)
+        case .screenBottom: L10n.pick(("화면 맨 아래", "Bottom of the screen"), language)
+        }
+    }
+}
+
+extension RelicGrade {
+    public var localizedName: String { name(in: L10n.language) }
+
+    public func name(in language: Language) -> String {
+        switch self {
+        case .common: L10n.pick(("일반", "Common"), language)
+        case .rare: L10n.pick(("희귀", "Rare"), language)
+        case .epic: L10n.pick(("영웅", "Epic"), language)
+        case .legendary: L10n.pick(("전설", "Legendary"), language)
+        }
+    }
+}
+
+extension RegionID {
+    public var localizedName: String { name(in: L10n.language) }
+
+    public func name(in language: Language) -> String {
+        switch self {
+        case .meadow: L10n.pick(("초원 마을", "Meadow Village"), language)
+        case .snowpeak: L10n.pick(("설산 마을", "Snowpeak Village"), language)
+        case .desert: L10n.pick(("사막 마을", "Desert Village"), language)
+        case .seaside: L10n.pick(("바닷가 마을", "Seaside Village"), language)
+        }
+    }
+}
+
+extension Relic {
+    public var localizedName: String { name(in: L10n.language) }
+    public var localizedDescription: String { description(in: L10n.language) }
+
+    public func name(in language: Language) -> String { L10n.pick((nameKo, nameEn), language) }
+    public func description(in language: Language) -> String { L10n.pick((descKo, descEn), language) }
+}

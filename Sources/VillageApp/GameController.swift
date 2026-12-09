@@ -81,8 +81,9 @@ final class GameController: ObservableObject {
 
     // MARK: Access
 
+    /// Also runs every few seconds by itself.
     @discardableResult
-    private func checkAccess() -> Bool {
+    func checkAccess() -> Bool {
         setWatching(TrashAccess.hasFullDiskAccess())
         return watching
     }
@@ -129,3 +130,10 @@ final class GameController: ObservableObject {
         onChange?()
     }
 }
+
+#if DEBUG
+extension GameController {
+    /// For looking at the windows; the trash is not watched.
+    func pretend(watching: Bool) { self.watching = watching }
+}
+#endif

@@ -5,7 +5,7 @@ public enum SkyPhase: String, Codable, CaseIterable, Sendable {
     case dawn, day, sunset, night
 }
 
-public enum SkyMode: Codable, Equatable, Sendable {
+public enum SkyMode: Codable, Hashable, Sendable {
     case auto
     case fixed(SkyPhase)
 }
@@ -53,7 +53,7 @@ public enum GroundInset {
     }
 }
 
-public enum ScreenContent: Codable, Equatable, Sendable {
+public enum ScreenContent: Codable, Hashable, Sendable {
     case village(UUID)
     case skyOnly
     case off
@@ -84,5 +84,18 @@ public enum ScreenAssignment {
             }
         }
         return result
+    }
+}
+
+public enum ScreenNames {
+    /// Numbers the names that occur more than once, so that each can be told apart.
+    public static func numbered(_ names: [String]) -> [String] {
+        let counts = Dictionary(names.map { ($0, 1) }, uniquingKeysWith: +)
+        var used: [String: Int] = [:]
+        return names.map { name in
+            guard counts[name, default: 0] > 1 else { return name }
+            used[name, default: 0] += 1
+            return "\(name) (\(used[name, default: 0]))"
+        }
     }
 }

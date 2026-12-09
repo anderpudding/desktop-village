@@ -16,6 +16,15 @@ extension NSScreen {
         DisplayKey.keys(for: screens.map(\.identity))
     }
 
+    /// The connected screens by key and by a name to show people, the one with the menu bar first.
+    static func connected() -> [(key: String, name: String)] {
+        let keys = displayKeys(for: screens)
+        var seen: Set<String> = []
+        let screens = screens.filter { screen in keys[screen.displayID].map { seen.insert($0).inserted } ?? false }
+        let names = ScreenNames.numbered(screens.map(\.localizedName))
+        return zip(screens, names).map { (keys[$0.displayID]!, $1) }
+    }
+
     private var identity: DisplayIdentity {
         let id = displayID
         return DisplayIdentity(
