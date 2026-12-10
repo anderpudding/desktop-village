@@ -115,6 +115,7 @@ struct StatusBlock: View {
                             Image(systemName: research.category.symbol).frame(width: 18)
                             Text(research.name)
                         }
+                        .fixedSize()   // the grid can make this column a little too narrow
                         Text(research.level)
                         Text(research.points).gridColumnAlignment(.trailing)
                         Text(research.next).foregroundStyle(.secondary)

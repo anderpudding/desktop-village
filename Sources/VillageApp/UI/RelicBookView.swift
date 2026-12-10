@@ -16,7 +16,9 @@ struct RelicBookView: View {
                 Text(L10n.t(.relicsFound, "\(Self.relics.filter { found.contains($0.id) }.count)", "\(Self.relics.count)"))
                     .font(.title2.bold())
                 Text(L10n.t(.relicsNote)).foregroundStyle(.secondary)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 12)], spacing: 12) {
+                // One width only: a text that has been laid out for another can end up off centre.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 190, maximum: 190), spacing: 12)],
+                          alignment: .leading, spacing: 12) {
                     ForEach(Self.relics) { relic in
                         let isFound = found.contains(relic.id)
                         RelicCell(relic: relic, sprite: isFound ? sprite(relic) : nil,
@@ -27,7 +29,7 @@ struct RelicBookView: View {
             }
             .padding(20)
         }
-        .frame(minWidth: 380, maxWidth: .infinity, minHeight: 320, maxHeight: .infinity)
+        .frame(minWidth: 460, maxWidth: .infinity, minHeight: 320, maxHeight: .infinity)
     }
 
     private func sprite(_ relic: Relic) -> CGImage {
