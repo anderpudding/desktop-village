@@ -75,7 +75,8 @@ private struct FakeMac {
         return continueRestore()
     }
 
-    mutating func continueRestore() -> [String]? {
+    /// With `quitAfter`, the app is quit after that many changes, and started again later.
+    mutating func continueRestore(quitAfter: Int? = nil) -> [String]? {
         defer { agreed = [:] }
         while true {
             var r = rules
@@ -86,6 +87,7 @@ private struct FakeMac {
                 #expect(rules.mayRestore(key) == .change)
                 change(key, to: url)
                 if changes.count > 50 { Issue.record("loops"); return nil }
+                if changes.count == quitAfter { restart(); return nil }
             case .finished:
                 let end = r.finishingRestore()
                 settings = end.settings
@@ -94,6 +96,12 @@ private struct FakeMac {
             case .stopped, .nothing: return nil
             }
         }
+    }
+
+    /// Only the settings are still there.
+    mutating func restart() {
+        tries = [:]
+        agreed = [:]
     }
 
     private mutating func change(_ key: String, to url: URL) {
@@ -539,6 +547,51 @@ private struct FakeMac {
         #expect(r.nextRestore() == .putBack("A", picture("a")))
         r.displays[1].url = moving
         #expect(r.nextRestore() == .stopped(by: ["B"]))
+    }
+
+    /// Every moving wallpaper looks like the one on record for another display, but a restore never puts one up.
+    @Test func aMovingWallpaperPickedWhileRestoringIsNotTakenForAnotherDisplays() {
+        var mac = matched(.nothingSpreads, on("main", moving), on("H27T27", picture("h")))
+        mac.displays.append(off("built-in", moving))
+        #expect(mac.restore() == nil && mac.rules.restoreStoppers == ["built-in"])
+        mac.pick(moving, on: "H27T27")
+        mac.displays.removeLast()
+        #expect(mac.continueRestore() == ["main"])
+        #expect(mac.shows("H27T27") == moving && mac.changes.isEmpty)
+    }
+
+    /// Nor may the restore of another display cover it without a yes and a record.
+    @Test func aMovingWallpaperPickedWhileRestoringStopsTheOthers() {
+        var mac = matched(.everyChangeSpreads, on("main", moving), on("A", picture("a")), on("H27T27", picture("h")))
+        mac.displays.append(off("built-in", moving))
+        #expect(mac.restore() == nil)
+        mac.pick(moving, on: "H27T27")
+        mac.displays.removeLast()
+        #expect(mac.continueRestore() == nil && mac.rules.restoreStoppers == ["H27T27"])
+        #expect(mac.shows("H27T27") == moving && mac.changes.isEmpty)
+        mac.agreed = mac.rules.agreement
+        #expect(mac.continueRestore() == ["H27T27", "main"])
+        #expect(mac.settings.originalWallpapers["H27T27"] == moving)
+    }
+
+    /// Whose wallpaper a display shows is not known any more, so nothing is changed. But the user is told.
+    @Test(arguments: [(1, "B"), (2, "A"), (3, "B"), (4, "A")])
+    func quittingWhileRestoringLosesNoDisplay(changes: Int, lost: String) {
+        var mac = matched(.everyChangeSpreads, on("A", picture("a")), off("B", picture("b")))
+        mac.settings = mac.rules.startingRestore
+        #expect(mac.continueRestore(quitAfter: changes) == nil)
+        #expect(mac.continueRestore() == [lost])
+        #expect(mac.changes.count == changes)
+        #expect(mac.settings.originalWallpapers == [lost: lost == "A" ? picture("a") : picture("b")])
+        #expect(mac.settings.pendingWallpaperRestores.isEmpty)
+    }
+
+    @Test func aRestoreGoesOnAfterQuitting() {
+        var mac = matched(.nothingSpreads, on("A", picture("a")), on("B", picture("b")))
+        mac.settings = mac.rules.startingRestore
+        #expect(mac.continueRestore(quitAfter: 1) == nil)
+        #expect(mac.continueRestore() == [])
+        #expect(mac.shows("A") == picture("a") && mac.shows("B") == picture("b") && mac.changes == ["A", "B"])
     }
 
     @Test func aWallpaperPickedWhileRestoringIsLeftAlone() {

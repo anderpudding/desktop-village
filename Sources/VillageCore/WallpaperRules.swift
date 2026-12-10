@@ -220,12 +220,13 @@ public struct WallpaperRules {
         return .putBack(next.key, original)
     }
 
-    /// Only a wallpaper that is seen to be back is forgotten. `byHand` is up to the user.
+    /// Only a wallpaper that is seen to be back is forgotten. `byHand` is up to the user: also where `tries` does not
+    /// say, as after quitting, whether another display's wallpaper came with the restore.
     public func finishingRestore() -> (settings: AppSettings, byHand: [String]) {
         var new = settings, byHand: [String] = []
         for display in displays where isPending(display) && display.url != nil {
             new.pendingWallpaperRestores.removeAll { $0 == display.key }
-            if needsPuttingBack(display) {
+            if needsPuttingBack(display) || showsAnothers(display) {
                 byHand.append(display.key)
             } else if hasItsOwn(display) {
                 new.originalWallpapers[display.key] = nil
@@ -248,11 +249,16 @@ public struct WallpaperRules {
         isSame(display.url, settings.originalWallpapers[display.key])
     }
 
-    /// It is being put back, and shows what belongs to another display: a change there has reached it. Anything
-    /// else that is not ours is the user's choice.
-    private func isMisplaced(_ display: DisplayWallpaper) -> Bool {
-        isPending(display) && tries[display.key] != nil && !hasItsOwn(display)
+    /// It shows what belongs to another display and can have been put up by a restore.
+    private func showsAnothers(_ display: DisplayWallpaper) -> Bool {
+        kind(display.url) == .restorable && !hasItsOwn(display)
             && settings.originalWallpapers.contains { $0.key != display.key && isSame($0.value, display.url) }
+    }
+
+    /// It is being put back, and a change of another display has reached it. Anything else that is not ours is the
+    /// user's choice.
+    private func isMisplaced(_ display: DisplayWallpaper) -> Bool {
+        isPending(display) && tries[display.key] != nil && showsAnothers(display)
     }
 
     private func needsPuttingBack(_ display: DisplayWallpaper) -> Bool {
