@@ -267,7 +267,7 @@ final class WallpaperManager: ObservableObject {
             tries = rules.tries
             switch step {
             case .putBack(let key, let url):
-                await change(key, to: url, "restore") { self.rules(yes).mayRestore(key) }
+                await change(key, to: url, look: game.settings.originalWallpaperLooks[key], "restore") { self.rules(yes).mayRestore(key) }
             case .finished:
                 let end = rules.finishingRestore()
                 tries = [:]
@@ -312,11 +312,13 @@ final class WallpaperManager: ObservableObject {
 
     /// The only place that changes a wallpaper of this Mac, which may change them all. Returns once macOS can be
     /// believed again. `decide` is asked before the wallpapers are written down, and again right before the change.
-    private func change(_ key: String, to url: URL?, _ detail: String, decide: () -> WallpaperDecision) async {
+    /// Without a `look`, the picture fills the screen.
+    private func change(_ key: String, to url: URL?, look: WallpaperLook? = nil, _ detail: String,
+                        decide: () -> WallpaperDecision) async {
         var recorded = false
         if decide().obstacle == nil {
-            let new = rules().toRecord
-            if !new.isEmpty { game.settings.originalWallpapers.merge(new) { $1 } }
+            let new = rules().recording(looks())
+            if new != game.settings { game.settings = new }
             recorded = await game.settingsSaved()
         }
         let decision = decide(), before = rules()
@@ -329,13 +331,8 @@ final class WallpaperManager: ObservableObject {
             Self.log.error("\(key, privacy: .public): left alone, not all wallpapers are on record")
             return
         }
-        // Ours is exactly as big as the screen. For the user's own, filling the screen is what macOS does by itself.
-        let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
-            .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue,
-            .allowClipping: true,
-        ]
         do {
-            try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: options)
+            try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: Self.options(look))
             Self.log.notice("\(key, privacy: .public): changed, \(detail, privacy: .public)")
         } catch {
             let e = error as NSError
@@ -348,6 +345,36 @@ final class WallpaperManager: ObservableObject {
         after.learn(from: before.displays, changing: key, to: url)
         tries = after.tries
         if after.settings != game.settings { game.settings = after.settings }
+    }
+
+    /// How the wallpapers of the displays are shown, where macOS says.
+    private func looks() -> [String: WallpaperLook] {
+        let keys = NSScreen.displayKeys(for: NSScreen.screens)
+        var looks: [String: WallpaperLook] = [:]
+        for screen in NSScreen.screens {
+            guard let key = keys[screen.displayID], let options = NSWorkspace.shared.desktopImageOptions(for: screen),
+                  !options.isEmpty else { continue }
+            let fill = (options[.fillColor] as? NSColor)?.usingColorSpace(.sRGB)
+            looks[key] = WallpaperLook(
+                scaling: (options[.imageScaling] as? NSNumber)?.uintValue,
+                clips: (options[.allowClipping] as? NSNumber)?.boolValue,
+                fill: fill.map { [$0.redComponent, $0.greenComponent, $0.blueComponent, $0.alphaComponent].map { Double($0) } })
+        }
+        return looks
+    }
+
+    private static func options(_ look: WallpaperLook?) -> [NSWorkspace.DesktopImageOptionKey: Any] {
+        guard let look else {
+            // Ours is exactly as big as the screen, and with the user's own macOS does the same by itself.
+            return [.imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue, .allowClipping: true]
+        }
+        var options: [NSWorkspace.DesktopImageOptionKey: Any] = [:]
+        options[.imageScaling] = look.scaling
+        options[.allowClipping] = look.clips
+        if let fill = look.fill, fill.count == 4 {
+            options[.fillColor] = NSColor(srgbRed: fill[0], green: fill[1], blue: fill[2], alpha: fill[3])
+        }
+        return options
     }
 
     // MARK: Files

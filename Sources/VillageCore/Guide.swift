@@ -4,7 +4,7 @@ import Foundation
 public struct GuideOutcome: Equatable, Sendable {
     /// The guide has been seen and will not come back by itself.
     public var finished: Bool
-    /// The question about the wallpaper comes next.
+    /// The question about the wallpaper comes next, unless it has been asked before.
     public var asksAboutWallpaper: Bool
     /// Start at login from now on, or no longer; nil leaves it as it is.
     public var setLogin: Bool?
@@ -19,9 +19,11 @@ public struct GuideOutcome: Equatable, Sendable {
 
     /// `quitting`: macOS may quit the app to give it permission, so the guide has to come back.
     /// `shownBefore`: the user has asked to see the guide again.
-    public init(quitting: Bool, shownBefore: Bool, hasAccess: Bool, wantsLogin: Bool, loginIsOn: Bool) {
-        guard !quitting, !shownBefore else { self = .nothing; return }
-        self.init(finished: true, asksAboutWallpaper: hasAccess, setLogin: wantsLogin == loginIsOn ? nil : wantsLogin)
+    /// `byButton`: with one of its own buttons. Otherwise the window was merely closed, which is no answer to anything.
+    public init(quitting: Bool, shownBefore: Bool, byButton: Bool, hasAccess: Bool, wantsLogin: Bool, loginIsOn: Bool) {
+        guard !quitting else { self = .nothing; return }
+        self.init(finished: !shownBefore, asksAboutWallpaper: hasAccess,
+                  setLogin: shownBefore || !byButton || wantsLogin == loginIsOn ? nil : wantsLogin)
     }
 }
 

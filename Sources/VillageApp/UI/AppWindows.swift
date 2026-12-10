@@ -21,6 +21,8 @@ final class AppWindows: NSObject, NSWindowDelegate {
     private let updater: Updater
     private var open: [Kind: NSWindow] = [:]
     private var wallpaperQuestion = WallpaperQuestion.match
+    /// The guide is being closed with one of its own buttons.
+    private var guideButtonPressed = false
     /// Known when the relic book was last closed, or when the app started.
     private var seenRelics: Set<String>
 
@@ -48,7 +50,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
 
     /// Whatever the question was about before.
     func askAboutWallpaper(_ question: WallpaperQuestion = .match) {
-        open[.wallpaper]?.close()
+        open.removeValue(forKey: .wallpaper)?.close()   // not the user's doing
         wallpaperQuestion = question
         show(.wallpaper)
     }
@@ -57,9 +59,10 @@ final class AppWindows: NSObject, NSWindowDelegate {
         wallpaper.check()
         switch kind {
         case .guide:
-            return makeWindow(.appName, OnboardingView(game: game, firstTime: !game.settings.onboardingShown, updates: updater.isOn) {
-                [weak self] in self?.open[.guide]?.performClose(nil)
-            })
+            return makeWindow(.appName, OnboardingView(
+                game: game, firstTime: !game.settings.onboardingShown, updates: updater.isOn,
+                close: { [weak self] in self?.closeGuide() },
+                dismiss: { [weak self] in self?.open[.guide]?.performClose(nil) }))
         case .wallpaper:
             return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper, question: wallpaperQuestion) {
                 [weak self] in self?.answerWallpaper($0)
@@ -108,7 +111,8 @@ final class AppWindows: NSObject, NSWindowDelegate {
         switch kind {
         case .guide: guideClosed()
         case .relicBook: seenRelics = game.state.foundRelics
-        case .settings, .wallpaper: break
+        case .wallpaper: if !quitting, wallpaperQuestion == .match { game.settings.dismissWallpaperQuestion() }
+        case .settings: break
         }
         if !quitting { handBackFocus() }
     }
@@ -133,12 +137,18 @@ final class AppWindows: NSObject, NSWindowDelegate {
         open[.wallpaper]?.performClose(nil)
     }
 
+    private func closeGuide() {
+        guideButtonPressed = true
+        open[.guide]?.close()
+        guideButtonPressed = false
+    }
+
     private func guideClosed() {
-        let outcome = GuideOutcome(quitting: quitting, shownBefore: game.settings.onboardingShown, hasAccess: game.watching,
-                                   wantsLogin: game.settings.launchAtLogin, loginIsOn: login.isOn)
+        let outcome = GuideOutcome(quitting: quitting, shownBefore: game.settings.onboardingShown, byButton: guideButtonPressed,
+                                   hasAccess: game.watching, wantsLogin: game.settings.launchAtLogin, loginIsOn: login.isOn)
         if outcome.finished { game.settings.onboardingShown = true }
         if let on = outcome.setLogin { login.set(on) }
-        if outcome.asksAboutWallpaper, game.settings.asksAboutWallpaper {
+        if outcome.asksAboutWallpaper, game.settings.asksAboutWallpaper(canReadTrash: game.watching) {
             DispatchQueue.main.async { [self] in askAboutWallpaper() }   // once the guide is gone
         }
     }
@@ -147,6 +157,8 @@ final class AppWindows: NSObject, NSWindowDelegate {
 #if DEBUG
 extension AppWindows {
     func pretend(newRelics: Set<String>) { seenRelics.subtract(newRelics) }
+
+    func pretendGuideButton() { closeGuide() }
 
     /// Opens a window without showing it.
     func pretendOpen(_ kind: Kind) -> NSWindow {

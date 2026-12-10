@@ -74,9 +74,10 @@ private func playedState() -> GameState {
     #expect(d.dockPlacement == .auto)
     #expect(d.skyMode == .auto)
     #expect(d.paused == false)
-    #expect(d.launchAtLogin == true)
+    #expect(d.launchAtLogin == false)
     #expect(d.screens.isEmpty)
     #expect(d.originalWallpapers.isEmpty)
+    #expect(d.originalWallpaperLooks.isEmpty)
     #expect(d.onboardingShown == false)
     #expect(d.wallpaperSync == true)
     #expect(d.wallpaperAnswered == false)
@@ -84,10 +85,17 @@ private func playedState() -> GameState {
     #expect(d.unreachedDisplays.isEmpty)
 }
 
+@Test func theLoginSettingOfAnEarlierVersionStays() throws {
+    for saved in [true, false] {
+        let s = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"launchAtLogin":\#(saved)}"#.utf8))
+        #expect(s.launchAtLogin == saved)
+    }
+}
+
 /// Nobody who used an earlier version has been asked about the wallpaper yet.
 @Test func olderSettingsHaveNotAnsweredForTheWallpaper() throws {
     let s = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"onboardingShown":true,"wallpaperSync":true}"#.utf8))
-    #expect(!s.wallpaperAnswered && s.asksAboutWallpaper)
+    #expect(!s.wallpaperAnswered && s.asksAboutWallpaper(canReadTrash: true))
 }
 
 /// An agreement to lose a wallpaper does not outlive the app.
@@ -140,6 +148,19 @@ private func playedState() -> GameState {
     #expect(try Data(contentsOf: sb.files(prefix: "state.unreadable-")[0]) == bytes)
 }
 
+/// Otherwise an older app could not tell that it must leave the save alone.
+@Test func anOlderSaveIsSavedWithTodaysSchemaVersion() throws {
+    let sb = try Sandbox(); defer { sb.cleanup() }
+    var old = playedState()
+    old.schemaVersion = 0
+    try FileManager.default.createDirectory(at: sb.dir, withIntermediateDirectories: true)
+    try JSONEncoder().encode(old).write(to: sb.dir.appendingPathComponent("state.json"))
+    let loaded = store(sb).loadGame()
+    #expect(loaded.schemaVersion == SaveStore.currentSchemaVersion)
+    #expect(loaded.villages == old.villages)
+    #expect(GameState.fresh().schemaVersion == SaveStore.currentSchemaVersion)
+}
+
 @Test func unreadableSettingsAreBackedUp() throws {
     let sb = try Sandbox(); defer { sb.cleanup() }
     try FileManager.default.createDirectory(at: sb.dir, withIntermediateDirectories: true)
@@ -151,15 +172,54 @@ private func playedState() -> GameState {
     #expect(try Data(contentsOf: backups[0]) == bytes)
 }
 
-@Test func existingButUnreadableFileIsTreatedAsUndecodable() throws {
+/// Failing to read a file does not say that anything is wrong with it.
+@Test(arguments: ["state", "settings"])
+func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     let sb = try Sandbox(); defer { sb.cleanup() }
-    try FileManager.default.createDirectory(at: sb.dir, withIntermediateDirectories: true)
-    // A directory named state.json exists but cannot be read as data.
-    try FileManager.default.createDirectory(at: sb.dir.appendingPathComponent("state.json"),
-                                            withIntermediateDirectories: true)
-    let g = store(sb).loadGame()
-    #expect(g.villages.count == 1)
-    #expect(sb.files(prefix: "state.unreadable-").count == 1)
+    var state = playedState()
+    state.expeditionWaiting = true
+    var settings = AppSettings()
+    settings.paused = true
+    try store(sb).saveGame(state)
+    try store(sb).saveSettings(settings)
+    let file = sb.dir.appendingPathComponent("\(name).json")
+    let bytes = try Data(contentsOf: file)
+    func allowReading(_ yes: Bool) throws {
+        try FileManager.default.setAttributes([.posixPermissions: yes ? 0o644 : 0], ofItemAtPath: file.path)
+    }
+    func save(_ s: SaveStore) throws {
+        if name == "state" { try s.saveGame(.fresh()) } else { try s.saveSettings(AppSettings()) }
+    }
+
+    try allowReading(false)
+    let s = store(sb)
+    #expect(s.loadGame().expeditionWaiting == (name != "state"))
+    #expect(s.loadSettings().paused == (name != "settings"))
+    #expect(throws: (any Error).self) { try save(s) }
+    // It can be read again, but what would be saved does not build on it.
+    try allowReading(true)
+    #expect(throws: (any Error).self) { try save(s) }
+    #expect(try Data(contentsOf: file) == bytes)
+    #expect(sb.files(prefix: "\(name).unreadable-").isEmpty)
+
+    let next = store(sb)
+    #expect(next.loadGame() == state && next.loadSettings() == settings)
+    try save(next)
+}
+
+/// Read without trouble once, so there is nothing to lose by trying again.
+@Test func aPassingReadErrorOnlyDelaysSaving() throws {
+    let sb = try Sandbox(); defer { sb.cleanup() }
+    let s = store(sb)
+    try s.saveGame(playedState())
+    let file = sb.dir.appendingPathComponent("state.json")
+    var new = s.loadGame()
+    new.expeditionWaiting = true
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+    #expect(throws: (any Error).self) { try s.saveGame(new) }
+    try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+    try s.saveGame(new)
+    #expect(store(sb).loadGame() == new)
 }
 
 @Test func twoBackupsInSameSecondDoNotCollide() throws {
@@ -255,6 +315,7 @@ private func playedState() -> GameState {
     let v1 = UUID(uuidString: "11111111-1111-1111-1111-111111111111")!
     let json = """
     {"dockPlacement":"aboveDock","launchAtLogin":false,"onboardingShown":true,\
+    "originalWallpaperLooks":{"main":{"clips":false,"fill":[0,0.5,1,1],"scaling":3}},\
     "originalWallpapers":{"main":"file:///Users/x/a.heic"},"paused":true,"pendingWallpaperRestores":["s1"],\
     "screens":{"s1":{"village":{"_0":"11111111-1111-1111-1111-111111111111"}},"s2":{"skyOnly":{}},"s3":{"off":{}}},\
     "skyMode":{"fixed":{"_0":"night"}},"unreachedDisplays":["s2"],"wallpaperAnswered":true,"wallpaperSync":false}
@@ -265,6 +326,7 @@ private func playedState() -> GameState {
     expected.launchAtLogin = false
     expected.onboardingShown = true
     expected.originalWallpapers = ["main": URL(string: "file:///Users/x/a.heic")!]
+    expected.originalWallpaperLooks = ["main": WallpaperLook(scaling: 3, clips: false, fill: [0, 0.5, 1, 1])]
     expected.paused = true
     expected.pendingWallpaperRestores = ["s1"]
     expected.unreachedDisplays = ["s2"]

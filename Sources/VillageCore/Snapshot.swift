@@ -110,13 +110,29 @@ public enum CurrentWallpaper: Equatable, Sendable {
 
 // MARK: The user's own wallpaper
 
+/// How macOS shows a picture that is not as big as the screen. Nil where it does not say.
+public struct WallpaperLook: Codable, Equatable, Sendable {
+    /// An NSImageScaling.
+    public var scaling: UInt?
+    /// Whether the picture fills the screen, even if that cuts something off.
+    public var clips: Bool?
+    /// The color around it: sRGB red, green, blue and alpha.
+    public var fill: [Double]?
+
+    public init(scaling: UInt?, clips: Bool?, fill: [Double]?) {
+        self.scaling = scaling
+        self.clips = clips
+        self.fill = fill
+    }
+}
+
 public enum WallpaperRestorability {
     /// Whether setting this picture again gives the same wallpaper. For wallpapers that move or come from
-    /// macOS itself, the system only tells us a picture that stands in for them.
+    /// macOS itself, the system only tells us a picture that stands in for them, and for pictures that take turns
+    /// perhaps their folder.
     public static func isRestorable(_ url: URL?) -> Bool {
-        guard let url, url.isFileURL, url.pathExtension.lowercased() != "madesktop" else { return false }
-        let path = url.standardizedFileURL.path
-        return path != "/System/Library/CoreServices/DefaultDesktop.heic" && !path.hasPrefix("/System/Library/Wallpapers/")
+        guard let url, url.isFileURL, !url.hasDirectoryPath, url.pathExtension.lowercased() != "madesktop" else { return false }
+        return !url.standardizedFileURL.path.lowercased().hasPrefix("/system/library/")
     }
 
     /// The same, for a picture that has to be there still.
@@ -134,8 +150,15 @@ extension AppSettings {
         if sync { pendingWallpaperRestores = [] }
     }
 
-    /// True for someone who finished the guide before it asked about the wallpaper, or left it without an answer.
-    public var asksAboutWallpaper: Bool { onboardingShown && !wallpaperAnswered && wallpaperSync }
+    /// The question was closed without an answer. That is a no, unless it has been answered before.
+    public mutating func dismissWallpaperQuestion() {
+        if !wallpaperAnswered { answerWallpaper(sync: false) }
+    }
+
+    /// Whether to ask without being asked to: once, and not before the user has let the village see the trash.
+    public func asksAboutWallpaper(canReadTrash: Bool) -> Bool {
+        canReadTrash && onboardingShown && !wallpaperAnswered && wallpaperSync
+    }
 
     /// Whether the wallpaper shows the village.
     public var wallpaperMatches: Bool { wallpaperAnswered && wallpaperSync }

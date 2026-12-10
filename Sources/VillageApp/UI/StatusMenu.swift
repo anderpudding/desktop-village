@@ -11,6 +11,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         var watching: Bool
         var paused: Bool
         var newRelics: Int
+        var waitingVersion: String?
     }
 
     let menu = NSMenu()
@@ -29,7 +30,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         menu.delegate = self
         // Announced just before the change, hence the detour.
-        changes = game.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.refresh() }
+        changes = game.objectWillChange.merge(with: updater.objectWillChange).receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refresh() }
         refresh()
     }
 
@@ -47,7 +49,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     private func refresh() {
         let contents = Contents(status: VillageStatus(game.state), watching: game.watching,
-                                paused: game.settings.paused, newRelics: windows.newRelicCount)
+                                paused: game.settings.paused, newRelics: windows.newRelicCount,
+                                waitingVersion: updater.waitingVersion)
         guard contents != shown else { return }   // rebuilding an open menu loses the highlight
         shown = contents
         build(contents)
@@ -57,6 +60,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(statusItem(contents))
         if !contents.watching { add(.observerHint, #selector(openGuide)) }
+        if let version = contents.waitingVersion {
+            let get = add(.getUpdate, #selector(Updater.checkForUpdates))
+            get.title = L10n.t(.getUpdate, version)
+            get.target = updater   // which shows the version that is waiting
+        }
         menu.addItem(.separator())
         let book = add(.relicBookItem, #selector(openRelicBook))
         if contents.newRelics > 0 {

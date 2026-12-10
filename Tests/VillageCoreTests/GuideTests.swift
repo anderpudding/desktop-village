@@ -2,18 +2,19 @@ import Testing
 @testable import VillageCore
 
 @Suite struct GuideTests {
-    private func closing(quitting: Bool = false, shownBefore: Bool = false, hasAccess: Bool = true,
+    private func closing(quitting: Bool = false, shownBefore: Bool = false, byButton: Bool = true, hasAccess: Bool = true,
                          wantsLogin: Bool = true, loginIsOn: Bool = false) -> GuideOutcome {
-        GuideOutcome(quitting: quitting, shownBefore: shownBefore, hasAccess: hasAccess,
+        GuideOutcome(quitting: quitting, shownBefore: shownBefore, byButton: byButton, hasAccess: hasAccess,
                      wantsLogin: wantsLogin, loginIsOn: loginIsOn)
     }
 
-    /// However it is closed. The wallpaper has a question of its own.
+    /// The wallpaper has a question of its own.
     @Test func closingCountsAndLeadsToTheWallpaperQuestion() {
-        let out = closing()
-        #expect(out.finished)
-        #expect(out.asksAboutWallpaper)
-        #expect(out.setLogin == true)
+        for byButton in [true, false] {
+            let out = closing(byButton: byButton)
+            #expect(out.finished)
+            #expect(out.asksAboutWallpaper)
+        }
     }
 
     @Test func withoutAccessTheQuestionWaits() {
@@ -33,16 +34,34 @@ import Testing
     }
 
     @Test func seeingItAgainChangesNothing() {
-        for quitting in [true, false] {
-            #expect(closing(quitting: quitting, shownBefore: true) == .nothing)
-            #expect(closing(quitting: quitting, shownBefore: true, wantsLogin: false, loginIsOn: true) == .nothing)
+        for wants in [true, false] {
+            let out = closing(shownBefore: true, wantsLogin: wants, loginIsOn: !wants)
+            #expect(!out.finished && out.setLogin == nil)
         }
     }
 
-    @Test func loginIsOnlySetWhenItDiffers() {
+    /// The trash can be read now, which is what the question was waiting for.
+    @Test func seeingItAgainCanLeadToTheWallpaperQuestion() {
+        #expect(closing(shownBefore: true).asksAboutWallpaper)
+        #expect(!closing(shownBefore: true, hasAccess: false).asksAboutWallpaper)
+        #expect(closing(quitting: true, shownBefore: true) == .nothing)
+    }
+
+    @Test func theButtonsDoWhatTheBoxSaysAboutLogin() {
         #expect(closing(wantsLogin: true, loginIsOn: false).setLogin == true)
         #expect(closing(wantsLogin: true, loginIsOn: true).setLogin == nil)
         #expect(closing(wantsLogin: false, loginIsOn: true).setLogin == false)
         #expect(closing(wantsLogin: false, loginIsOn: false).setLogin == nil)
+    }
+
+    /// The red button or Esc: that is not a yes.
+    @Test func dismissingLeavesLoginAlone() {
+        for wants in [true, false] {
+            for isOn in [true, false] {
+                for access in [true, false] {
+                    #expect(closing(byButton: false, hasAccess: access, wantsLogin: wants, loginIsOn: isOn).setLogin == nil)
+                }
+            }
+        }
     }
 }

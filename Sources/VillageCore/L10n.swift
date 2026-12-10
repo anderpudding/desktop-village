@@ -3,17 +3,29 @@ import Foundation
 public enum Language: Sendable {
     case ko, en
 
-    /// Korean, unless English comes first in the list of languages the user prefers.
+    /// The first one the app speaks in the list of languages the user prefers, or else English.
     public static func preferred(from languages: [String]) -> Language {
-        let first = languages.first?.lowercased().split { $0 == "-" || $0 == "_" }.first
-        return first == "en" ? .en : .ko
+        for language in languages {
+            switch language.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first {
+            case "ko": return .ko
+            case "en": return .en
+            default: continue
+            }
+        }
+        return .en
     }
 }
 
 /// Everything the app says, in Korean and English. (Relics carry their own names.)
 public enum L10n {
     /// Fixed for as long as the app runs, like the system's own language.
-    public static let language = Language.preferred(from: Locale.preferredLanguages)
+    #if DEBUG
+    nonisolated(unsafe) public static var language = preferred   // but pictures of the windows are made in both
+    #else
+    public static let language = preferred
+    #endif
+
+    private static var preferred: Language { Language.preferred(from: Locale.preferredLanguages) }
 
     /// `arguments` fill the "%@" in order, or the "%1$@" by number.
     public static func t(_ key: Key, _ arguments: String..., in language: Language = L10n.language) -> String {
@@ -44,7 +56,9 @@ public enum L10n {
         // Status
         case level, point, points, toNextStage, toNextLevel, topLevel, expeditionWaiting, pausedNote
         // Status menu
-        case observerHint, relicBookItem, newRelics, settingsItem, checkForUpdates, quit
+        case observerHint, relicBookItem, newRelics, settingsItem, checkForUpdates, getUpdate, quit
+        // In the wrong folder
+        case moveTitle, moveText, moveOpenAnyway
         // Main menu, for its keyboard shortcuts
         case editMenu, undo, redo, cut, copy, paste, selectAll, windowMenu, minimize, closeWindow
         // Settings
@@ -53,8 +67,8 @@ public enum L10n {
         case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
         case wallpaperSection, wallpaperSync, wallpaperSyncNote, wallpaperByHand, wallpaperRestorable
         case wallpaperEveryDisplay, wallpaperKeepsMatching, wallpaperStopped, wallpaperReview, wallpaperUnreadable
-        case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, openWallpaperSettings
-        case wallpaperQuestion, wallpaperQuestionRestore, wallpaperMatch, wallpaperKeep
+        case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, restoreByHandLater, openWallpaperSettings
+        case wallpaperQuestion, wallpaperQuestionRestore, wallpaperMatch, wallpaperKeep, wallpaperDontRestore
         case accessSection, accessOn, accessPaused, accessOff, guideAgain
         // Relic book
         case relicBook, relicsFound, relicsNote, relicUnknown, relicNotFoundYet, relicNew
@@ -83,7 +97,14 @@ public enum L10n {
             case .newRelics: ("새 유물 %@개", "%@ new")
             case .settingsItem: ("설정…", "Settings…")
             case .checkForUpdates: ("업데이트 확인…", "Check for Updates…")
+            case .getUpdate: ("새 버전 %@ 받기…", "Get Version %@…")
             case .quit: ("종료", "Quit")
+
+            case .moveTitle: ("응용 프로그램 폴더로 옮겨 주세요", "Please Move Me to Applications")
+            case .moveText: (
+                "여기에서 열면 휴지통 권한, 자동 시작, 업데이트가 제대로 되지 않을 수 있어요.\n\n앱을 종료하고 DesktopVillage를 응용 프로그램 폴더로 옮긴 다음, 거기에서 열어 주세요.",
+                "Opened from here, access to the Trash, starting at login and updates may not work properly.\n\nQuit, move DesktopVillage to your Applications folder, and open it from there.")
+            case .moveOpenAnyway: ("그래도 열기", "Open Anyway")
 
             case .editMenu: ("편집", "Edit")
             case .undo: ("실행 취소", "Undo")
@@ -139,8 +160,8 @@ public enum L10n {
                 "모든 모니터와 데스크탑(Space)의 배경화면이 함께 바뀔 수 있어요.",
                 "This may change the wallpaper on every display and in every Space.")
             case .wallpaperKeepsMatching: (
-                "켜 둔 동안 다른 배경화면을 고르면 다시 마을로 바뀔 수 있어요. 되돌릴 때는 가능하면 마지막에 고른 배경화면이 돌아와요.",
-                "While this is on, a wallpaper you choose may be changed back to the village. Restoring brings back the last one you chose, where possible.")
+                "맞춰 두는 동안 다른 배경화면을 고르면 다시 마을로 바뀔 수 있어요. 되돌릴 때는 가능하면 마지막에 고른 배경화면이 돌아와요.",
+                "While it matches, a wallpaper you choose may be changed back to the village. Restoring brings back the last one you chose, where possible.")
             case .wallpaperStopped: (
                 "%@ 모니터의 배경화면이 바뀔 수 있어서 잠시 멈췄어요. 계속해도 될지 확인해 주세요.",
                 "On hold: this could change the wallpaper on %@. Click Review to decide.")
@@ -154,13 +175,15 @@ public enum L10n {
                 "If you restore it, the village stays on your desktop. You'll see your own wallpaper on the lock screen and after you quit.")
             case .restoreByHandTitle: ("배경화면을 직접 다시 골라 주세요", "Choose Your Wallpaper Again")
             case .restoreByHandText: (
-                "다음 모니터의 원래 배경화면은 앱이 되돌려 놓지 못했어요: %@\n\n배경화면 설정을 열 테니 거기에서 골라 주세요.",
-                "The app couldn't bring back the original wallpaper on: %@\n\nChoose it again in Wallpaper settings, which will open next.")
+                "다음 모니터의 원래 배경화면은 앱이 되돌려 놓지 못했어요: %@\n\n배경화면 설정에서 다시 골라 주세요.",
+                "The app couldn't bring back the original wallpaper on: %@\n\nPlease choose it again in Wallpaper settings.")
+            case .restoreByHandLater: ("나중에", "Later")
             case .openWallpaperSettings: ("배경화면 설정 열기", "Open Wallpaper Settings")
             case .wallpaperQuestion: ("Mac 배경화면도 마을로 맞출까요?", "Match the Mac wallpaper to the village?")
             case .wallpaperQuestionRestore: ("원래 배경화면으로 되돌릴까요?", "Restore your original wallpaper?")
             case .wallpaperMatch: ("마을로 맞추기", "Match the Village")
             case .wallpaperKeep: ("그대로 두기", "Keep My Wallpaper")
+            case .wallpaperDontRestore: ("되돌리지 않기", "Don't Restore")
             case .accessSection: ("휴지통 권한", "Trash access")
             case .accessOn: ("켜져 있어요. 버린 파일로 마을이 자라요.", "On. Files you throw away help your village grow.")
             case .accessPaused: (
@@ -191,7 +214,9 @@ public enum L10n {
                 "File names, for a moment: some relics depend on them")
             case .guideNeverTitle: ("마을이 하지 않는 것", "What it never does")
             case .guideNeverContents: ("파일을 열어 내용을 보지 않아요", "It never opens your files to look inside")
-            case .guideNeverNames: ("파일 이름을 저장하거나 보여 주지 않아요", "It never saves or shows file names")
+            case .guideNeverNames: (
+                "버린 파일의 이름은 저장하거나 보여 주지 않아요",
+                "It never saves or shows the names of files you throw away")
             case .guideNeverNetwork: ("인터넷으로 아무것도 보내지 않아요", "It never sends anything over the internet")
             case .guideNeverNetworkButUpdates: (
                 "업데이트를 확인하고 받을 때 말고는 인터넷을 쓰지 않아요",

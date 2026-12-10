@@ -4,10 +4,10 @@ import SwiftUI
 import VillageCore
 
 /// Debug builds only: `DV_UI_SNAPSHOT=<prefix>` writes pictures of the windows and the text of the menu, off screen,
-/// then quits. For the other language add `-AppleLanguages "(en)"`. Nothing is saved or watched.
+/// in both languages. Nothing is saved or watched.
 @MainActor
 enum UISnapshots {
-    private static let displays = ["LG ULTRAGEAR", "Built-in Retina Display", "H27T27"].map {
+    private static let displays = ["Studio Display", "Built-in Retina Display", "Monitor"].map {
         WallpaperManager.Named(key: $0, name: $0)
     }
     private static let noUpdates = Updater(feed: nil)
@@ -17,6 +17,18 @@ enum UISnapshots {
 
     static func write(to prefix: String) {
         NSApp.finishLaunching()
+        for language in [Language.en, .ko] {
+            L10n.language = language
+            writeWindows(to: prefix)
+            dumpMenus()
+        }
+        checkGuide()
+        checkGuideSize()
+        checkSaving()
+        checkFirstClick()
+    }
+
+    private static func writeWindows(to prefix: String) {
         for dark in [false, true] {
             let suffix = "\(L10n.language)-\(dark ? "dark" : "light").png"
             let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -68,8 +80,13 @@ enum UISnapshots {
             block.frame.size = block.fittingSize
             window.contentView!.addSubview(block)
             save(window, appearance, "\(prefix)menu-\(suffix)")
+            let move = AppDelegate.makeMoveAlert()
+            move.layout()
+            save(move.window, appearance, "\(prefix)move-\(suffix)")
         }
+    }
 
+    private static func dumpMenus() {
         var paused = AppSettings()
         paused.paused = true
         for state in [GameState.fresh(), midGame, waiting] {
@@ -81,10 +98,9 @@ enum UISnapshots {
         dump("observer mode", midGame, watching: false)
         dump("paused", midGame, watching: true, settings: paused)
         dump("expedition waiting", waiting, watching: true)
-        checkGuide()
-        checkGuideSize()
-        checkSaving()
-        checkFirstClick()
+        let found = Updater(feed: nil)
+        found.pretend(waitingVersion: "1.2.0")
+        dump("a new version found", midGame, watching: true, updater: found)
     }
 
     /// What a click does while another app is in front. The windows cannot be seen.
@@ -141,6 +157,10 @@ enum UISnapshots {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
     }
 
+    private static let escape = NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+        characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53)!
+
     private static let midGame = game(
         points: [.art: 74.6, .history: 31, .music: 12.3, .tech: 0.3],
         relics: ["empty_box", "paper_boat", "monday_mug", "ancient_scroll", "giants_burden", "endless_manuscript",
@@ -170,13 +190,13 @@ enum UISnapshots {
     }
 
     private static func dump(_ title: String, _ state: GameState, watching: Bool, settings: AppSettings = AppSettings(),
-                             newRelics: Int = 0) {
+                             newRelics: Int = 0, updater: Updater? = nil) {
         let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
         let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
         if newRelics > 0 { windows.pretend(newRelics: Set(state.foundRelics.prefix(newRelics))) }
         print("== \(title) (\(L10n.language))")
-        for item in StatusMenu(game: game, windows: windows, updater: noUpdates).menu.items {
+        for item in StatusMenu(game: game, windows: windows, updater: updater ?? noUpdates).menu.items {
             guard !item.isSeparatorItem else { print("  ----"); continue }
             let text = item.title.split(separator: "\n").joined(separator: "\n    ")
             let badge = item.badge?.stringValue.map { "  [\($0)]" } ?? ""
@@ -185,9 +205,10 @@ enum UISnapshots {
         }
     }
 
-    /// Closing the guide the first time counts; seeing it again changes nothing.
+    /// Closing the guide the first time counts, but only its button changes the login item; seeing it again changes
+    /// nothing. Closing the question that comes next is a no.
     private static func checkGuide() {
-        for wanted in [true, false] {
+        for (wanted, button) in [(true, true), (false, true), (true, false), (false, false)] {
             var settings = AppSettings()
             settings.launchAtLogin = wanted
             let game = GameController(store: nil, state: .fresh(), settings: settings)
@@ -195,11 +216,20 @@ enum UISnapshots {
             let windows = AppWindows(game: game, login: login, wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
             let window = windows.pretendOpen(.guide)
             let before = (game.settings.onboardingShown, login.isOn)
-            window.close()
+            if button {
+                windows.pretendGuideButton()
+            } else {
+                window.layoutIfNeeded()
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+                window.performKeyEquivalent(with: escape)
+            }
             let after = (game.settings.onboardingShown, login.isOn)
             login.set(!wanted)
             windows.pretendOpen(.guide).close()
-            print("guide closed, start at login \(wanted): \(before) -> \(after), again -> \(login.isOn)")
+            print("guide closed by \(button ? "button" : "Esc"), start at login \(wanted): \(before) -> \(after), again -> \(login.isOn)")
+            let asks = game.settings.asksAboutWallpaper(canReadTrash: true)
+            windows.pretendOpen(.wallpaper).close()
+            print("  wallpaper question closed: asks \(asks) -> \(game.settings.asksAboutWallpaper(canReadTrash: true)), matches \(game.settings.wallpaperMatches)")
         }
     }
 
@@ -226,7 +256,8 @@ enum UISnapshots {
     /// The guide's window follows its contents, keeping its title bar in place.
     private static func checkGuideSize() {
         let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
-        let window = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates).make(.guide)
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
+        let window = windows.make(.guide)
         for watching in [false, true, false] {
             game.pretend(watching: watching)
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))

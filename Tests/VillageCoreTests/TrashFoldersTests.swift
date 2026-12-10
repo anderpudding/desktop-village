@@ -24,6 +24,7 @@ import Foundation
         #expect(f.watched(volumes: [], exists: { _ in true }) == [home, cloud])
     }
 
+    #if !DV_RELEASE
     @Test func standInListsThePrimaryFirst() {
         #expect(TrashFolders(standIn: "/a") == TrashFolders(primary: TrashFolders.folder("/a"), extras: []))
         #expect(TrashFolders(standIn: "/a:/b c:/d") == TrashFolders(
@@ -32,4 +33,5 @@ import Foundation
         #expect(TrashFolders(standIn: "") == nil)
         #expect(TrashFolders(standIn: nil) == nil)
     }
+    #endif
 }

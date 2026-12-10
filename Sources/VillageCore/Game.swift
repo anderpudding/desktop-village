@@ -72,7 +72,7 @@ public struct GameState: Codable, Equatable, Sendable {
     public var foundRelics: Set<String>
     public var expeditionWaiting: Bool
 
-    public init(schemaVersion: Int = 1, villages: [Village], activeVillageID: UUID,
+    public init(schemaVersion: Int = SaveStore.currentSchemaVersion, villages: [Village], activeVillageID: UUID,
                 daily: DailyCounter = DailyCounter(), foundRelics: Set<String> = [],
                 expeditionWaiting: Bool = false) {
         self.schemaVersion = schemaVersion

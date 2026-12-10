@@ -101,6 +101,7 @@ struct SettingsView: View {
         .frame(minHeight: 300, maxHeight: .infinity)
         .alert(L10n.t(.restoreByHandTitle), isPresented: showsByHand) {
             Button(L10n.t(.openWallpaperSettings)) { WallpaperManager.openWallpaperSettings() }
+            Button(L10n.t(.restoreByHandLater), role: .cancel) {}
         } message: {
             Text(L10n.t(.restoreByHandText, wallpaper.byHand.joined(separator: ", ")))
         }

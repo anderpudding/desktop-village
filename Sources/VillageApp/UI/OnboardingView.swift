@@ -8,7 +8,10 @@ struct OnboardingView: View {
     let firstTime: Bool
     /// Whether this copy of the app looks for updates: the one thing it uses the internet for.
     let updates: Bool
+    /// With one of the buttons.
     let close: () -> Void
+    /// With the Escape key, which is no more of an answer than the window's red button.
+    let dismiss: () -> Void
     /// Not right after it has taken the place of another button: that one may be clicked twice.
     @State private var startReady = true
 
@@ -44,6 +47,9 @@ struct OnboardingView: View {
         }
         .padding(24)
         .frame(width: 560)
+        .background {
+            Button("", action: dismiss).keyboardShortcut(.cancelAction).opacity(0).focusable(false).accessibilityHidden(true)
+        }
         .onChange(of: game.watching) { _, watching in
             guard watching else { return }
             startReady = false
@@ -97,7 +103,7 @@ struct OnboardingView: View {
                 text(.guideLaterNote).font(.callout).foregroundStyle(.secondary)
                 HStack {
                     Spacer()
-                    Button(L10n.t(firstTime ? .guideLater : .guideClose), action: close).keyboardShortcut(.cancelAction)
+                    Button(L10n.t(firstTime ? .guideLater : .guideClose), action: close)
                     Button(L10n.t(.guideOpenSettings)) { TrashAccess.openPrivacySettings() }
                         .keyboardShortcut(.defaultAction)
                 }

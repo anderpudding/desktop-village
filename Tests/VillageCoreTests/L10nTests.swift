@@ -30,9 +30,10 @@ private func arguments(_ s: String) -> [Int] {
     @Test(arguments: [
         (["ko-KR"], Language.ko), (["ko", "en"], .ko),
         (["en"], .en), (["en-US", "ko-KR"], .en), (["en_GB"], .en), (["EN-ca"], .en),
-        (["ja-JP", "en-US"], .ko), (["enm"], .ko), ([""], .ko), ([], .ko),
+        (["ja-JP", "en-US", "ko"], .en), (["ja-JP", "ko-KR", "en"], .ko), (["KO_kr"], .ko),
+        (["ja-JP"], .en), (["kok", "ko"], .ko), (["enm"], .en), ([""], .en), ([], .en),
     ])
-    func languageFollowsTheFirstPreference(preferred: [String], expected: Language) {
+    func languageIsTheFirstOneTheAppSpeaks(preferred: [String], expected: Language) {
         #expect(Language.preferred(from: preferred) == expected)
     }
 

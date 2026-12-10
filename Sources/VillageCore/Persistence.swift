@@ -4,10 +4,12 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var dockPlacement: DockPlacement = .auto
     public var skyMode: SkyMode = .auto
     public var paused: Bool = false
-    public var launchAtLogin: Bool = true
+    public var launchAtLogin: Bool = false
     public var screens: [String: ScreenContent] = [:]
     /// The only record of the wallpapers the user had, by display; never lose it.
     public var originalWallpapers: [String: URL] = [:]
+    /// How those are shown, where macOS says.
+    public var originalWallpaperLooks: [String: WallpaperLook] = [:]
     public var onboardingShown: Bool = false
     public var wallpaperSync: Bool = true
     /// The wallpaper is never touched before the user has been asked.
@@ -21,7 +23,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case dockPlacement, skyMode, paused, launchAtLogin, screens
-        case originalWallpapers, onboardingShown, wallpaperSync
+        case originalWallpapers, originalWallpaperLooks, onboardingShown, wallpaperSync
         case wallpaperAnswered, pendingWallpaperRestores, unreachedDisplays
     }
 
@@ -31,9 +33,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
         dockPlacement = try c.decodeIfPresent(DockPlacement.self, forKey: .dockPlacement) ?? .auto
         skyMode = try c.decodeIfPresent(SkyMode.self, forKey: .skyMode) ?? .auto
         paused = try c.decodeIfPresent(Bool.self, forKey: .paused) ?? false
-        launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? true
+        launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
         screens = try c.decodeIfPresent([String: ScreenContent].self, forKey: .screens) ?? [:]
         originalWallpapers = try c.decodeIfPresent([String: URL].self, forKey: .originalWallpapers) ?? [:]
+        originalWallpaperLooks = try c.decodeIfPresent([String: WallpaperLook].self, forKey: .originalWallpaperLooks) ?? [:]
         onboardingShown = try c.decodeIfPresent(Bool.self, forKey: .onboardingShown) ?? false
         wallpaperSync = try c.decodeIfPresent(Bool.self, forKey: .wallpaperSync) ?? true
         wallpaperAnswered = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAnswered) ?? false
@@ -42,15 +45,18 @@ public struct AppSettings: Codable, Equatable, Sendable {
     }
 }
 
-/// Reads and writes `state.json` and `settings.json`. A file that exists but cannot be used
+/// Reads and writes `state.json` and `settings.json`. A file that exists but makes no sense
 /// is never overwritten or dropped: it is renamed to `<name>.unreadable-<timestamp>.json` first,
-/// and if that rename fails the save throws.
+/// and if that rename fails the save throws. A file that cannot even be read may be perfectly fine: it stays where
+/// it is, and saving throws.
 public final class SaveStore: @unchecked Sendable {
     public static let currentSchemaVersion = 1
 
     private let directory: URL
     private let now: @Sendable () -> Date
     private let lock = NSLock()
+    /// Why files that are there could not be loaded. What the app goes on with instead must not replace them.
+    private var loadErrors: [URL: Error] = [:]
 
     public init(directory: URL) {
         self.directory = directory
@@ -70,22 +76,24 @@ public final class SaveStore: @unchecked Sendable {
 
     public func loadGame() -> GameState {
         lock.lock(); defer { lock.unlock() }
-        return (try? readGame()) ?? .fresh()
+        return load(stateURL, readGame) ?? .fresh()
     }
 
     public func saveGame(_ s: GameState) throws {
         lock.lock(); defer { lock.unlock() }
+        try checkLoaded(stateURL)
         _ = try readGame()   // moves an unusable existing file aside, or throws
         try write(s, to: stateURL)
     }
 
     public func loadSettings() -> AppSettings {
         lock.lock(); defer { lock.unlock() }
-        return (try? readSettings()) ?? AppSettings()
+        return load(settingsURL, readSettings) ?? AppSettings()
     }
 
     public func saveSettings(_ s: AppSettings) throws {
         lock.lock(); defer { lock.unlock() }
+        try checkLoaded(settingsURL)
         _ = try readSettings()
         try write(s, to: settingsURL)
     }
@@ -94,13 +102,35 @@ public final class SaveStore: @unchecked Sendable {
 
     private struct SchemaProbe: Decodable { var schemaVersion: Int }
 
-    /// Returns nil for a missing file. Throws only if an unusable file could not be moved aside.
+    private func load<T>(_ url: URL, _ read: () throws -> T?) -> T? {
+        do {
+            return try read()
+        } catch {
+            loadErrors[url] = error
+            return nil
+        }
+    }
+
+    private func checkLoaded(_ url: URL) throws {
+        if let error = loadErrors[url] { throw error }
+    }
+
+    /// Nil for a missing file.
+    private func contents(of url: URL) throws -> Data? {
+        do {
+            return try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+    }
+
+    /// Returns nil for a missing file. Throws if the file could not be read, or is unusable and could not be moved aside.
     private func readGame() throws -> GameState? {
-        guard FileManager.default.fileExists(atPath: stateURL.path) else { return nil }
-        if let data = try? Data(contentsOf: stateURL),
-           let probe = try? JSONDecoder().decode(SchemaProbe.self, from: data),
+        guard let data = try contents(of: stateURL) else { return nil }
+        if let probe = try? JSONDecoder().decode(SchemaProbe.self, from: data),
            probe.schemaVersion <= Self.currentSchemaVersion,
-           let state = try? JSONDecoder().decode(GameState.self, from: data) {
+           var state = try? JSONDecoder().decode(GameState.self, from: data) {
+            state.schemaVersion = Self.currentSchemaVersion   // which is how it is saved from now on
             return state
         }
         try moveAside(stateURL, stem: "state")
@@ -108,9 +138,8 @@ public final class SaveStore: @unchecked Sendable {
     }
 
     private func readSettings() throws -> AppSettings? {
-        guard FileManager.default.fileExists(atPath: settingsURL.path) else { return nil }
-        if let data = try? Data(contentsOf: settingsURL),
-           let settings = try? JSONDecoder().decode(AppSettings.self, from: data) {
+        guard let data = try contents(of: settingsURL) else { return nil }
+        if let settings = try? JSONDecoder().decode(AppSettings.self, from: data) {
             return settings
         }
         try moveAside(settingsURL, stem: "settings")

@@ -8,8 +8,8 @@ enum WallpaperQuestion {
     case restore
 }
 
-/// Asks before wallpapers are changed, always about those of all displays. Closing the window is no answer, and
-/// neither is a key: the window can come up by itself.
+/// Asks before wallpapers are changed, always about those of all displays. Closing the window means: not now. A
+/// key is no answer: the window can come up by itself.
 struct WallpaperQuestionView: View {
     @ObservedObject var wallpaper: WallpaperManager
     let question: WallpaperQuestion
@@ -24,6 +24,9 @@ struct WallpaperQuestionView: View {
                 Text(L10n.t(.wallpaperSyncNote)).fixedSize(horizontal: false, vertical: true)
             }
             Text(L10n.t(.wallpaperEveryDisplay)).fixedSize(horizontal: false, vertical: true)
+            if question == .match {
+                Text(L10n.t(.wallpaperKeepsMatching)).fixedSize(horizontal: false, vertical: true)
+            }
             if !wallpaper.notRestorable.isEmpty {
                 WallpaperWarning(L10n.t(.wallpaperByHand, wallpaper.notRestorable.joinedNames))
             } else if question == .match {
@@ -32,7 +35,7 @@ struct WallpaperQuestionView: View {
             }
             HStack {
                 Spacer()
-                Button(L10n.t(.wallpaperKeep)) { answer(false) }
+                Button(L10n.t(question == .match ? .wallpaperKeep : .wallpaperDontRestore)) { answer(false) }
                 Button(L10n.t(question == .match ? .wallpaperMatch : .restoreWallpaper)) { answer(true) }
             }
             .padding(.top, 4)

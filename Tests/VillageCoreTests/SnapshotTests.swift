@@ -75,6 +75,7 @@ private final class Policy {
         #expect(reason(.villageFounded(village: v, region: .snowpeak)) == .villageLevelUp)
     }
 
+    #if !DV_RELEASE
     @Test func developmentIsToldByTheEnvironment() {
         func runs(_ env: [String: String]) -> [Bool] {
             let d = DevelopmentRun(environment: env)
@@ -88,6 +89,7 @@ private final class Policy {
         #expect(runs(["DV_DEMO_LEVEL": "five"]) == [false, true])
         #expect(runs(["DV_DEMO_SKY": "night"]) == [false, true])
     }
+    #endif
 
     // MARK: Originals
 
@@ -105,8 +107,19 @@ private final class Policy {
         #expect(!can("/a.MADESKTOP"))
         #expect(!WallpaperRestorability.isRestorable(URL(string: "https://example.com/a.jpg")))
         #expect(can("/Users/x/Pictures/a.jpg"))
-        #expect(can("/System/Library/Desktop Pictures/Solid Colors/Teal.png"))
-        #expect(can("/System/Library/WallpapersOfMine/a.jpg"))
+        #expect(can("/Library/Desktop Pictures/Solid Colors/Teal.png"))
+        #expect(can("/System/LibraryOfMine/a.jpg"))
+    }
+
+    /// macOS changes them, so a picture shown now is not what the user has chosen.
+    @Test func shuffledFoldersAndWhatBelongsToMacOSCannotBeRestored() {
+        func can(_ path: String, isFolder: Bool = false) -> Bool {
+            WallpaperRestorability.isRestorable(URL(fileURLWithPath: path, isDirectory: isFolder))
+        }
+        #expect(!can("/Users/x/Pictures/Holiday", isFolder: true))
+        #expect(!can("/System/Library/Desktop Pictures/Solid Colors/Teal.png"))
+        #expect(!can("/system/library/Desktop Pictures/Hills.heic"))
+        #expect(!can("/System/Library/AssetsV2/x/a.heic"))
     }
 
     @Test func aPictureThatIsGoneCannotBeRestored() {
@@ -142,14 +155,34 @@ private final class Policy {
     }
 
     @Test func theQuestionIsAskedOnce() {
+        func asks(_ s: AppSettings) -> Bool { s.asksAboutWallpaper(canReadTrash: true) }
         var s = AppSettings()
-        #expect(!s.asksAboutWallpaper)   // the guide does
+        #expect(!asks(s))          // the guide comes first
         s.onboardingShown = true
-        #expect(s.asksAboutWallpaper)
-        s.wallpaperSync = false          // already said no
-        #expect(!s.asksAboutWallpaper)
+        #expect(asks(s))
+        s.wallpaperSync = false    // already said no
+        #expect(!asks(s))
         s.answerWallpaper(sync: true)
-        #expect(!s.asksAboutWallpaper)
+        #expect(!asks(s))
+    }
+
+    @Test func theQuestionWaitsUntilTheTrashCanBeRead() {
+        var s = AppSettings()
+        s.onboardingShown = true
+        #expect(!s.asksAboutWallpaper(canReadTrash: false))
+        #expect(s.asksAboutWallpaper(canReadTrash: true))
+    }
+
+    @Test func closingTheQuestionMeansNotNow() {
+        var s = AppSettings()
+        s.onboardingShown = true
+        s.dismissWallpaperQuestion()
+        #expect(s.wallpaperAnswered && !s.wallpaperSync && !s.wallpaperMatches)
+        #expect(!s.asksAboutWallpaper(canReadTrash: true))
+        // Asked again about a display that stands in the way, after a yes: that still holds.
+        s.answerWallpaper(sync: true)
+        s.dismissWallpaperQuestion()
+        #expect(s.wallpaperMatches)
     }
 
     @Test func settingsThatChangeThePicture() {

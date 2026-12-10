@@ -1,11 +1,14 @@
 import AppKit
+import Combine
 import Sparkle
 import VillageCore
 
 /// Looks for new versions of the app. Without a feed, as in every development build, it does nothing at all:
 /// Sparkle is not even created, so nothing touches the network.
 @MainActor
-final class Updater: NSObject {
+final class Updater: NSObject, ObservableObject {
+    /// A version found when nobody had asked for one: the menu mentions it, and no window disturbs the user.
+    @Published private(set) var waitingVersion: String?
     /// Called when the user is done with what the updater had to show.
     var onFinished: (() -> Void)?
 
@@ -50,12 +53,31 @@ extension Updater: SPUUpdaterDelegate {
 }
 
 extension Updater: @preconcurrency SPUStandardUserDriverDelegate {   // always called on the main thread
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    /// Otherwise the window would open behind the app that the user is in.
+    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        immediateFocus
+    }
+
     func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem,
                                                    state: SPUUserUpdateState) {
-        comeForward()
+        if handleShowingUpdate { comeForward() } else { waitingVersion = update.displayVersionString }
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        waitingVersion = nil
     }
 
     func standardUserDriverWillFinishUpdateSession() {
+        waitingVersion = nil
         onFinished?()
     }
 }
+
+#if DEBUG
+extension Updater {
+    /// For looking at the menu.
+    func pretend(waitingVersion: String) { self.waitingVersion = waitingVersion }
+}
+#endif

@@ -217,6 +217,7 @@ private struct FakeMac {
         #expect(rules(off("A", ours("A-a")), settings: s).mayRestore("A") == .leaveAlone(.notAnswered))
     }
 
+    #if !DV_RELEASE
     /// Whatever else is true, development runs never change the wallpaper.
     @Test func developmentRunsNeverChangeTheWallpaper() {
         for env in [["DV_DATA_DIR": "/tmp/x"], ["DV_DEMO_LEVEL": "5"], ["DV_DATA_DIR": "", "DV_DEMO_SKY": "night"]] {
@@ -239,6 +240,7 @@ private struct FakeMac {
         #expect(rules(on("A", picture("a")), development: env).mayMatch("A") == .dryRun(nil))
         #expect(rules(on("A", moving), development: env).mayMatch("A") == .dryRun(.stopped(by: ["A"])))
     }
+    #endif
 
     // MARK: Wallpapers picked later
 
@@ -662,5 +664,70 @@ private struct FakeMac {
         #expect(can(originals: ["away"]))
         #expect(!can(originals: ["away"], pending: ["away"]))   // asked for already
         #expect(!can(off("A", ours("A-a")), pending: ["A"]))
+    }
+
+    // MARK: How an original is shown
+
+    private let fit = WallpaperLook(scaling: 3, clips: false, fill: [0, 0, 0, 1])
+    private let fill = WallpaperLook(scaling: 3, clips: true, fill: nil)
+
+    @Test func theLookIsRecordedWithTheWallpaper() {
+        let recorded = rules(on("A", picture("a")), off("B", moving), on("C", ours("C-a"))).recording(["A": fit, "C": fill])
+        #expect(recorded.originalWallpapers == ["A": picture("a"), "B": moving])
+        #expect(recorded.originalWallpaperLooks == ["A": fit])   // macOS says nothing about B, and C is ours
+    }
+
+    @Test func aNewWallpaperReplacesTheOldLook() {
+        var s = agreedSettings()
+        s.originalWallpapers = ["A": picture("old"), "B": picture("b")]
+        s.originalWallpaperLooks = ["A": fit, "B": fit]
+        // Nothing is known about the look of A's new one.
+        let recorded = rules(on("A", picture("a")), on("B", ours("B-a")), settings: s).recording([:])
+        #expect(recorded.originalWallpapers == ["A": picture("a"), "B": picture("b")])
+        #expect(recorded.originalWallpaperLooks == ["B": fit])
+    }
+
+    /// A match that failed left the record behind; the user has changed the look since.
+    @Test func theLookOfARecordedWallpaperIsBroughtUpToDate() {
+        var s = agreedSettings()
+        s.originalWallpapers = ["A": picture("a")]
+        s.originalWallpaperLooks = ["A": fit]
+        #expect(rules(on("A", picture("a")), settings: s).recording(["A": fill]).originalWallpaperLooks == ["A": fill])
+        #expect(rules(on("A", picture("a")), settings: s).recording([:]).originalWallpaperLooks == ["A": fit])
+        // While restoring, it may be the look of another display's.
+        s.answerWallpaper(sync: false)
+        #expect(rules(on("A", picture("a")), settings: s).recording(["A": fill]).originalWallpaperLooks == ["A": fit])
+    }
+
+    @Test func theLookIsForgottenWithTheWallpaper() {
+        var s = agreedSettings()
+        s.answerWallpaper(sync: false)
+        s.originalWallpapers = ["A": picture("a"), "B": picture("b")]
+        s.originalWallpaperLooks = ["A": fit, "B": fill]
+        s.pendingWallpaperRestores = ["A", "B"]
+        let end = rules(on("A", picture("a")), on("B", ours("B-a")), settings: s).finishingRestore()
+        #expect(end.settings.originalWallpapers == ["B": picture("b")])
+        #expect(end.settings.originalWallpaperLooks == ["B": fill])
+    }
+
+    // MARK: A deleted original
+
+    /// A picture that has been deleted since is still another display's, not the user's choice for this one.
+    @Test func aDeletedFileDoesNotHideAMisplacedWallpaper() {
+        var s = agreedSettings()
+        s.answerWallpaper(sync: false)
+        s.originalWallpapers = ["A": gone, "B": picture("b")]
+        s.pendingWallpaperRestores = ["A", "B"]
+        // A has been unplugged since.
+        var r = rules(on("B", gone), settings: s)
+        r.tries = ["A": 1, "B": 0]
+        #expect(r.mayRestore("B") == .change)
+        #expect(r.toRecord.isEmpty)
+        let step = r.nextRestore()
+        #expect(step == .putBack("B", picture("b")))
+        // And where it cannot be put back, the user is told.
+        var late = rules(on("A", gone), on("B", gone), settings: s)
+        late.tries = ["A": 1, "B": 2]
+        #expect(late.finishingRestore().byHand == ["B"])
     }
 }

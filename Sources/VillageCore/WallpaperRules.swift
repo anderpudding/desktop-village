@@ -158,6 +158,20 @@ public struct WallpaperRules {
         return new
     }
 
+    /// The settings once all that is written down, and how each is shown: `looks`, by display, as far as macOS says.
+    public func recording(_ looks: [String: WallpaperLook]) -> AppSettings {
+        var new = settings
+        new.originalWallpapers.merge(toRecord) { $1 }
+        for key in toRecord.keys { new.originalWallpaperLooks[key] = looks[key] }
+        // The user may have changed only that since. While restoring, it may be that of another display.
+        if settings.wallpaperSync {
+            for display in displays where hasItsOwn(display) {
+                if let look = looks[display.key] { new.originalWallpaperLooks[display.key] = look }
+            }
+        }
+        return new
+    }
+
     // MARK: After a change
 
     /// Takes in what a look a few seconds after a change teaches. `before` is what was there right before it.
@@ -230,6 +244,7 @@ public struct WallpaperRules {
                 byHand.append(display.key)
             } else if hasItsOwn(display) {
                 new.originalWallpapers[display.key] = nil
+                new.originalWallpaperLooks[display.key] = nil
             }
         }
         return (new, byHand.sorted())
@@ -251,7 +266,7 @@ public struct WallpaperRules {
 
     /// It shows what belongs to another display and can have been put up by a restore.
     private func showsAnothers(_ display: DisplayWallpaper) -> Bool {
-        kind(display.url) == .restorable && !hasItsOwn(display)
+        WallpaperRestorability.isRestorable(display.url) && !hasItsOwn(display)
             && settings.originalWallpapers.contains { $0.key != display.key && isSame($0.value, display.url) }
     }
 

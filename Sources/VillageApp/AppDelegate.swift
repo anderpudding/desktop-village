@@ -38,6 +38,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DV_RELEASE
+        if !Launch.isInstalled(Bundle.main.bundleURL, home: FileManager.default.homeDirectoryForCurrentUser), !staysHere() {
+            NSApp.terminate(nil)
+            return
+        }
+        #endif
         game.onChange = { [weak self] in self?.syncDesktops() }
         wallpaper.onByHand = { [weak self] in self?.windows.show(.settings) }
         game.onNewPicture = { [weak self] in self?.wallpaper.note($0) }
@@ -78,12 +84,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updater.start()
         if needsGuide {
             windows.show(.guide)
-        } else if demo.village == nil && game.settings.asksAboutWallpaper {
+        } else if demo.village == nil && game.settings.asksAboutWallpaper(canReadTrash: game.watching) {
             windows.askAboutWallpaper()
         }
         #if !DV_RELEASE
         if demo.dropsFiles { startDemoDrops() }
         #endif
+    }
+
+    /// Asks whether to go on from a place where much does not work.
+    private func staysHere() -> Bool {
+        NSApp.activate()
+        return Self.makeMoveAlert().runModal() == .alertSecondButtonReturn
+    }
+
+    static func makeMoveAlert() -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = L10n.t(.moveTitle)
+        alert.informativeText = L10n.t(.moveText)
+        alert.addButton(withTitle: L10n.t(.quit))
+        alert.addButton(withTitle: L10n.t(.moveOpenAnyway))
+        return alert
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -142,7 +163,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.framesPerSecond = power.framesPerSecond
             desktops[key] = controller
         }
-        game.viewsByScreen = desktops.mapValues(\.view)
         var settings = game.settings
         if let sky = demo.sky { settings.skyMode = .fixed(sky) }
         for (key, controller) in desktops {
