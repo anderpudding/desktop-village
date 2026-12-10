@@ -75,7 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if needsGuide {
             windows.show(.guide)
         } else if demo.village == nil && game.settings.asksAboutWallpaper {
-            windows.show(.wallpaper)
+            windows.askAboutWallpaper()
         }
         if demo.dropsFiles { startDemoDrops() }
     }

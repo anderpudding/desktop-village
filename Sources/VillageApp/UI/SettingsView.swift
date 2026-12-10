@@ -6,7 +6,8 @@ struct SettingsView: View {
     @ObservedObject var login: LoginItem
     @ObservedObject var wallpaper: WallpaperManager
     let showGuide: () -> Void
-    let askAboutWallpaper: () -> Void
+    /// About one screen, or about all.
+    let askAboutWallpaper: (WallpaperManager.Named?) -> Void
 
     @State private var screens = NSScreen.connected()
 
@@ -70,7 +71,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L10n.t(.wallpaperLeftAlone, screen.name))
                         WallpaperNote(isRestorable: false)
-                        Button(L10n.t(.wallpaperMatchToo)) { wallpaper.match(alsoOn: screen) }
+                        Button(L10n.t(.wallpaperMatchToo)) { askAboutWallpaper(screen) }
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -132,7 +133,7 @@ struct SettingsView: View {
         } set: {
             if $0, wallpaper.needsConsent {
                 wallpaper.objectWillChange.send()   // the switch must not stay on
-                askAboutWallpaper()
+                askAboutWallpaper(nil)
             } else {
                 game.settings.answerWallpaper(sync: $0)
             }

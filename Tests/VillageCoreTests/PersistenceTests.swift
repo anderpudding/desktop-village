@@ -82,7 +82,6 @@ private func playedState() -> GameState {
     #expect(d.wallpaperAnswered == false)
     #expect(d.pendingWallpaperRestores.isEmpty)
     #expect(d.agreedWallpapers.isEmpty)
-    #expect(d.staleOriginals.isEmpty)
 }
 
 /// Nobody who used an earlier version has been asked about the wallpaper yet.
@@ -252,7 +251,7 @@ private func playedState() -> GameState {
     {"agreedWallpapers":["s2"],"dockPlacement":"aboveDock","launchAtLogin":false,"onboardingShown":true,\
     "originalWallpapers":{"main":"file:///Users/x/a.heic"},"paused":true,"pendingWallpaperRestores":["s1"],\
     "screens":{"s1":{"village":{"_0":"11111111-1111-1111-1111-111111111111"}},"s2":{"skyOnly":{}},"s3":{"off":{}}},\
-    "skyMode":{"fixed":{"_0":"night"}},"staleOriginals":["main"],"wallpaperAnswered":true,"wallpaperSync":false}
+    "skyMode":{"fixed":{"_0":"night"}},"wallpaperAnswered":true,"wallpaperSync":false}
     """
     let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
     var expected = AppSettings()
@@ -264,7 +263,6 @@ private func playedState() -> GameState {
     expected.pendingWallpaperRestores = ["s1"]
     expected.wallpaperAnswered = true
     expected.agreedWallpapers = ["s2"]
-    expected.staleOriginals = ["main"]
     expected.screens = ["s1": .village(v1), "s2": .skyOnly, "s3": .off]
     expected.skyMode = .fixed(.night)
     expected.wallpaperSync = false

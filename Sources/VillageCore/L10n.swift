@@ -53,8 +53,8 @@ public enum L10n {
         case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
         case wallpaperSection, wallpaperSync, wallpaperSyncNote, wallpaperByHand, wallpaperRestorable
         case wallpaperKeepsMatching, wallpaperLeftAlone, wallpaperMatchToo
-        case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, openWallpaperSettings, screenNotConnected
-        case wallpaperQuestion, wallpaperMatch, wallpaperKeep
+        case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, openWallpaperSettings
+        case wallpaperQuestion, wallpaperQuestionOneScreen, wallpaperMatch, wallpaperKeep
         case accessSection, accessOn, accessPaused, accessOff, guideAgain
         // Relic book
         case relicBook, relicsFound, relicsNote, relicUnknown, relicNotFoundYet, relicNew
@@ -136,8 +136,10 @@ public enum L10n {
                 "언제든 설정에서 원래 배경화면으로 되돌릴 수 있어요.",
                 "You can restore your current wallpaper in Settings at any time.")
             case .wallpaperKeepsMatching: (
-                "켜 두는 동안에는 다른 배경화면을 골라도 다시 마을로 바뀌어요.",
-                "While this is on, any other wallpaper you choose will be changed back to the village.")
+                "켜 둔 동안 다른 배경화면을 고르면 다시 마을로 바뀔 수 있어요. 되돌릴 때는 가능하면 마지막에 고른 배경화면이 돌아와요.",
+                "While this is on, a wallpaper you choose may be changed back to the village. Restoring brings back the last one you chose, where possible.")
+            case .wallpaperQuestionOneScreen: (
+                "%@ 화면의 배경화면도 마을로 맞출까요?", "Match the wallpaper on %@ to the village?")
             case .wallpaperLeftAlone: (
                 "%@ 화면의 배경화면은 그대로 두었어요.",
                 "The wallpaper on %@ was left as it is.")
@@ -151,7 +153,6 @@ public enum L10n {
                 "이 화면의 원래 배경화면은 앱이 되돌려 놓을 수 없어요: %@\n\n배경화면 설정을 열 테니 거기에서 골라 주세요.",
                 "The app can't bring back the original wallpaper on: %@\n\nChoose it again in Wallpaper settings, which will open next.")
             case .openWallpaperSettings: ("배경화면 설정 열기", "Open Wallpaper Settings")
-            case .screenNotConnected: ("연결되지 않은 화면", "A screen that isn't connected")
             case .wallpaperQuestion: ("Mac 배경화면도 마을로 맞출까요?", "Match the Mac wallpaper to the village?")
             case .wallpaperMatch: ("마을로 맞추기", "Match the Village")
             case .wallpaperKeep: ("그대로 두기", "Keep My Wallpaper")

@@ -19,6 +19,8 @@ final class AppWindows: NSObject, NSWindowDelegate {
     private let wallpaper: WallpaperManager
     private let art: ArtProvider
     private var open: [Kind: NSWindow] = [:]
+    /// The screen the question about the wallpaper is about; nil for all.
+    private var questionScreen: WallpaperManager.Named?
     /// Known when the relic book was last closed, or when the app started.
     private var seenRelics: Set<String>
 
@@ -43,6 +45,13 @@ final class AppWindows: NSObject, NSWindowDelegate {
         window.orderFrontRegardless()   // activating can be refused, when nobody clicked anything
     }
 
+    /// Whatever the question was about before.
+    func askAboutWallpaper(on screen: WallpaperManager.Named? = nil) {
+        open[.wallpaper]?.close()
+        questionScreen = screen
+        show(.wallpaper)
+    }
+
     func make(_ kind: Kind) -> NSWindow {
         wallpaper.check()
         switch kind {
@@ -51,7 +60,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
                 [weak self] in self?.open[.guide]?.performClose(nil)
             })
         case .wallpaper:
-            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper) {
+            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper, screen: questionScreen) {
                 [weak self] in self?.answerWallpaper($0)
             }, class: QuestionWindow.self)
         case .relicBook:
@@ -61,7 +70,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
             return makeWindow(.settings, SettingsView(
                 game: game, login: login, wallpaper: wallpaper,
                 showGuide: { [weak self] in self?.show(.guide) },
-                askAboutWallpaper: { [weak self] in self?.show(.wallpaper) }
+                askAboutWallpaper: { [weak self] in self?.askAboutWallpaper(on: $0) }
             ), size: NSSize(width: 480, height: 880))
         }
     }
@@ -111,7 +120,9 @@ final class AppWindows: NSObject, NSWindowDelegate {
     }
 
     private func answerWallpaper(_ sync: Bool) {
-        if !sync {
+        if let screen = questionScreen {
+            if sync { wallpaper.match(alsoOn: screen.key) }
+        } else if !sync {
             game.settings.answerWallpaper(sync: false)
         } else if !wallpaper.match() {
             return
@@ -125,7 +136,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
         if outcome.finished { game.settings.onboardingShown = true }
         if let on = outcome.setLogin { login.set(on) }
         if outcome.asksAboutWallpaper, game.settings.asksAboutWallpaper {
-            DispatchQueue.main.async { [self] in show(.wallpaper) }   // once the guide is gone
+            DispatchQueue.main.async { [self] in askAboutWallpaper() }   // once the guide is gone
         }
     }
 }

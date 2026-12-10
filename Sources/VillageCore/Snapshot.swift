@@ -172,13 +172,11 @@ public enum WallpaperRestorability {
 }
 
 public enum WallpaperOriginals {
-    /// What to write down before a change; nil when there is nothing (more) to write down. A picture of ours
-    /// never is the original: it only looks like one after the settings were lost. `again`: the record may be
-    /// out of date, so what is there now counts.
-    public static func toRecord(current: URL?, recorded: URL?, again: Bool, ourFolders: [URL]) -> URL? {
-        guard let current, !isOurs(current, ourFolders), current != recorded else { return nil }
-        let keep = recorded.map { !again && !isOurs($0, ourFolders) } ?? false
-        return keep ? nil : current
+    /// What to write down before a change: the wallpaper on screen. Nil when that is on record already or is a
+    /// picture of ours, so the record stands.
+    public static func toRecord(current: URL?, recorded: URL?, ourFolders: [URL]) -> URL? {
+        guard let current, current != recorded, !isOurs(current, ourFolders) else { return nil }
+        return current
     }
 
     /// Whether the app could bring back what these screens had: what they show now or, where that is ours,
@@ -231,20 +229,20 @@ public struct RestorePlan: Equatable, Sendable {
 extension AppSettings {
     /// The user has said whether the Mac wallpaper may show the village.
     public mutating func answerWallpaper(sync: Bool) {
-        if !sync {
-            agreedWallpapers = []
-        } else if !wallpaperMatches {
-            staleOriginals = originalWallpapers.keys.sorted()
-        }
         wallpaperAnswered = true
         wallpaperSync = sync
-        if sync { pendingWallpaperRestores = [] }
+        if sync { pendingWallpaperRestores = [] } else { agreedWallpapers = [] }
     }
 
-    /// Yes, even where the wallpaper of these screens cannot be restored.
-    public mutating func matchWallpaper(agreed screens: [String]) {
+    /// Yes, even if it costs the wallpapers that cannot be restored among these screens' present ones.
+    public mutating func matchWallpaper(on screens: [String: CurrentWallpaper]) {
         answerWallpaper(sync: true)
-        agreedWallpapers = Set(agreedWallpapers).union(screens).sorted()
+        agreedWallpapers = Set(agreedWallpapers).union(screens.filter { $0.value == .unrestorable }.keys).sorted()
+    }
+
+    /// The change has been made. What the user puts there next is another matter.
+    public mutating func useWallpaperAgreement(_ key: String) {
+        agreedWallpapers.removeAll { $0 == key }
     }
 
     /// Stops matching. What `plan` can put back is forgotten with `forgetWallpaper` once it is back.
@@ -256,7 +254,6 @@ extension AppSettings {
 
     public mutating func forgetWallpaper(_ key: String) {
         originalWallpapers[key] = nil
-        staleOriginals.removeAll { $0 == key }
         pendingWallpaperRestores.removeAll { $0 == key }
     }
 
@@ -268,7 +265,7 @@ extension AppSettings {
 
     public func needsNewWallpaper(since old: AppSettings) -> Bool {
         guard wallpaperMatches else { return false }
-        return !old.wallpaperMatches || agreedWallpapers != old.agreedWallpapers || skyMode != old.skyMode || dockPlacement != old.dockPlacement || screens != old.screens
+        return !old.wallpaperMatches || !Set(agreedWallpapers).isSubset(of: old.agreedWallpapers) || skyMode != old.skyMode || dockPlacement != old.dockPlacement || screens != old.screens
     }
 }
 

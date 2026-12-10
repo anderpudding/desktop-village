@@ -30,6 +30,12 @@ enum UISnapshots {
                     let leftAlone = all.make(.settings)
                     matched.pretend(isRestorable: false, leftAlone: [.init(key: "B", name: "Built-in Retina Display")], canRestore: true)
                     save(leftAlone, appearance, "\(prefix)settings-left-alone-\(suffix)", height: 1120)
+                    let oneScreen = NSWindow(contentViewController: NSHostingController(rootView: WallpaperQuestionView(
+                        wallpaper: wallpaper, screen: .init(key: "B", name: "Built-in Retina Display")) { _ in }))
+                    oneScreen.title = L10n.t(.appName)
+                    oneScreen.isReleasedWhenClosed = false
+                    oneScreen.styleMask = [.titled, .closable]
+                    save(oneScreen, appearance, "\(prefix)wallpaper-one-screen-\(suffix)")
                     var paused = AppSettings()
                     paused.paused = true
                     paused.onboardingShown = true
@@ -83,7 +89,7 @@ enum UISnapshots {
 
         for guarded in [false, true] {
             var answers = 0, forward = 0
-            let content = NSHostingController(rootView: WallpaperQuestionView(wallpaper: wallpaper(game)) { _ in answers += 1 })
+            let content = NSHostingController(rootView: WallpaperQuestionView(wallpaper: wallpaper(game), screen: nil) { _ in answers += 1 })
             let window = guarded ? ProbeWindow(contentViewController: content) : NSWindow(contentViewController: content)
             (window as? ProbeWindow)?.onForward = { forward += 1 }
             window.layoutIfNeeded()

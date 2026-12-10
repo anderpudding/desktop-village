@@ -152,8 +152,8 @@ final class WallpaperManager: ObservableObject {
             // Much can have happened while the picture was being written.
             guard let target = targets.first(where: { $0.key == key }) else { continue }
             if case .change = decide(.match, target) {
-                guard recorded, game.settings.originalWallpapers[key] != nil || kind(target) == .ours else {
-                    Self.log.error("\(key, privacy: .public): left alone, the original is not on record")
+                guard recorded, toRecord(target, game.settings) == nil else {
+                    Self.log.error("\(key, privacy: .public): left alone, its wallpaper is not on record")
                     continue
                 }
             }
@@ -167,15 +167,14 @@ final class WallpaperManager: ObservableObject {
     private func withOriginals(_ settings: AppSettings) -> AppSettings {
         var settings = settings
         for target in targets where decide(.match, target).obstacle == nil {
-            let key = target.key
-            if let url = WallpaperOriginals.toRecord(
-                current: current(target.screen), recorded: settings.originalWallpapers[key],
-                again: settings.staleOriginals.contains(key), ourFolders: ourFolders) {
-                settings.originalWallpapers[key] = url
-            }
-            settings.staleOriginals.removeAll { $0 == key }
+            if let url = toRecord(target, settings) { settings.originalWallpapers[target.key] = url }
         }
         return settings
+    }
+
+    private func toRecord(_ target: Screen, _ settings: AppSettings) -> URL? {
+        WallpaperOriginals.toRecord(current: current(target.screen), recorded: settings.originalWallpapers[target.key],
+                                    ourFolders: ourFolders)
     }
 
     /// Looks again at what the screens have for a wallpaper: the user can change it at any time.
@@ -211,12 +210,17 @@ final class WallpaperManager: ObservableObject {
         let warned = !isRestorable
         check()
         guard isRestorable || warned else { return false }
-        game.settings.matchWallpaper(agreed: shown.map(\.key))
+        match(shown)
         return true
     }
 
-    func match(alsoOn screen: Named) {
-        game.settings.matchWallpaper(agreed: [screen.key])
+    /// The same for a screen that had been left alone; unless matching has been switched off since.
+    func match(alsoOn key: String) {
+        if game.settings.wallpaperMatches { match(shown.filter { $0.key == key }) }
+    }
+
+    private func match(_ screens: [Screen]) {
+        game.settings.matchWallpaper(on: Dictionary(screens.map { ($0.key, kind($0)) }, uniquingKeysWith: { a, _ in a }))
     }
 
     // MARK: Restoring
@@ -243,7 +247,11 @@ final class WallpaperManager: ObservableObject {
             let original = game.settings.originalWallpapers[target.key]
             let plan = RestorePlan(originals: original.map { [target.key: $0] } ?? [:], connected: [target.key: now],
                                    ourFolders: ourFolders, fileExists: Self.fileExists)
-            game.settings.forgetWallpaper(target.key)
+            if plan.now.isEmpty {
+                game.settings.forgetWallpaper(target.key)
+            } else {
+                game.settings.pendingWallpaperRestores.removeAll { $0 == target.key }   // one try
+            }
             carryOut(plan)
             if !byHand.isEmpty { onByHand?() }
         }
@@ -307,6 +315,7 @@ final class WallpaperManager: ObservableObject {
             do {
                 try NSWorkspace.shared.setDesktopImageURL(url, for: target.screen, options: options)
                 Self.log.notice("\(key, privacy: .public): changed, \(detail, privacy: .public)")
+                if purpose == .match { game.settings.useWallpaperAgreement(key) }
                 return true
             } catch {
                 let e = error as NSError
