@@ -4,9 +4,9 @@
 
 **Goal:** macOS 바탕화면 레벨에서 도는 방치형 픽셀 마을을, 임시 아트로 처음부터 끝까지 동작하는 빌드로 만든다 (휴지통 감지 → 연구 → 성장 → 유물 → 원정, 메뉴 막대·설정·저장·시스템 배경화면·업데이트 연결 포함).
 
-**Architecture:** SwiftPM 패키지 하나. 게임 규칙·분류·레이아웃·주민 시뮬레이션은 AppKit 없는 순수 라이브러리 `VillageCore`에 두고 Swift Testing으로 단위 테스트한다. `VillageApp` 실행 타깃은 AppKit(창·메뉴 막대)·SpriteKit(렌더링)·FSEvents(휴지통)·NSWorkspace(배경화면)·Sparkle(업데이트)로 코어를 감싸는 얇은 껍데기이며, `scripts/bundle.sh`가 `.app` 번들을 조립·서명한다. 아트는 `ArtProvider` 프로토콜 뒤에 있어 나중에 최종 아트로 교체한다.
+**Architecture:** SwiftPM 패키지 하나. 게임 규칙·분류·레이아웃·주민 시뮬레이션은 AppKit 없는 순수 라이브러리 `VillageCore`에 두고 Swift Testing으로 단위 테스트한다. `VillageApp` 실행 타깃은 AppKit(창·메뉴 막대)·Core Animation(CALayer 렌더링, 앱 타이머 구동)·FSEvents(휴지통)·NSWorkspace(배경화면)·Sparkle(업데이트)로 코어를 감싸는 얇은 껍데기이며, `scripts/bundle.sh`가 `.app` 번들을 조립·서명한다. 아트는 `ArtProvider` 프로토콜 뒤에 있어 나중에 최종 아트로 교체한다.
 
-**Tech Stack:** Swift 6 (Xcode 27 / Swift 6.4 툴체인), SwiftPM, AppKit, SpriteKit, SwiftUI(설정·도감 창), CoreServices FSEvents, ServiceManagement(로그인 항목), Sparkle 2, Swift Testing.
+**Tech Stack:** Swift 6 (Xcode 27 / Swift 6.4 툴체인), SwiftPM, AppKit, Core Animation (QuartzCore), SwiftUI(설정·도감 창), CoreServices FSEvents, ServiceManagement(로그인 항목), Sparkle 2, Swift Testing.
 
 **Spec:** `docs/superpowers/specs/2026-12-09-desktop-village-design.md` — 실행자는 이 계획과 스펙을 함께 읽는다.
 
@@ -57,9 +57,9 @@ Sources/VillageCore/
   L10n.swift                            # 한/영 문자열
 Sources/VillageApp/
   main.swift, AppDelegate.swift
-  DesktopWindowController.swift         # 화면별 바탕화면 레벨 창 + SKView + 프레임 정책
+  DesktopWindowController.swift         # 화면별 바탕화면 레벨 창 + 레이어 뷰 + 프레임 타이머 정책
   Art/ArtProvider.swift, Art/PlaceholderArt.swift
-  Scene/VillageScene.swift, Scene/SkyNode.swift
+  Scene/VillageView.swift, Scene/SkyLayer.swift
   Trash/TrashWatcher.swift, Trash/TrashAccess.swift
   GameController.swift                  # 코어 Game ↔ 감시자 ↔ 장면 연결, 저장
   UI/StatusMenu.swift, UI/SettingsView.swift, UI/RelicBookView.swift, UI/OnboardingView.swift
@@ -307,10 +307,11 @@ docs/spike-findings.md, docs/art-format.md, docs/release.md
 **Interfaces:**
 - Consumes: `GroundInset`, `ScreenAssignment`
 - Produces:
-  - `final class DesktopWindowController { init(screen: NSScreen, scene: SKScene); func updateFrame(for screen: NSScreen); var view: SKView }` — Task 2에서 검증한 창 설정. `preferredFramesPerSecond` 30, `ProcessInfo.isLowPowerModeEnabled`이거나 배터리 전원이면 15. `NSWindow.didChangeOcclusionStateNotification`에서 `.visible`이 빠지면 `view.isPaused = true`.
+  - `protocol FrameDriven: AnyObject { func tick(dt: Double) }`
+  - `final class DesktopWindowController { init(screen: NSScreen, content: NSView & FrameDriven); func updateFrame(for screen: NSScreen); var content: NSView & FrameDriven }` — Task 2에서 검증한 창 설정(`docs/spike-findings.md`의 Core Animation 비교 렌더러 방식). 내용 뷰는 `wantsLayer = true` 레이어 기반 `NSView`. 프레임은 앱 타이머(`DispatchSourceTimer`, 메인 큐)가 30fps로 `tick(dt:)`를 부르고, `ProcessInfo.isLowPowerModeEnabled`이거나 배터리 전원이면 15fps. 레이어 갱신은 `CATransaction.setDisableActions(true)` 안에서. `NSWindow.didChangeOcclusionStateNotification`에서 `.visible`이 빠지면 타이머를 멈춘다(다시 보이면 재개, dt는 최대 0.1초로 자름).
   - `extension NSScreen { var displayKey: String }` — `CGDisplayCreateUUIDFromDisplayID` 문자열.
   - `AppDelegate`가 `NSApplication.didChangeScreenParametersNotification`에서 화면별 창을 다시 맞춘다(새 화면 생성, 사라진 화면 창 닫기).
-  - 장면 크기: 논리 픽셀 = 화면 포인트 ÷ `pixelScale`, `pixelScale` = 화면 높이(pt) ≤ 1200이면 3, 아니면 4. `SKView` `scaleMode = .resizeFill` 대신 장면 크기를 직접 맞추고 모든 텍스처 `filteringMode = .nearest`.
+  - 장면 크기: 논리 픽셀 = 화면 포인트 ÷ `pixelScale`, `pixelScale` = 화면 높이(pt) ≤ 1200이면 3, 아니면 4. 논리 좌표의 루트 레이어에 `pixelScale` 배율 변환을 걸고, 모든 이미지 레이어 `magnificationFilter = .nearest`, `contentsScale` = 1(논리 픽셀 이미지).
 
 - [ ] **Step 1:** 구현 — 이 단계에선 장면에 단색 하늘 + 땅 띠(GroundInset 반영)만.
 - [ ] **Step 2:** `scripts/bundle.sh && open build/DesktopVillage.app` → 확인: 모든 화면에 하늘·땅이 바탕화면 아이콘 **아래**로 그려짐, 아이콘 클릭·드래그 정상, Dock 숨김을 켜고 끄면 땅 높이가 따라 바뀜(설정 변경 후 몇 초 안), 외장 모니터 연결/해제 시 크래시 없음, Dock에 앱 아이콘 없음.
@@ -326,14 +327,14 @@ docs/spike-findings.md, docs/art-format.md, docs/release.md
 **Interfaces:**
 - Consumes: `VillageLayout`, `ArtMetrics`, `LandmarkAppearance`, `TownSim`, `SkyPhase`, `Village`
 - Produces:
-  - `protocol ArtProvider: ArtMetrics { func texture(for kind: PlacedKind, landmark: LandmarkAppearance) -> SKTexture; func villagerTextures(shirt: Int) -> [SKTexture] /* 걷기 2프레임 */; func fileTexture(_ c: Category, bundle: Bool) -> SKTexture; func sky(_ p: SkyPhase, size: CGSize) -> SKTexture }`
-  - `final class PlaceholderArt: ArtProvider` — 브레인스토밍 목업(`.superpowers/brainstorm/*/content/village-growth-v2.html`)의 도형·색을 CGContext로 그려 텍스처를 만들고 캐시한다. 연구 건물 6분야×8단계, 대표 건물은 `base`로 골격, `accents` 각 분야의 장식 1개씩 얹기(1단계는 공통 나무 회관). 깃발·글씨 없음. 분야 색: art `#e0679a`, history `#6d86b8`, music `#d9473f`, tech `#36b59e`, trade `#d6a93a`, mystic `#9a6be0`.
-  - `final class VillageScene: SKScene { init(size: CGSize, art: ArtProvider); func show(village: Village, groundInset: CGFloat, sky: SkyPhase); func spawnDeletion(_ categories: [Category]); var onDelivered: ((Category, Int) -> Void)? }` — `show`는 `VillageLayout.compute`로 노드를 다시 배치(바뀐 노드만 교체). `spawnDeletion`은 화면 오른쪽 위 영역에서 파일을 떨어뜨리고 21개째부터는 분야별 `dropBundle`. `update(_:)`에서 `TownSim.step`.
+  - `protocol ArtProvider: ArtMetrics { func image(for kind: PlacedKind, landmark: LandmarkAppearance) -> CGImage; func villagerFrames(shirt: Int) -> [CGImage] /* 걷기 2프레임 */; func fileImage(_ c: Category, bundle: Bool) -> CGImage; func sky(_ p: SkyPhase, size: CGSize) -> CGImage }`
+  - `final class PlaceholderArt: ArtProvider` — 브레인스토밍 목업(`.superpowers/brainstorm/*/content/village-growth-v2.html`)의 도형·색을 CGContext로 그려 `CGImage`를 만들고 캐시한다. 연구 건물 6분야×8단계, 대표 건물은 `base`로 골격, `accents` 각 분야의 장식 1개씩 얹기(1단계는 공통 나무 회관). 깃발·글씨 없음. 분야 색: art `#e0679a`, history `#6d86b8`, music `#d9473f`, tech `#36b59e`, trade `#d6a93a`, mystic `#9a6be0`.
+  - `final class VillageView: NSView, FrameDriven { init(logicalSize: CGSize, pixelScale: CGFloat, art: ArtProvider); func show(village: Village, groundInset: CGFloat, sky: SkyPhase); func spawnDeletion(_ categories: [Category]); func snapshot() -> CGImage; var onDelivered: ((Category, Int) -> Void)? }` — 하늘·산·땅·건물처럼 움직이지 않는 것은 레이어 몇 장(가능하면 하나로 구운 배경 이미지)로, 주민·파일·반짝임만 개별 레이어로. `show`는 `VillageLayout.compute`로 배치를 다시 계산해 바뀐 레이어만 교체. `spawnDeletion`은 화면 오른쪽 위 영역에서 파일을 떨어뜨리고 21개째부터는 분야별 `dropBundle`. `tick(dt:)`에서 `TownSim.step` 후 레이어 위치·걷기 프레임 갱신. `snapshot()`은 루트 레이어를 `render(in:)`으로 화면 픽셀 크기 이미지로 그린다(Task 14).
   - `docs/art-format.md`: 논리 픽셀 단위, 스프라이트 원점(하단 중앙), 건물 최대 크기(폭 48, 높이 64 논리 px), 파일 이름 규칙 `building_<category>_<level>.png`, `landmark_base_<category|neutral>_<stage>.png` + `landmark_accent_<category>_<stage>.png`, 주민 `villager_<n>_<frame>.png`, 아틀라스 폴더 구조. 최종 아트는 이 형식으로 들어와 `AtlasArt: ArtProvider`로 교체된다.
 
 - [ ] **Step 1:** 구현. 개발 확인용으로 환경변수 `DV_DEMO=1`이면 메뉴 없이도 3초마다 무작위 분야 파일을 `spawnDeletion`하고, `DV_DEMO_LEVEL=<1-8>`이면 그 레벨의 가짜 마을을 표시.
-- [ ] **Step 2:** `DV_DEMO=1 DV_DEMO_LEVEL=1` … `8`로 실행해 확인: 레벨이 오를수록 집·나무·주민 증가, 대표 건물이 가운데, 파일이 떨어지고 주민이 주워 해당 건물로 가져가며 반짝임, 확대 시 픽셀이 흐리지 않음.
-- [ ] **Step 3:** 가장 큰 화면에서 `DV_DEMO=1 DV_DEMO_LEVEL=8` 상태로 60초간 `ps -o %cpu,rss` 5초 간격 측정 → 평균 CPU < 2%, RSS < 150MB. 넘으면 정적 배경을 하나의 텍스처로 굽기, 노드 수 줄이기 등으로 맞춘 뒤 다시 측정.
+- [ ] **Step 2:** `DV_DEMO=1 DV_DEMO_LEVEL=1` … `8`로 실행해 확인: 레벨이 오를수록 집·나무·주민 증가, 대표 건물이 가운데, 파일이 떨어지고 주민이 주워 해당 건물로 가져가며 반짝임, 확대 시 픽셀이 흐리지 않음. 화면 확인은 `screencapture -x`로 하되, 화면 기록 권한이 없어 실패하면 `VillageView.snapshot()`을 PNG로 저장하는 `DV_DEMO_SNAPSHOT=<path>` 옵션으로 확인.
+- [ ] **Step 3:** 가장 큰 화면에서 `DV_DEMO=1 DV_DEMO_LEVEL=8` 상태로 60초간 `ps -o %cpu,rss` 5초 간격 측정 → 평균 CPU < 2%, RSS < 150MB. 넘으면 정적 배경을 하나의 이미지로 굽기, 움직이는 레이어 수 줄이기 등으로 맞춘 뒤 다시 측정.
 - [ ] **Step 4:** commit `feat: placeholder art and village scene`
 
 ### Task 12: 휴지통 감시 · 구경 모드 · 게임 연결
@@ -347,7 +348,7 @@ docs/spike-findings.md, docs/art-format.md, docs/release.md
 - Produces:
   - `enum TrashAccess { static var trashURLs: [URL] /* ~/.Trash + 마운트된 볼륨의 /Volumes/*/.Trashes/<uid> */; static func hasFullDiskAccess() -> Bool /* ~/.Trash 나열 시도 */; static func openPrivacySettings() /* x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles */ }`
   - `final class TrashWatcher { init(onItems: @escaping ([DeletedItem]) -> Void); func start(); func stop() }` — 루트마다 FSEvents 스트림, 이벤트 시 백그라운드 큐에서 `entries` 차이 → `readItems`. 시작 시 현재 목록을 기준선으로 삼아 기존 휴지통 내용은 세지 않는다. 볼륨 마운트/해제 알림에 따라 루트 갱신.
-  - `@MainActor final class GameController: ObservableObject { @Published private(set) var state: GameState; @Published private(set) var watching: Bool; func startup(); func handle(_ items: [DeletedItem]); var scenesByScreen: [String: VillageScene] }` — 권한이 없으면 `watching = false`(구경 모드: 장면은 돌지만 성장 없음)로 두고 5초마다 `hasFullDiskAccess` 재확인, 켜지면 즉시 `TrashWatcher.start()`. 권한이 꺼지면(나열 실패) 감시 중지·구경 모드. `settings.paused`면 이벤트 무시. 항목 → DuplicateFilter → Batcher(0.5초 타이머로 flush) → `Game.apply` → 즉시 저장 → 그 마을을 띄운 화면이 보이면 `spawnDeletion`, 가려져 있으면 `ReplayQueue.push`; 창이 다시 보이면 `drain` 재생. 레벨/유물 이벤트 시 `show` 재호출. 하늘은 1분마다 `DayPhase.resolve`.
+  - `@MainActor final class GameController: ObservableObject { @Published private(set) var state: GameState; @Published private(set) var watching: Bool; func startup(); func handle(_ items: [DeletedItem]); var viewsByScreen: [String: VillageView] }` — 권한이 없으면 `watching = false`(구경 모드: 장면은 돌지만 성장 없음)로 두고 5초마다 `hasFullDiskAccess` 재확인, 켜지면 즉시 `TrashWatcher.start()`. 권한이 꺼지면(나열 실패) 감시 중지·구경 모드. `settings.paused`면 이벤트 무시. 항목 → DuplicateFilter → Batcher(0.5초 타이머로 flush) → `Game.apply` → 즉시 저장 → 그 마을을 띄운 화면이 보이면 `VillageView.spawnDeletion`, 가려져 있으면 `ReplayQueue.push`; 창이 다시 보이면 `drain` 재생. 레벨/유물 이벤트 시 `show` 재호출. 하늘은 1분마다 `DayPhase.resolve`.
 
 - [ ] **Step 1:** 구현.
 - [ ] **Step 2:** 권한 끈 상태로 실행 → 마을은 움직이고, 파일을 버려도 아무 일 없음. 시스템 설정에서 전체 디스크 접근을 켬 → 재시작 없이 10초 안에 감시 시작.
@@ -385,11 +386,12 @@ docs/spike-findings.md, docs/art-format.md, docs/release.md
 - Produces:
   - `public enum SnapshotReason: Equatable { case launch, villageLevelUp, buildingLevelUp, relicPlaced, skyPhaseChanged, settingsChanged }`
   - `public struct SnapshotPolicy { init(maxPerHour: Int = 4, minSpacing: TimeInterval = 60); mutating func shouldRefresh(_ r: SnapshotReason, now: Date) -> Bool }` — `launch`·`settingsChanged`는 항상 true(간격 제한만 적용 안 함), 나머지는 최근 1시간 4회 미만이고 직전 갱신 후 60초 이상일 때. 거절된 요청은 `pending`으로 남기고, `mutating func duePending(now: Date) -> Bool`이 허용 시점이 되면 한 번 true를 돌려주며 pending을 지운다(호출자는 1분 타이머로 확인).
-  - `final class WallpaperManager { func recordOriginalsIfNeeded(settings: inout AppSettings); func apply(snapshotOf scene: VillageScene, in view: SKView, screen: NSScreen); func restoreOriginals(settings: AppSettings) }` — 스냅샷은 `view.texture(from:)` → PNG를 `Application Support/DesktopVillage/Wallpapers/<displayKey>-<a|b>.png`에 번갈아 저장(같은 URL 재사용 시 macOS 캐시 문제 회피) 후 `setDesktopImageURL(_:for:options:)`(`.imageScaling: scaleAxesIndependently` 아님, `scaleProportionallyUpOrDown`). 원래 배경화면은 화면별로 최초 1회만 기록. 마을을 띄우지 않는(off) 화면은 건드리지 않는다.
+  - `public enum WallpaperRestorability { static func isRestorable(_ url: URL?) -> Bool }` (VillageCore, Snapshot.swift) — nil, `/System/Library/CoreServices/DefaultDesktop.heic`, `/System/Library/Wallpapers/` 아래, 확장자 `madesktop` → false(움직이는/확장 제공 배경화면의 대체 경로), 그 외 실제 파일 → true.
+  - `final class WallpaperManager { func recordOriginalsIfNeeded(settings: inout AppSettings); func apply(snapshot: CGImage, screen: NSScreen); func restoreOriginals(settings: AppSettings) -> [String] /* 복원 못 한 화면 key */; static func openWallpaperSettings() }` — 스냅샷은 `VillageView.snapshot()` → PNG를 `Application Support/DesktopVillage/Wallpapers/<displayKey>-<a|b>.png`에 번갈아 저장(같은 URL 재사용 시 macOS 캐시 문제 회피) 후 `setDesktopImageURL(_:for:options:)`(`.imageScaling: scaleAxesIndependently` 아님, `scaleProportionallyUpOrDown`). 원래 배경화면은 화면별로 최초 1회만 기록. 마을을 띄우지 않는(off) 화면은 건드리지 않는다. 복원: `isRestorable`이면 `setDesktopImageURL`로 되돌리고, 아니면 건드리지 않고 그 화면 key를 돌려주며, 호출자는 "직접 다시 골라 주세요" 안내 후 `openWallpaperSettings()`(`x-apple.systempreferences:com.apple.Wallpaper-Settings.extension`). 처음 동기화를 시작하기 전, 기록한 원래 배경화면 중 복원 불가가 있으면 첫 실행 안내(Task 13 화면에 단계 추가)에서 "지금 배경화면은 되돌릴 때 직접 다시 골라야 해요"를 알리고 동기화 켜기/끄기를 고르게 한다(끄기 → `wallpaperSync = false`).
 
-- [ ] **Step 1: 실패하는 테스트** `SnapshotTests`: 레벨업 5번을 61초 간격으로 → 4번만 true; 30초 간격 2번 → 두 번째 false, 그 직후 `duePending` false, 61초 뒤 `duePending` true 그다음 false; `launch`는 제한과 무관하게 true.
+- [ ] **Step 1: 실패하는 테스트** `SnapshotTests`: `restorability`(nil·DefaultDesktop.heic·`/System/Library/Wallpapers/x.heic`·`a.madesktop` → false, `/Users/x/Pictures/a.jpg` → true); 레벨업 5번을 61초 간격으로 → 4번만 true; 30초 간격 2번 → 두 번째 false, 그 직후 `duePending` false, 61초 뒤 `duePending` true 그다음 false; `launch`는 제한과 무관하게 true.
 - [ ] **Step 2:** `swift test --filter SnapshotTests` → FAIL → 구현 → PASS
-- [ ] **Step 3:** 번들 실행 확인: 실행 직후 Mission Control·잠금 화면에 마을 이미지; 레벨업 뒤 갱신; 앱 종료 후에도 마을 이미지 유지; 설정 "원래 배경화면으로 되돌리기" → 원래 배경화면 복원 및 이후 스냅샷 중지(설정에서 다시 켜기 전까지). Task 2 결과에서 Space별 적용에 한계가 있었다면 그 한계를 `docs/spike-findings.md`에 적고 현재 Space 기준으로 둔다.
+- [ ] **Step 3:** 번들 실행 확인: 실행 직후 Mission Control·잠금 화면에 마을 이미지; 레벨업 뒤 갱신; 앱 종료 후에도 마을 이미지 유지; 설정 "원래 배경화면으로 되돌리기" → 원래 배경화면 복원(움직이는 배경화면이었다면 안내 + 배경화면 설정 화면 열림) 및 이후 스냅샷 중지(설정에서 다시 켜기 전까지). **이 단계는 사용자의 실제 배경화면을 바꾸므로 컨트롤러가 사용자와 함께 진행한다.** Task 2 결과에서 Space별 적용에 한계가 있었다면 그 한계를 `docs/spike-findings.md`에 적고 현재 Space 기준으로 둔다.
 - [ ] **Step 4:** commit `feat: system wallpaper snapshots and restore`
 
 ### Task 15: 업데이트 연결 · 출시 준비 문서 · 최종 확인

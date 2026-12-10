@@ -1,0 +1,43 @@
+import Foundation
+
+/// The app as it runs, once or more often.
+public struct RunningCopy: Equatable, Sendable {
+    public var pid: Int32
+    /// Nil when macOS does not say.
+    public var launched: Date?
+
+    public init(pid: Int32, launched: Date?) {
+        self.pid = pid
+        self.launched = launched
+    }
+}
+
+/// What has to be decided before the app may start.
+public enum Launch {
+    /// Whether `me`, just starting, has to quit. Two copies at once would overwrite each other's save.
+    public static func makesWay(_ me: RunningCopy, others: [RunningCopy]) -> Bool {
+        others.contains { other in
+            // Whoever is starting now is the newer one, unless they are starting together.
+            guard let mine = me.launched, let theirs = other.launched, abs(mine.timeIntervalSince(theirs)) < 5 else { return true }
+            return (theirs, other.pid) < (mine, me.pid)
+        }
+    }
+
+    /// A development run that keeps its save in a place of its own is in nobody's way.
+    public static func hasItsOwnSave(_ environment: [String: String]) -> Bool {
+        #if DV_RELEASE
+        return false
+        #else
+        return environment["DV_DATA_DIR"]?.isEmpty == false
+        #endif
+    }
+
+    /// Whether the app is in one of the folders for apps. Elsewhere, as in a disk image or among the downloads, macOS may
+    /// run it from a temporary place, which breaks starting at login, permissions and updates.
+    public static func isInstalled(_ app: URL, home: URL) -> Bool {
+        let path = app.standardizedFileURL.path.lowercased()
+        return [URL(fileURLWithPath: "/"), home].contains {
+            path.hasPrefix($0.appendingPathComponent("Applications").standardizedFileURL.path.lowercased() + "/")
+        }
+    }
+}
