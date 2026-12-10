@@ -29,12 +29,13 @@ private func seoul() -> Calendar {
     }
 
     @Test func duplicateFilterStaysFastOnABulkDelete() {
-        var f = DuplicateFilter()
-        let start = Date()
-        var admitted = 0
-        for i in 0..<5000 where f.admit(item(identity: i), at: t0.addingTimeInterval(Double(i) / 1000)) { admitted += 1 }
-        #expect(admitted == 5000)
-        #expect(Date().timeIntervalSince(start) < 0.5)
+        let growth = growth(from: 500, to: 2000) { n in
+            var f = DuplicateFilter()
+            var admitted = 0
+            for i in 0..<n where f.admit(item(identity: i), at: t0.addingTimeInterval(Double(i) / 1000)) { admitted += 1 }
+            #expect(admitted == n)
+        }
+        #expect(growth < 10)   // 4 would be in step with the files, 16 their square
     }
 
     @Test func duplicateFilterForgetsOldFiles() {

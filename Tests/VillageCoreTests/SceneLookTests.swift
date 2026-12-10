@@ -12,7 +12,7 @@ private typealias Category = VillageCore.Category
     private func look(_ content: ScreenContent, villages: [Village], visible: CGRect? = nil,
                       dock: DockPlacement = .auto, sky: SkyMode = .fixed(.night)) -> SceneLook {
         SceneLook.resolve(content: content, villages: villages, skyMode: sky, dockPlacement: dock,
-                          frame: frame, visibleFrame: visible ?? frame, date: Date(), calendar: .current)
+                          frame: frame, visibleFrame: visible ?? frame, date: Date(timeIntervalSince1970: 1_800_000_000), calendar: .current)
     }
 
     @Test func groundInsetIsWholeLogicalPixelsAndNeverUnderTheDock() {

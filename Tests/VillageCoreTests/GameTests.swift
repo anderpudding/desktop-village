@@ -169,12 +169,12 @@ private func level8Game() -> Game {
     }
 
     @Test func hugeBatchIsFast() {
-        var g = freshGame()
-        var rng = SeededRNG(seed: 1)
-        let b = batch(5000, .tech)
-        let t0 = Date()
-        _ = g.apply(b, calendar: seoul(), rng: &rng)
-        #expect(Date().timeIntervalSince(t0) < 0.5)
+        let growth = growth(from: 500, to: 2000) { n in
+            var g = freshGame()
+            var rng = SeededRNG(seed: 1)
+            _ = g.apply(batch(n, .tech), calendar: seoul(), rng: &rng)
+        }
+        #expect(growth < 10)   // 4 would be in step with the files, 16 their square
     }
 
     @Test func relicsAreRolledAndPlaced() {
