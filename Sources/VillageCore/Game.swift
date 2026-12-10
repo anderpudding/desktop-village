@@ -137,8 +137,10 @@ public struct Game: Sendable {
         var events: [GameEvent] = []
         var gained: [Category: Double] = [:]
         var levelUps: [GameEvent] = []
+        var villageLevelUps: [GameEvent] = []
 
-        let oldVillageLevel = village.level
+        var totalPoints = village.totalPoints
+        var villageLevel = village.level
         for item in batch.items {
             let n = daily.next(at: item.receivedAt ?? batch.startedAt, calendar: calendar)
             let w = Scoring.weight(forNthFileOfDay: n)
@@ -152,6 +154,18 @@ public struct Game: Sendable {
                     levelUps.append(.buildingLevelUp(village: vid, category: c, level: lv))
                 }
             }
+
+            // A later file in this batch must not rewrite who led at an earlier level-up.
+            village.leader = Leader.leader(points: village.points, previous: village.leader)
+            totalPoints += w
+            let nextLevel = Progression.villageLevel(totalPoints: totalPoints)
+            if nextLevel > villageLevel {
+                for lv in (villageLevel + 1)...nextLevel {
+                    if let leader = village.leader { village.landmarkHistory.append(leader) }
+                    villageLevelUps.append(.villageLevelUp(village: vid, level: lv))
+                }
+                villageLevel = nextLevel
+            }
         }
 
         for c in Category.allCases {
@@ -160,15 +174,7 @@ public struct Game: Sendable {
             }
         }
         events += levelUps
-
-        village.leader = Leader.leader(points: village.points, previous: village.leader)
-        let newVillageLevel = village.level
-        if newVillageLevel > oldVillageLevel {
-            for lv in (oldVillageLevel + 1)...newVillageLevel {
-                if let leader = village.leader { village.landmarkHistory.append(leader) }
-                events.append(.villageLevelUp(village: vid, level: lv))
-            }
-        }
+        events += villageLevelUps
 
         let found = RelicRoller.roll(batch: batch, alreadyFound: state.foundRelics,
                                      calendar: calendar, rng: &rng)

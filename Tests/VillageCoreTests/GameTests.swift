@@ -129,6 +129,36 @@ private func level8Game() -> Game {
         #expect(ev.contains(.villageLevelUp(village: h.state.villages[0].id, level: 3)))
     }
 
+    @Test func landmarkHistoryDoesNotDependOnBatchBoundaries() {
+        let initial = GameState.fresh()
+        var combined = Game(state: initial), split = Game(state: initial)
+        var combinedRNG = SeededRNG(seed: 1), splitRNG = SeededRNG(seed: 1)
+        let art = items(5, .art), tech = items(195, .tech)
+        let events = combined.apply(DeletionBatch(items: art + tech, startedAt: wed),
+                                    calendar: seoul(), rng: &combinedRNG)
+        _ = split.apply(DeletionBatch(items: art, startedAt: wed), calendar: seoul(), rng: &splitRNG)
+        _ = split.apply(DeletionBatch(items: tech, startedAt: wed), calendar: seoul(), rng: &splitRNG)
+
+        let village = combined.state.villages[0]
+        #expect(village.level == 3)
+        #expect(village.leader == .tech)
+        #expect(village.landmarkHistory == [.art, .tech])
+        #expect(village == split.state.villages[0])
+        let growth = events.filter { if case .villageLevelUp = $0 { true } else { false } }
+        #expect(growth == [.villageLevelUp(village: village.id, level: 2),
+                           .villageLevelUp(village: village.id, level: 3)])
+    }
+
+    @Test func aTieAtTheEndOfABatchKeepsTheEarlierLeader() {
+        var game = freshGame()
+        var rng = SeededRNG(seed: 1)
+        let batch = DeletionBatch(items: items(3, .tech) + items(3, .art), startedAt: wed)
+        _ = game.apply(batch, calendar: seoul(), rng: &rng)
+
+        #expect(game.state.villages[0].leader == .tech)
+        #expect(game.state.villages[0].landmarkHistory == [.tech])
+    }
+
     @Test func expeditionWaitsWithoutRegion() {
         var g = level8Game()
         var rng = SeededRNG(seed: 1)
