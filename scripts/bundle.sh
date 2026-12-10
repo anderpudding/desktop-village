@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Assemble and sign a .app bundle for a SwiftPM executable product.
-#
-#   scripts/bundle.sh [product]        product: VillageApp (default) | DVSpike
+# Assemble and sign build/DesktopVillage.app.
 #
 # Environment:
-#   DV_BUNDLE_ID      base bundle id (default dev.desktopvillage.app; DVSpike appends .spike)
+#   DV_BUNDLE_ID      bundle id (default dev.desktopvillage.app)
 #   DV_SIGN_IDENTITY  codesign identity (default "-" = ad-hoc, no hardened runtime; prefer "Apple Development"
 #                     so TCC grants such as Full Disk Access survive rebuilds)
 #   DV_VERSION        what people see, such as 1.2.0 (default 0.1.0)
@@ -18,8 +16,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PRODUCT="${1:-VillageApp}"
-BASE_ID="${DV_BUNDLE_ID:-dev.desktopvillage.app}"
+PRODUCT="VillageApp"
+APP_NAME="DesktopVillage"
+BUNDLE_ID="${DV_BUNDLE_ID:-dev.desktopvillage.app}"
 SIGN_IDENTITY="${DV_SIGN_IDENTITY:--}"
 VERSION="${DV_VERSION:-0.1.0}"
 BUILD="${DV_BUILD:-1}"
@@ -28,12 +27,6 @@ SPARKLE_KEY="${DV_SPARKLE_KEY:-}"
 
 fail() { echo "bundle.sh: $1" >&2; exit 2; }
 warn() { echo "bundle.sh: WARNING: $1" >&2; }
-
-case "$PRODUCT" in
-    VillageApp) APP_NAME="DesktopVillage"; BUNDLE_ID="$BASE_ID" ;;
-    DVSpike)    APP_NAME="DVSpike";        BUNDLE_ID="$BASE_ID.spike" ;;
-    *) fail "unknown product '$PRODUCT' (expected VillageApp or DVSpike)" ;;
-esac
 
 [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || fail "DV_VERSION '$VERSION' is not a version (expected something like 1.2.0)"
 [[ "$BUILD" =~ ^[1-9][0-9]*$ ]] || fail "DV_BUILD '$BUILD' is not a whole number from 1 up"
@@ -49,9 +42,7 @@ fi
 IS_DEVELOPER_ID=false
 [[ "$SIGN_IDENTITY" == "Developer ID"* ]] && IS_DEVELOPER_ID=true
 IS_RELEASE=false
-if [[ "$PRODUCT" == "VillageApp" ]]; then
-    if [[ "$IS_DEVELOPER_ID" == true || "${DV_RELEASE:-}" == 1 ]]; then IS_RELEASE=true; fi
-fi
+if [[ "$IS_DEVELOPER_ID" == true || "${DV_RELEASE:-}" == 1 ]]; then IS_RELEASE=true; fi
 if [[ "$IS_RELEASE" == true && "$AUTO_CHECKS" == false ]]; then
     warn "no DV_FEED_URL: this copy can never update itself"
 fi
@@ -71,11 +62,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Framewor
 cp "$BIN_DIR/$PRODUCT" "$BIN"
 
 # The two flavours share a build folder, so make sure that the right one came out of it.
-if [[ "$PRODUCT" == "VillageApp" ]]; then
-    has_switches=false
-    if LC_ALL=C grep -q DV_DEMO_SNAPSHOT "$BIN"; then has_switches=true; fi
-    [[ "$has_switches" != "$IS_RELEASE" ]] || fail "wrong flavour of $PRODUCT in $BIN_DIR; run 'swift package clean' and try again"
-fi
+has_switches=false
+if LC_ALL=C grep -q DV_DEMO_SNAPSHOT "$BIN"; then has_switches=true; fi
+[[ "$has_switches" != "$IS_RELEASE" ]] || fail "wrong flavour of $PRODUCT in $BIN_DIR; run 'swift package clean' and try again"
 
 plist="$(<"$ROOT/Resources/Info.plist")"
 plist="${plist//'$(BUNDLE_ID)'/$BUNDLE_ID}"
@@ -85,8 +74,8 @@ plist="${plist//'$(VERSION)'/$VERSION}"
 plist="${plist//'$(BUILD)'/$BUILD}"
 plist="${plist//'$(DV_FEED_URL)'/$FEED_URL}"
 plist="${plist//'$(DV_SPARKLE_KEY)'/$SPARKLE_KEY}"
-plist="${plist//'$(DV_AUTO_CHECKS)'/$AUTO_CHECKS}"
 printf '%s\n' "$plist" > "$APP/Contents/Info.plist"
+plutil -replace SUEnableAutomaticChecks -bool "$AUTO_CHECKS" "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
 
 # Full path: other toolchains (e.g. conda) put their own install_name_tool first in PATH.
@@ -110,21 +99,18 @@ else
     SIGN+=(--options runtime)
 fi
 
-if [[ "$PRODUCT" == "VillageApp" ]]; then
-    cp -R "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/"   # -R keeps the symlinks
-    # Its license asks for a copy to go along.
-    cp "$ROOT/.build/artifacts/sparkle/Sparkle/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
-    /usr/bin/install_name_tool -add_rpath "@executable_path/../Frameworks" "$BIN"
+cp -R "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/"   # -R keeps the symlinks
+# Its license asks for a copy to go along.
+cp "$ROOT/.build/artifacts/sparkle/Sparkle/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
+/usr/bin/install_name_tool -add_rpath "@executable_path/../Frameworks" "$BIN"
 
-    # Inside-out: helpers, then the framework, then (below) the app.
-    SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
-    "${SIGN[@]}" "$SPARKLE/Versions/B/XPCServices/Installer.xpc"
-    "${SIGN[@]}" --preserve-metadata=entitlements "$SPARKLE/Versions/B/XPCServices/Downloader.xpc"
-    "${SIGN[@]}" "$SPARKLE/Versions/B/Autoupdate"
-    "${SIGN[@]}" "$SPARKLE/Versions/B/Updater.app"
-    "${SIGN[@]}" "$SPARKLE"
-fi
-
+# Inside-out: helpers, then the framework, then the app.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+"${SIGN[@]}" "$SPARKLE/Versions/B/XPCServices/Installer.xpc"
+"${SIGN[@]}" --preserve-metadata=entitlements "$SPARKLE/Versions/B/XPCServices/Downloader.xpc"
+"${SIGN[@]}" "$SPARKLE/Versions/B/Autoupdate"
+"${SIGN[@]}" "$SPARKLE/Versions/B/Updater.app"
+"${SIGN[@]}" "$SPARKLE"
 "${SIGN[@]}" "$APP"
 codesign --verify --deep --strict "$APP"
 

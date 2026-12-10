@@ -30,7 +30,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>SUEnableAutomaticChecks</key>
-	<$(DV_AUTO_CHECKS)/>
+	<false/>
 	<key>SUFeedURL</key>
 	<string>$(DV_FEED_URL)</string>
 	<key>SUPublicEDKey</key>
