@@ -359,11 +359,24 @@ private final class Policy {
         func may(_ current: CurrentWallpaper) -> WallpaperDecision { decide(current: current, agreed: a.screens.contains("A")) }
         a.agree(on: ["A": .unrestorable, "B": .unrestorable])
         #expect(may(.unrestorable) == .change)
-        a.attempted("A")
+        a.attempted("A", since: a.screens)
         #expect(a.screens == ["B"])
         #expect(may(.ours) == .change)
         #expect(may(.restorable) == .change)
         #expect(may(.unrestorable) == .leaveAlone(.notAgreed))
+    }
+
+    /// A refresh that was under way already does not use up a yes that came after it started.
+    @Test func aLaterAgreementOutlastsARefreshUnderWay() {
+        var a = WallpaperAgreements()
+        a.agree(on: ["A": .unrestorable])
+        let started = a.screens
+        a.agree(on: ["B": .unrestorable])
+        a.attempted("A", since: started)
+        a.attempted("B", since: started)
+        #expect(a.screens == ["B"])
+        a.attempted("B", since: a.screens)
+        #expect(a.screens.isEmpty)
     }
 
     @Test func theQuestionIsAskedOnce() {

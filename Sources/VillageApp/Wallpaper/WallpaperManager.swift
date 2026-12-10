@@ -132,12 +132,13 @@ final class WallpaperManager: ObservableObject {
     private func refresh(_ reason: String) async {
         let keys = targets.map(\.key)
         agreed.keep(only: keys)
+        let started = agreed.screens
         let settings = withOriginals(game.settings)
         if settings != game.settings { game.settings = settings }
         let recorded = await game.settingsSaved()
 
         for key in keys {
-            defer { agreed.attempted(key) }
+            defer { agreed.attempted(key, since: started) }
             guard let target = targets.first(where: { $0.key == key }),
                   let picture = target.view?.picture(scale: target.screen.backingScaleFactor) else { continue }
             let detail = "\(reason), \(picture.width)x\(picture.height)"
@@ -305,7 +306,7 @@ final class WallpaperManager: ObservableObject {
         case .dryRun(let obstacle):
             let verdict = obstacle.map { "would leave it alone, \($0.rawValue)" } ?? "would change it"
             Self.log.notice("dry run: \(key, privacy: .public): \(detail, privacy: .public), \(verdict, privacy: .public)")
-            return true
+            return false   // or a restore would count, and a real record be forgotten
         case .leaveAlone(let obstacle):
             Self.log.notice("\(key, privacy: .public): left alone, \(obstacle.rawValue, privacy: .public)")
             return false

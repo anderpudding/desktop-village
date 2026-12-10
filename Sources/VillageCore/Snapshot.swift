@@ -165,9 +165,9 @@ public struct WallpaperAgreements: Sendable {
         screens.formUnion(wallpapers.filter { $0.value == .unrestorable }.keys)
     }
 
-    /// Whether or not it worked.
-    public mutating func attempted(_ key: String) {
-        screens.remove(key)
+    /// Whether or not it worked. `since`: the agreements there were when the attempt began; a later one stands.
+    public mutating func attempted(_ key: String, since started: Set<String>) {
+        if started.contains(key) { screens.remove(key) }
     }
 
     public mutating func keep(only keys: [String]) {
