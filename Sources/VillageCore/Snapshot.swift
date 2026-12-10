@@ -256,10 +256,9 @@ extension AppSettings {
         if sync { pendingWallpaperRestores = [] }
     }
 
-    /// Stops matching. What `plan` can put back is forgotten with `endRestore` once it is back.
+    /// Stops matching. What is put back is forgotten with `endRestore`, and nothing else is.
     public mutating func beginRestore(_ plan: RestorePlan) {
         answerWallpaper(sync: false)
-        plan.byHand.forEach { originalWallpapers[$0] = nil }
         pendingWallpaperRestores = plan.later
     }
 

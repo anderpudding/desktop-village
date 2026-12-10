@@ -301,12 +301,15 @@ private final class Policy {
         s.beginRestore(plan(s.originalWallpapers, ["here": mine, "hand": mine]))
         #expect(s.wallpaperAnswered && !s.wallpaperSync)
         #expect(s.pendingWallpaperRestores == ["away"])
-        // "hand" is up to the user now; "here" is forgotten once it is really back.
-        #expect(s.originalWallpapers.keys.sorted() == ["away", "here"])
+        // Forgotten only once it is really back.
+        #expect(s.originalWallpapers.keys.sorted() == ["away", "hand", "here"])
         s.endRestore("here", restored: true)
-        #expect(s.originalWallpapers.keys.sorted() == ["away"])
+        #expect(s.originalWallpapers.keys.sorted() == ["away", "hand"])
         s.endRestore("away", restored: true)
-        #expect(s.originalWallpapers.isEmpty && s.pendingWallpaperRestores.isEmpty)
+        #expect(s.originalWallpapers.keys.sorted() == ["hand"] && s.pendingWallpaperRestores.isEmpty)
+        // "hand" is up to the user. It can be asked for again until there is something else on screen.
+        #expect(plan(s.originalWallpapers, ["hand": mine]).hasWork(pending: []))
+        #expect(!plan(s.originalWallpapers, ["hand": picture]).hasWork(pending: []))
     }
 
     /// A screen is back that was not connected when restoring was asked for. It gets one try, but what could
