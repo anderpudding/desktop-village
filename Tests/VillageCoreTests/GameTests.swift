@@ -69,6 +69,28 @@ private func level8Game() -> Game {
         #expect(v.buildingLevel(.art) == 1)
     }
 
+    @Test func aBatchAcrossMidnightResetsDailyScoringForNewDayFiles() throws {
+        let midnight = date(2027, 1, 1, 0)
+        var game = freshGame()
+        game.state.daily = DailyCounter(day: "2026-12-31", count: 100)
+        var intake = DeletionIntake()
+        _ = intake.take(items(1, .art), at: midnight.addingTimeInterval(-1), paused: false)
+        let newDayFiles = items(10, .tech).map { item in
+            var item = item
+            item.identity += 1
+            return item
+        }
+        _ = intake.take(newDayFiles, at: midnight.addingTimeInterval(0.5), paused: false)
+        let pending = intake.flush(now: midnight.addingTimeInterval(3))
+        let batch = try #require(pending)
+        var rng = SeededRNG(seed: 1)
+        _ = game.apply(batch, calendar: seoul(), rng: &rng)
+
+        #expect(game.state.villages[0].points[.art] == 0.1)
+        #expect(game.state.villages[0].points[.tech] == 10)
+        #expect(game.state.daily == DailyCounter(day: "2027-01-01", count: 10))
+    }
+
     @Test func landmarkHistoryRecordsLeaderPerLevelUp() {
         var g = freshGame()
         var rng = SeededRNG(seed: 1)

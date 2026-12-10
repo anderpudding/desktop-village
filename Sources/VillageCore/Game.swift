@@ -140,7 +140,7 @@ public struct Game: Sendable {
 
         let oldVillageLevel = village.level
         for item in batch.items {
-            let n = daily.next(at: batch.startedAt, calendar: calendar)
+            let n = daily.next(at: item.receivedAt ?? batch.startedAt, calendar: calendar)
             let w = Scoring.weight(forNthFileOfDay: n)
             let c = item.category
             let before = Progression.buildingLevel(points: village.points[c] ?? 0)

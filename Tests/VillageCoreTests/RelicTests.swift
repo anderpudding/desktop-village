@@ -154,6 +154,17 @@ private struct AlwaysZero: RandomNumberGenerator {
         #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng) == ["new_year_bell"])
     }
 
+    @Test func newYearRelicUsesEachFilesArrivalTime() throws {
+        let midnight = date(2027, 1, 1, 0)
+        var batcher = DeletionBatcher()
+        batcher.add([item()], at: midnight.addingTimeInterval(-1))
+        batcher.add([item()], at: midnight.addingTimeInterval(0.5))
+        let pending = batcher.flush(now: midnight.addingTimeInterval(3))
+        let batch = try #require(pending)
+        var rng = AlwaysZero()
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng) == ["new_year_bell"])
+    }
+
     @Test func rollerHonorsChance() {
         // Always-max RNG: nothing with chance < 1 succeeds.
         struct AlwaysMax: RandomNumberGenerator { mutating func next() -> UInt64 { .max } }

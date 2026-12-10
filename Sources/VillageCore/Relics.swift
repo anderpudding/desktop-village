@@ -278,7 +278,7 @@ public enum RelicRoller {
                             rng: inout some RandomNumberGenerator) -> [String] {
         let size = batch.items.count
         var contexts = batch.items.map {
-            RelicContext(item: $0, batchSize: size, deletedAt: batch.startedAt, calendar: calendar)
+            RelicContext(item: $0, batchSize: size, deletedAt: $0.receivedAt ?? batch.startedAt, calendar: calendar)
         }
         contexts.append(RelicContext(item: nil, batchSize: size, deletedAt: batch.startedAt, calendar: calendar))
 

@@ -55,7 +55,11 @@ public struct DeletionBatcher {
     public mutating func add(_ newItems: [DeletedItem], at: Date) {
         guard !newItems.isEmpty else { return }
         if startedAt == nil { startedAt = at }
-        items.append(contentsOf: newItems)
+        items.append(contentsOf: newItems.map { item in
+            var item = item
+            item.receivedAt = at
+            return item
+        })
         lastAddedAt = at
     }
 

@@ -49,18 +49,23 @@ public struct DeletedItem: Equatable, Sendable {
     public var isDirectory: Bool
     public var createdAt: Date?
     public var modifiedAt: Date?
+    /// When intake received this deletion, in memory only. Nil until it joins a batch;
+    /// manually constructed batches fall back to their start time.
+    public var receivedAt: Date?
     public var nameFlags: NameFlags
     /// In-memory only hash of (original name, size); the name itself is never stored.
     public var identity: Int
 
     public init(category: Category, ext: String, sizeBytes: Int64, isDirectory: Bool,
-                createdAt: Date?, modifiedAt: Date?, nameFlags: NameFlags, identity: Int) {
+                createdAt: Date?, modifiedAt: Date?, nameFlags: NameFlags, identity: Int,
+                receivedAt: Date? = nil) {
         self.category = category
         self.ext = ext
         self.sizeBytes = sizeBytes
         self.isDirectory = isDirectory
         self.createdAt = createdAt
         self.modifiedAt = modifiedAt
+        self.receivedAt = receivedAt
         self.nameFlags = nameFlags
         self.identity = identity
     }
