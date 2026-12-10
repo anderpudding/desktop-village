@@ -4,9 +4,10 @@ import VillageCore
 /// What the app is about, what it looks at, and how to let it.
 struct OnboardingView: View {
     @ObservedObject var game: GameController
+    @ObservedObject var wallpaper: WallpaperManager
     /// Not when the user has asked for it again.
     let firstTime: Bool
-    let close: () -> Void
+    let leave: (GuideOutcome.Exit) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -18,7 +19,7 @@ struct OnboardingView: View {
             HStack(alignment: .top, spacing: 24) {
                 list(.guideSeesTitle, [.guideSeesFiles, .guideSeesNames], symbol: "eye", color: .accentColor)
                 list(.guideNeverTitle, [.guideNeverContents, .guideNeverNames, .guideNeverNetwork],
-                     symbol: "xmark", color: .red)
+                     symbol: "checkmark.shield", color: .green)
             }
 
             GroupBox {
@@ -29,10 +30,22 @@ struct OnboardingView: View {
                 .padding(8)
             }
 
+            // Not before the end: "later" must not count as a yes.
+            if firstTime, game.watching, !game.settings.wallpaperAnswered {
+                VStack(alignment: .leading, spacing: 2) {
+                    Toggle(L10n.t(.wallpaperSync), isOn: $game.settings.wallpaperSync).toggleStyle(.checkbox)
+                    Group {
+                        text(.wallpaperSyncNote).font(.callout).foregroundStyle(.secondary)
+                        WallpaperNote(wallpaper: wallpaper).padding(.top, 4)
+                    }
+                    .padding(.leading, 20)
+                }
+            }
+
             if firstTime {
                 VStack(alignment: .leading, spacing: 2) {
                     Toggle(L10n.t(.guideLaunchAtLogin), isOn: $game.settings.launchAtLogin).toggleStyle(.checkbox)
-                    text(.guideLaunchNote).font(.callout).foregroundStyle(.secondary)
+                    text(.guideLaunchNote).font(.callout).foregroundStyle(.secondary).padding(.leading, 20)
                 }
             }
 
@@ -76,14 +89,16 @@ struct OnboardingView: View {
         if game.watching {
             HStack {
                 Spacer()
-                Button(L10n.t(firstTime ? .guideStart : .guideClose), action: close).keyboardShortcut(.defaultAction)
+                Button(L10n.t(firstTime ? .guideStart : .guideClose)) { leave(.started) }
+                    .keyboardShortcut(.defaultAction)
             }
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 text(.guideLaterNote).font(.callout).foregroundStyle(.secondary)
                 HStack {
                     Spacer()
-                    Button(L10n.t(firstTime ? .guideLater : .guideClose), action: close).keyboardShortcut(.cancelAction)
+                    Button(L10n.t(firstTime ? .guideLater : .guideClose)) { leave(.closed) }
+                        .keyboardShortcut(.cancelAction)
                     Button(L10n.t(.guideOpenSettings)) { TrashAccess.openPrivacySettings() }
                         .keyboardShortcut(.defaultAction)
                 }

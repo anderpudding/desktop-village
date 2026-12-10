@@ -13,14 +13,31 @@ enum UISnapshots {
             let suffix = "\(L10n.language)-\(dark ? "dark" : "light").png"
             let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             for watching in [true, false] {
-                let windows = makeWindows(midGame, watching: watching)
+                let (windows, wallpaper) = makeWindows(midGame, watching: watching)
                 save(windows.make(.guide), appearance, "\(prefix)guide-\(watching ? "allowed" : "asking")-\(suffix)")
                 if watching {
-                    save(windows.make(.settings), appearance, "\(prefix)settings-\(suffix)", height: 1000)
+                    for restorable in [true, false] {
+                        let kind = restorable ? "restorable" : "byhand"
+                        let guide = windows.make(.guide), question = windows.make(.wallpaper)
+                        wallpaper.pretend(isRestorable: restorable)
+                        if !restorable { save(guide, appearance, "\(prefix)guide-allowed-byhand-\(suffix)") }
+                        save(question, appearance, "\(prefix)wallpaper-\(kind)-\(suffix)")
+                    }
+                    var matching = AppSettings()
+                    matching.answerWallpaper(sync: true)
+                    matching.originalWallpapers = ["A": URL(fileURLWithPath: "/a.jpg")]
+                    save(makeWindows(midGame, watching: true, settings: matching).0.make(.settings), appearance,
+                         "\(prefix)settings-\(suffix)", height: 1060)
+                    var paused = AppSettings()
+                    paused.paused = true
+                    let (others, unasked) = makeWindows(midGame, watching: true, settings: paused)
+                    let settings = others.make(.settings)
+                    unasked.pretend(isRestorable: false)
+                    save(settings, appearance, "\(prefix)settings-byhand-paused-\(suffix)", height: 1060)
                     save(windows.make(.relicBook), appearance, "\(prefix)relics-\(suffix)", height: 1900)
                 }
             }
-            let everything = makeWindows(game(points: [:], relics: Set(RelicCatalog.all.map(\.id))), watching: true)
+            let everything = makeWindows(game(points: [:], relics: Set(RelicCatalog.all.map(\.id))), watching: true).0
             save(everything.make(.relicBook), appearance, "\(prefix)relics-all-\(suffix)", height: 1900)
             let block = NSHostingView(rootView: StatusBlock(status: VillageStatus(midGame), note: nil))
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: block.fittingSize), styleMask: .titled,
@@ -58,19 +75,27 @@ enum UISnapshots {
         return GameState(villages: [village], activeVillageID: village.id, foundRelics: relics, expeditionWaiting: waiting)
     }
 
-    private static func makeWindows(_ state: GameState, watching: Bool) -> AppWindows {
-        let game = GameController(store: nil, state: state, settings: AppSettings())
+    private static func makeWindows(_ state: GameState, watching: Bool,
+                                    settings: AppSettings = AppSettings()) -> (AppWindows, WallpaperManager) {
+        let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
-        let windows = AppWindows(game: game, login: LoginItem(live: false, isOn: true), art: PlaceholderArt())
+        let wallpaper = wallpaper(game)
+        let windows = AppWindows(game: game, login: LoginItem(live: false, isOn: true), wallpaper: wallpaper, art: PlaceholderArt())
         windows.pretend(newRelics: ["monday_mug", "new_year_bell"])
-        return windows
+        return (windows, wallpaper)
+    }
+
+    /// Never changes a wallpaper and never writes a picture.
+    private static func wallpaper(_ game: GameController) -> WallpaperManager {
+        WallpaperManager(game: game, development: DevelopmentRun(environment: ["DV_DATA_DIR": ""]),
+                         usualFolder: URL(fileURLWithPath: "/nowhere"), standInFolder: nil)
     }
 
     private static func dump(_ title: String, _ state: GameState, watching: Bool, settings: AppSettings = AppSettings(),
                              newRelics: Int = 0) {
         let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
-        let windows = AppWindows(game: game, login: LoginItem(live: false), art: PlaceholderArt())
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt())
         if newRelics > 0 { windows.pretend(newRelics: Set(state.foundRelics.prefix(newRelics))) }
         print("== \(title) (\(L10n.language))")
         for item in StatusMenu(game: game, windows: windows).menu.items {
@@ -89,7 +114,7 @@ enum UISnapshots {
             settings.launchAtLogin = wanted
             let game = GameController(store: nil, state: .fresh(), settings: settings)
             let login = LoginItem(live: false, isOn: !wanted)
-            let windows = AppWindows(game: game, login: login, art: PlaceholderArt())
+            let windows = AppWindows(game: game, login: login, wallpaper: wallpaper(game), art: PlaceholderArt())
             let window = windows.pretendOpen(.guide)
             let before = (game.settings.onboardingShown, login.isOn)
             window.close()
@@ -108,7 +133,7 @@ enum UISnapshots {
         var settings = AppSettings()
         settings.screens["GONE"] = .skyOnly
         let game = GameController(store: store, state: .fresh(), settings: settings)
-        let windows = AppWindows(game: game, login: LoginItem(live: false), art: PlaceholderArt())
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt())
         windows.pretendOpen(.guide).close()
         game.settings.dockPlacement = .screenBottom
         game.settings.skyMode = .fixed(.night)
@@ -123,7 +148,7 @@ enum UISnapshots {
     /// The guide's window follows its contents, keeping its title bar in place.
     private static func checkGuideSize() {
         let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
-        let window = AppWindows(game: game, login: LoginItem(live: false), art: PlaceholderArt()).make(.guide)
+        let window = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt()).make(.guide)
         for watching in [false, true, false] {
             game.pretend(watching: watching)
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))

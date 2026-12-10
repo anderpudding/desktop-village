@@ -21,6 +21,7 @@ final class GameController: ObservableObject {
             keeper.save(settings)
             if settings.paused != oldValue.paused { updateWatcher() }
             onChange?()
+            if settings.needsNewWallpaper(since: oldValue) { onNewPicture?(.settingsChanged) }
         }
     }
 
@@ -28,6 +29,8 @@ final class GameController: ObservableObject {
     var viewsByScreen: [String: VillageView] = [:]
     /// The state or the settings have changed: the screens may have to show something else.
     var onChange: (() -> Void)?
+    /// The village looks different from now on.
+    var onNewPicture: ((SnapshotReason) -> Void)?
     /// Files thrown away, for the screens that show this village.
     var onDeletions: ((_ village: UUID, _ categories: [Category]) -> Void)?
 
@@ -79,6 +82,11 @@ final class GameController: ObservableObject {
         if flushTimer == nil { startFlushTimer() }
     }
 
+    /// Whether the settings as they are now are on disk.
+    func settingsSaved() async -> Bool {
+        await withCheckedContinuation { c in keeper.confirmSettingsSaved { c.resume(returning: $0) } }
+    }
+
     // MARK: Access
 
     /// Also runs every few seconds by itself.
@@ -128,6 +136,7 @@ final class GameController: ObservableObject {
         let village = state.villages.first { $0.id == outcome.village }
         Self.log.notice("village level \(village?.level ?? 0), \(village?.totalPoints ?? 0) points, \(outcome.events.count) events")
         onChange?()
+        if let reason = SnapshotReason(outcome.events) { onNewPicture?(reason) }
     }
 }
 

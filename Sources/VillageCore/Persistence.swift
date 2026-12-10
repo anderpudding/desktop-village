@@ -10,12 +10,17 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var originalWallpapers: [String: URL] = [:]
     public var onboardingShown: Bool = false
     public var wallpaperSync: Bool = true
+    /// The wallpaper is never touched before the user has been asked.
+    public var wallpaperAnswered: Bool = false
+    /// Screens that get their original wallpaper back once they are connected.
+    public var pendingWallpaperRestores: [String] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case dockPlacement, skyMode, paused, launchAtLogin, screens
         case originalWallpapers, onboardingShown, wallpaperSync
+        case wallpaperAnswered, pendingWallpaperRestores
     }
 
     /// Every key is optional so adding a setting later never wipes existing ones.
@@ -29,6 +34,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         originalWallpapers = try c.decodeIfPresent([String: URL].self, forKey: .originalWallpapers) ?? [:]
         onboardingShown = try c.decodeIfPresent(Bool.self, forKey: .onboardingShown) ?? false
         wallpaperSync = try c.decodeIfPresent(Bool.self, forKey: .wallpaperSync) ?? true
+        wallpaperAnswered = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAnswered) ?? false
+        pendingWallpaperRestores = try c.decodeIfPresent([String].self, forKey: .pendingWallpaperRestores) ?? []
     }
 }
 

@@ -181,6 +181,12 @@ screen=3 H27T27                  url=file:///System/Library/CoreServices/Default
 - (b) `Index.plist`를 백업했다가 되돌리고 `WallpaperAgent`를 재시작한다. 비공개 형식이라 OS 업데이트마다 깨질 수 있어 권하지 않는다.
 - (c) 시스템 배경화면 동기화를 뺀다. 바탕화면 레벨 창이 이미 바탕화면 전체를 그리므로, 잃는 것은 Mission Control, 잠금 화면, Stage Manager, 앱이 꺼진 동안의 모습뿐이다.
 
+### 알려진 한계: Space (Task 14)
+
+- `setDesktopImageURL(_:for:)`는 macOS 버전에 따라 **그 화면의 현재 Space에만** 적용될 수 있다. 다른 Space의 배경화면은 전 그대로 남을 수 있고, 되돌리기도 마찬가지다. `desktopImageURL(for:)`도 현재 Space의 값만 알려 준다.
+- 우회하지 않고 현재 Space 기준으로 둔다. 바탕화면에서는 마을 창이 모든 Space를 덮으므로, 차이는 Mission Control·잠금 화면·앱 종료 뒤에만 보인다.
+- macOS 27에서 실제로 어떤지는 아직 확인하지 않았다 (사용자와 함께 하는 화면 확인 때 본다).
+
 Task 14에서 쓸 명령 (PENDING USER visual check 포함):
 
 ```

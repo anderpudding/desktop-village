@@ -17,7 +17,7 @@ private func state(_ points: [Category: Double], waiting: Bool = false) -> GameS
         #expect(status.next == "다음 단계까지 5점")
         #expect(status.research.map(\.category) == Category.allCases)
         #expect(status.research[0] == .init(category: .art, name: "미술 연구", level: "Lv 0",
-                                            points: "0점", next: "다음까지 1점"))
+                                            points: "0점", next: "다음 Lv까지 1점"))
     }
 
     @Test func midGame() {
@@ -26,19 +26,19 @@ private func state(_ points: [Category: Double], waiting: Bool = false) -> GameS
         #expect(status.next == "다음 단계까지 5.4점")
         #expect(status.research[0].level == "Lv 3")
         #expect(status.research[0].points == "42점")
-        #expect(status.research[0].next == "다음까지 28점")
+        #expect(status.research[0].next == "다음 Lv까지 28점")
         #expect(status.research[1].points == "12.3점")
-        #expect(status.research[1].next == "다음까지 17.7점")
-        #expect(status.research[3].next == "다음까지 0.7점")
+        #expect(status.research[1].next == "다음 Lv까지 17.7점")
+        #expect(status.research[3].next == "다음 Lv까지 0.7점")
     }
 
     @Test func english() {
         let status = VillageStatus(state([.art: 42, .music: 1]), in: .en)
         #expect(status.next == "17 pts to the next stage")
         #expect(status.research[0].points == "42 pts")
-        #expect(status.research[0].next == "28 pts to next")
+        #expect(status.research[0].next == "28 pts to next Lv")
         #expect(status.research[2].points == "1 pt")
-        #expect(status.research[4].next == "1 pt to next")
+        #expect(status.research[4].next == "1 pt to next Lv")
     }
 
     @Test func topLevels() {

@@ -43,6 +43,14 @@ public final class GameKeeper: @unchecked Sendable {
         }
     }
 
+    /// Tells, on an arbitrary thread, whether the settings passed to `save` so far are on disk.
+    public func confirmSettingsSaved(then: @escaping @Sendable (Bool) -> Void) {
+        queue.async {
+            if self.settingsUnsaved { self.saveChanges() }
+            then(self.store != nil && !self.settingsUnsaved)
+        }
+    }
+
     public func checkExpedition(available: [RegionID]) -> Outcome {
         queue.sync {
             let village = game.state.activeVillageID

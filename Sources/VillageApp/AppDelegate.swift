@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let power = PowerMonitor()
     private let game: GameController
     private let art: ArtProvider = PlaceholderArt()
+    private let wallpaper: WallpaperManager
     private let windows: AppWindows
     private let statusMenu: StatusMenu
     private var desktops: [String: DesktopWindowController] = [:]
@@ -28,12 +29,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let login = LoginItem(live: demo.village == nil && Self.standInDirectory == nil,
                               isOn: game.settings.launchAtLogin)
-        windows = AppWindows(game: game, login: login, art: art)
+        wallpaper = WallpaperManager(
+            game: game, development: DevelopmentRun(environment: ProcessInfo.processInfo.environment),
+            usualFolder: Self.wallpapers(in: Self.usualDirectory), standInFolder: Self.standInDirectory.map(Self.wallpapers))
+        windows = AppWindows(game: game, login: login, wallpaper: wallpaper, art: art)
         statusMenu = StatusMenu(game: game, windows: windows)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         game.onChange = { [weak self] in self?.syncDesktops() }
+        game.onNewPicture = { [weak self] in self?.wallpaper.note($0) }
         game.onDeletions = { [weak self] village, categories in
             self?.desktops.values.filter { $0.villageID == village }.forEach { $0.present(categories) }
         }
@@ -63,9 +68,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         syncDesktops()
         game.startup()
+        wallpaper.start()
         NSApp.mainMenu = MainMenu.make(settings: #selector(openSettings))
         statusMenu.install()
-        if needsGuide { windows.show(.guide) }
+        if needsGuide {
+            windows.show(.guide)
+        } else if demo.village == nil && game.settings.asksAboutWallpaper {
+            windows.show(.wallpaper)
+        }
         if demo.dropsFiles { startDemoDrops() }
     }
 
@@ -73,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         recheck?.invalidate()
         demoTimer?.invalidate()
         power.stop()
+        wallpaper.stop()
         game.shutdown()
         desktops.values.forEach { $0.close() }
         desktops = [:]
@@ -132,6 +143,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.update(for: screen, content: content, villages: game.state.villages, settings: settings)
             controller.refreshRunState()
         }
+        wallpaper.update(screens.map { key, screen in
+            WallpaperManager.Screen(key: key, screen: screen, content: wanted[key] ?? .off,
+                                    view: desktops[key]?.view, sky: desktops[key]?.sky)
+        })
     }
 
     private func wantedContent(screenIDs: [String], mainKey: String) -> [String: ScreenContent] {
@@ -166,8 +181,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return URL(fileURLWithPath: path, isDirectory: true)
     }
 
-    private static var saveDirectory: URL {
-        standInDirectory ?? FileManager.default.homeDirectoryForCurrentUser
+    private static var saveDirectory: URL { standInDirectory ?? usualDirectory }
+
+    private static var usualDirectory: URL {
+        FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/DesktopVillage", isDirectory: true)
+    }
+
+    private static func wallpapers(in directory: URL) -> URL {
+        directory.appendingPathComponent("Wallpapers", isDirectory: true)
     }
 }

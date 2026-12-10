@@ -1,6 +1,29 @@
 import AppKit
 import VillageCore
 
+/// Everything that stands or walks in a scene, put together as one picture on any thread.
+struct VillagePicture: @unchecked Sendable {   // a CGImage never changes
+    /// In pixels.
+    let width: Int
+    let height: Int
+    /// Pixels per logical pixel.
+    fileprivate let scale: CGFloat
+    /// Back to front, in logical pixels from the lower left corner.
+    fileprivate let sprites: [(image: CGImage, x: Int, y: Int)]
+
+    func render() -> CGImage? {
+        guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+        else { return nil }
+        ctx.interpolationQuality = .none
+        ctx.setShouldAntialias(false)
+        ctx.scaleBy(x: scale, y: scale)
+        for s in sprites { ctx.draw(s.image, in: CGRect(x: s.x, y: s.y, width: s.image.width, height: s.image.height)) }
+        return ctx.makeImage()
+    }
+}
+
 /// The whole desktop scene for one screen: one flattened picture for everything that stands still, plus a
 /// small layer for each villager, file and sparkle.
 final class VillageView: NSView, FrameDriven {
@@ -23,6 +46,7 @@ final class VillageView: NSView, FrameDriven {
 
     private var shown: (village: Village?, inset: CGFloat, sky: SkyPhase)?
     private var baked: Backdrop.Content?
+    private var bakedImage: CGImage?
     private var sim: TownSim?
     private var range: ClosedRange<Double> = 0...0
     private var doors: [Category: Double] = [:]
@@ -127,7 +151,9 @@ final class VillageView: NSView, FrameDriven {
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        backdrop.contents = Backdrop.bake(content, art: art)
+        let image = Backdrop.bake(content, art: art)
+        bakedImage = image
+        backdrop.contents = image
         if skyChanged { dropVillagerImages() }
         configureTown(items: items, village: shown.village)
         placeActors()
@@ -284,9 +310,9 @@ final class VillageView: NSView, FrameDriven {
     /// One moving sprite; touches its layer only when something really changed.
     private struct Actor {
         let layer = CALayer()
-        private var image: CGImage?
-        private var x = Int.min
-        private var y = Int.min
+        private(set) var image: CGImage?
+        private(set) var x = Int.min
+        private(set) var y = Int.min
 
         init(parent: CALayer, z: CGFloat) {
             layer.anchorPoint = .zero
@@ -395,6 +421,17 @@ final class VillageView: NSView, FrameDriven {
 
     /// The files about just now, for choosing the moment of a snapshot.
     var filesInTown: [FileState] { sim?.files ?? [] }
+
+    /// The village without anything on its way (files, carts, sparkles), for a screen with `scale` pixels per
+    /// point. Nil before anything is shown.
+    func picture(scale: CGFloat) -> VillagePicture? {
+        guard let bakedImage else { return nil }
+        let people = villagers.sorted { $0.key < $1.key }.compactMap { _, actor in
+            actor.image.map { (image: $0, x: actor.x, y: actor.y) }
+        }
+        return VillagePicture(width: max(1, Int(bounds.width * scale)), height: max(1, Int(bounds.height * scale)),
+                              scale: pixelScale * scale, sprites: [(image: bakedImage, x: 0, y: 0)] + people)
+    }
 
     /// The scene as it looks now, at the screen's own pixel size.
     func snapshot() -> CGImage {

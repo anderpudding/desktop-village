@@ -14,6 +14,8 @@ import VillageCore
 ///     DV_UI_SNAPSHOT=<prefix> debug builds: write PNGs of the windows and quit (see UISnapshots)
 ///     DV_TRASH_DIR=<folder>   watch this folder instead of the trash; several with ":" (see TrashAccess)
 ///     DV_DATA_DIR=<folder>    keep the save here instead of in Application Support (see AppDelegate)
+///
+/// With DV_DATA_DIR or any DV_DEMO_... the Mac's own wallpaper is never changed (see WallpaperDecision).
 struct DemoOptions {
     var dropsFiles: Bool
     var village: Village?
@@ -38,19 +40,20 @@ enum DemoSnapshots {
     static func write(to path: String, _ demo: DemoOptions) {
         let size = demo.snapshotSize ?? NSScreen.screens.first?.frame.size ?? CGSize(width: 1728, height: 1117)
         guard path.hasSuffix("/") else {
-            save(scene(size, demo.village ?? .demo(level: 5), demo.sky ?? .sunset), path)
+            save(scene(size, demo.village ?? .demo(level: 5), demo.sky ?? .sunset).snapshot(), path)
             return
         }
         try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
         let leaders = Category.allCases
         for level in 1...8 {
-            save(scene(size, .demo(level: level, leader: leaders[(level + 2) % 6]), .sunset), path + "level\(level).png")
+            save(scene(size, .demo(level: level, leader: leaders[(level + 2) % 6]), .sunset).snapshot(), path + "level\(level).png")
         }
         for sky in SkyPhase.allCases {
-            save(scene(size, .demo(level: 6, leader: .art), sky), path + "sky-\(sky.rawValue).png")
+            save(scene(size, .demo(level: 6, leader: .art), sky).snapshot(), path + "sky-\(sky.rawValue).png")
         }
-        save(scene(size, nil, .night), path + "sky-only.png")
+        save(scene(size, nil, .night).snapshot(), path + "sky-only.png")
         save(bigCleanup(size), path + "bundles.png")
+        wallpaper(size, path)
         save(buildings(), path + "buildings.png")
         save(landmarks(), path + "landmarks.png")
         save(extras(), path + "sprites.png")
@@ -58,7 +61,7 @@ enum DemoSnapshots {
     }
 
     /// A scene that has been running for a while, with files at every stage of their journey.
-    private static func scene(_ size: CGSize, _ village: Village?, _ sky: SkyPhase) -> CGImage {
+    private static func scene(_ size: CGSize, _ village: Village?, _ sky: SkyPhase) -> VillageView {
         let view = makeView(size, village, sky)
         for step in 0..<420 {
             if step == 60 { view.spawnDeletion([.art, .trade]) }
@@ -67,7 +70,14 @@ enum DemoSnapshots {
             if step == 370 { view.spawnDeletion([.history, .art, .music]) }
             view.tick(dt: 1.0 / 30)
         }
-        return view.snapshot()
+        return view
+    }
+
+    /// The picture for the Mac wallpaper, and the scene it was taken from: the same without files.
+    private static func wallpaper(_ size: CGSize, _ path: String) {
+        let view = scene(size, .demo(level: 5, leader: .art), .sunset)
+        save(view.snapshot(), path + "wallpaper-scene.png")
+        if let image = view.picture(scale: 2)?.render() { save(image, path + "wallpaper-sample.png") }
     }
 
     /// Dozens of files thrown out at once, caught while some bundles are falling and others are being pulled.

@@ -7,6 +7,8 @@ import VillageCore
 final class AppWindows: NSObject, NSWindowDelegate {
     enum Kind {
         case guide, relicBook, settings
+        /// Asks whether the Mac wallpaper may show the village.
+        case wallpaper
     }
 
     /// Quitting closes the windows too, but then it is not the user who closes them.
@@ -14,12 +16,16 @@ final class AppWindows: NSObject, NSWindowDelegate {
 
     private let game: GameController
     private let login: LoginItem
+    private let wallpaper: WallpaperManager
     private let art: ArtProvider
     private var open: [Kind: NSWindow] = [:]
+    /// How the guide is being left, when not by closing its window.
+    private var guideExit = GuideOutcome.Exit.closed
     /// Known when the relic book was last closed, or when the app started.
     private var seenRelics: Set<String>
 
-    init(game: GameController, login: LoginItem, art: ArtProvider) {
+    init(game: GameController, login: LoginItem, wallpaper: WallpaperManager, art: ArtProvider) {
+        self.wallpaper = wallpaper
         self.game = game
         self.login = login
         self.art = art
@@ -32,6 +38,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
     func show(_ kind: Kind) {
         let window = open[kind] ?? make(kind)
         open[kind] = window
+        NSApp.unhideWithoutActivation()
         NSApp.activate()
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
@@ -39,18 +46,25 @@ final class AppWindows: NSObject, NSWindowDelegate {
     }
 
     func make(_ kind: Kind) -> NSWindow {
+        wallpaper.checkRestorable()
         switch kind {
         case .guide:
-            return makeWindow(.appName, OnboardingView(game: game, firstTime: !game.settings.onboardingShown) {
-                [weak self] in self?.open[.guide]?.performClose(nil)
+            let firstTime = !game.settings.onboardingShown
+            return makeWindow(.appName, OnboardingView(game: game, wallpaper: wallpaper, firstTime: firstTime) { [weak self] exit in
+                self?.leaveGuide(exit)
+            })
+        case .wallpaper:
+            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper) { [weak self] sync in
+                self?.game.settings.answerWallpaper(sync: sync)
+                self?.open[.wallpaper]?.performClose(nil)
             })
         case .relicBook:
             return makeWindow(.relicBook, RelicBookView(game: game, art: art, seen: seenRelics),
                               size: NSSize(width: 860, height: 680))
         case .settings:
-            return makeWindow(.settings, SettingsView(game: game, login: login) {
+            return makeWindow(.settings, SettingsView(game: game, login: login, wallpaper: wallpaper) {
                 [weak self] in self?.show(.guide)
-            }, size: NSSize(width: 480, height: 800))
+            }, size: NSSize(width: 480, height: 880))
         }
     }
 
@@ -76,24 +90,42 @@ final class AppWindows: NSObject, NSWindowDelegate {
         // Back from System Settings, perhaps.
         game.checkAccess()
         login.refresh()
+        wallpaper.checkRestorable()
     }
 
     func windowWillClose(_ notification: Notification) {
-        guard !quitting, let kind = open.first(where: { $0.value === notification.object as? NSWindow })?.key else { return }
+        if quitting { guideExit = .quit }
+        guard let kind = open.first(where: { $0.value === notification.object as? NSWindow })?.key else { return }
         open[kind] = nil
         switch kind {
         case .guide: guideClosed()
         case .relicBook: seenRelics = game.state.foundRelics
-        case .settings: break
+        case .settings, .wallpaper: break
+        }
+        if !quitting { handBackFocus() }
+    }
+
+    /// Without windows the app must not stay in front: Command-Q meant for another app would quit the village.
+    private func handBackFocus() {
+        DispatchQueue.main.async { [self] in   // another window may be opening in its place
+            if open.isEmpty, !quitting { NSApp.hide(nil) }   // the village cannot be hidden
         }
     }
 
-    /// The first time, however the guide was closed, the choice it shows takes effect.
-    /// Quitting does not count: macOS may quit the app to give it permission, and then the guide comes back.
+    private func leaveGuide(_ exit: GuideOutcome.Exit) {
+        guideExit = exit
+        open[.guide]?.performClose(nil)
+    }
+
     private func guideClosed() {
-        guard !game.settings.onboardingShown else { return }
-        game.settings.onboardingShown = true
-        if login.isOn != game.settings.launchAtLogin { login.set(game.settings.launchAtLogin) }
+        let outcome = GuideOutcome(guideExit, shownBefore: game.settings.onboardingShown,
+                                   wantsLogin: game.settings.launchAtLogin, loginIsOn: login.isOn)
+        guideExit = .closed
+        var settings = game.settings
+        if outcome.finished { settings.onboardingShown = true }
+        if outcome.answersWallpaper, !settings.wallpaperAnswered { settings.answerWallpaper(sync: settings.wallpaperSync) }
+        game.settings = settings
+        if let on = outcome.setLogin { login.set(on) }
     }
 }
 

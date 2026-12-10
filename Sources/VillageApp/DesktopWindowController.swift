@@ -36,6 +36,8 @@ final class DesktopWindowController: NSObject {
     /// The village shown here; nil when it is only scenery.
     var villageID: UUID? { look?.village?.id }
 
+    var sky: SkyPhase? { look?.sky }
+
     init(screen: NSScreen, art: ArtProvider) {
         view = VillageView(logicalSize: FramePolicy.logicalSize(for: screen.frame.size),
                            pixelScale: FramePolicy.pixelScale(screenHeight: screen.frame.height), art: art)

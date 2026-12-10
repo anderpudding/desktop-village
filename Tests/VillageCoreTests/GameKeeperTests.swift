@@ -83,6 +83,25 @@ private final class Counter: @unchecked Sendable {
         #expect(store.loadGame().villages[0].points[.tech] == 1)
     }
 
+    /// The wallpaper may only change once the original is known to be on disk.
+    @Test func saysWhetherTheSettingsAreOnDisk() async throws {
+        defer { clean() }
+        func saved(_ k: GameKeeper) async -> Bool {
+            await withCheckedContinuation { c in k.confirmSettingsSaved { c.resume(returning: $0) } }
+        }
+        try Data().write(to: dir)
+        let k = keeper()
+        #expect(await saved(k))   // nothing has changed since they were read
+        var s = AppSettings()
+        s.originalWallpapers["A"] = URL(fileURLWithPath: "/Users/x/a.jpg")
+        k.save(s)
+        #expect(await !saved(k))
+        try FileManager.default.removeItem(at: dir)
+        #expect(await saved(k))   // tried again
+        #expect(store.loadSettings() == s)
+        #expect(await !saved(keeper(saves: false)))
+    }
+
     @Test func finishScoresTheLastBatchBeforeReturning() {
         defer { clean() }
         let k = keeper()

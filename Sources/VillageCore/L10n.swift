@@ -51,8 +51,10 @@ public enum L10n {
         case settings, lookSection, dockPlacement, dockPlacementNote, sky, skyAuto
         case screensSection, screensNote, screenVillage, screenSkyOnly, screenOff
         case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
-        case wallpaperSection, wallpaperSync, wallpaperSyncNote, restoreWallpaper
-        case accessSection, accessOn, accessOff, guideAgain
+        case wallpaperSection, wallpaperSync, wallpaperSyncNote, wallpaperByHand, wallpaperRestorable
+        case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, openWallpaperSettings, screenNotConnected
+        case wallpaperQuestion, wallpaperMatch, wallpaperKeep
+        case accessSection, accessOn, accessPaused, accessOff, guideAgain
         // Relic book
         case relicBook, relicsFound, relicsNote, relicUnknown, relicNotFoundYet, relicNew
         // Guide
@@ -70,7 +72,7 @@ public enum L10n {
             case .point: ("%@점", "%@ pt")
             case .points: ("%@점", "%@ pts")
             case .toNextStage: ("다음 단계까지 %@", "%@ to the next stage")
-            case .toNextLevel: ("다음까지 %@", "%@ to next")
+            case .toNextLevel: ("다음 Lv까지 %@", "%@ to next Lv")
             case .topLevel: ("최고 단계", "Top level")
             case .expeditionWaiting: ("원정대가 길을 찾는 중", "The expedition is finding its way")
             case .pausedNote: ("일시정지 중이라 버린 파일을 세지 않아요", "Paused: files you throw away don't count")
@@ -95,10 +97,10 @@ public enum L10n {
 
             case .settings: ("설정", "Settings")
             case .lookSection: ("마을 모습", "Village")
-            case .dockPlacement: ("Dock 위치", "Dock")
+            case .dockPlacement: ("마을 높이", "Village height")
             case .dockPlacementNote: (
-                "마을이 설 높이예요. 자동으로 두면 Dock에 가리지 않게 맞춰 줘요.",
-                "How high the village stands. Automatic keeps it clear of the Dock.")
+                "자동으로 두면 Dock에 가리지 않게 맞춰 줘요.",
+                "Automatic keeps the village clear of the Dock.")
             case .sky: ("하늘", "Sky")
             case .skyAuto: ("자동", "Automatic")
             case .screensSection: ("화면", "Screens")
@@ -124,11 +126,32 @@ public enum L10n {
             case .wallpaperSection: ("배경화면", "Wallpaper")
             case .wallpaperSync: ("Mac 배경화면도 마을로 맞추기", "Match the Mac wallpaper to the village")
             case .wallpaperSyncNote: (
-                "잠금 화면과 Mission Control에서도 마을이 보여요.",
-                "Shows the village on the lock screen and in Mission Control too.")
+                "Mission Control과 잠금 화면에서도, 앱을 끈 뒤에도 마을이 보여요.",
+                "Shows the village in Mission Control, on the lock screen and after you quit, too.")
+            case .wallpaperByHand: (
+                "지금 배경화면은 되돌릴 때 직접 다시 골라야 해요.",
+                "To get your current wallpaper back later, you'll have to choose it again yourself.")
+            case .wallpaperRestorable: (
+                "언제든 설정에서 원래 배경화면으로 되돌릴 수 있어요.",
+                "You can restore your current wallpaper in Settings at any time.")
             case .restoreWallpaper: ("원래 배경화면으로 되돌리기", "Restore My Original Wallpaper")
+            case .restoreNote: (
+                "되돌려도 마을은 바탕화면에 그대로 있어요. 원래 배경화면은 잠금 화면에서, 그리고 앱을 끄면 보여요.",
+                "The village stays on your desktop. You'll see your own wallpaper on the lock screen and after you quit.")
+            case .restoreByHandTitle: ("배경화면을 직접 다시 골라 주세요", "Choose Your Wallpaper Again")
+            case .restoreByHandText: (
+                "이 화면의 원래 배경화면은 앱이 되돌려 놓을 수 없어요: %@\n\n배경화면 설정을 열 테니 거기에서 골라 주세요.",
+                "The app can't bring back the original wallpaper on: %@\n\nChoose it again in Wallpaper settings, which will open next.")
+            case .openWallpaperSettings: ("배경화면 설정 열기", "Open Wallpaper Settings")
+            case .screenNotConnected: ("연결되지 않은 화면", "A screen that isn't connected")
+            case .wallpaperQuestion: ("Mac 배경화면도 마을로 맞출까요?", "Match the Mac wallpaper to the village?")
+            case .wallpaperMatch: ("마을로 맞추기", "Match the Village")
+            case .wallpaperKeep: ("그대로 두기", "Keep My Wallpaper")
             case .accessSection: ("휴지통 권한", "Trash access")
             case .accessOn: ("켜져 있어요. 버린 파일로 마을이 자라요.", "On. Files you throw away help your village grow.")
+            case .accessPaused: (
+                "켜져 있어요. 지금은 일시정지 중이라 버린 파일을 세지 않아요.",
+                "On, but paused: files you throw away don't count right now.")
             case .accessOff: ("꺼져 있어요. 지금은 마을을 구경만 할 수 있어요.", "Off. For now you can only watch the village.")
             case .guideAgain: ("안내 다시 보기", "Show the Guide Again")
 
@@ -177,7 +200,7 @@ public enum L10n {
             case .guideLaunchNote: ("나중에 설정에서 바꿀 수 있어요.", "You can change this later in Settings.")
             case .guideLaterNote: (
                 "나중에 켜도 괜찮아요. 그동안 마을은 자라지 않지만 구경할 수 있어요. 메뉴 막대의 집 아이콘에서 다시 켤 수 있어요.",
-                "It's fine to do this later. Until then the village won't grow, but you can watch it. Find it again under the house icon in the menu bar.")
+                "It's fine to do this later. Until then the village won't grow, but you can watch it. You can open this guide again from the house icon in the menu bar.")
             case .guideOpenSettings: ("시스템 설정 열기", "Open System Settings")
             case .guideLater: ("나중에", "Later")
             case .guideStart: ("시작하기", "Start")
