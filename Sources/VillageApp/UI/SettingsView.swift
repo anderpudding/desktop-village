@@ -6,8 +6,7 @@ struct SettingsView: View {
     @ObservedObject var login: LoginItem
     @ObservedObject var wallpaper: WallpaperManager
     let showGuide: () -> Void
-    /// About one screen, or about all.
-    let askAboutWallpaper: (WallpaperManager.Named?) -> Void
+    let askAboutWallpaper: (WallpaperQuestion) -> Void
 
     @State private var screens = NSScreen.connected()
 
@@ -64,15 +63,20 @@ struct SettingsView: View {
             Section(L10n.t(.wallpaperSection)) {
                 Toggle(isOn: wallpaperSync) {
                     Text(L10n.t(.wallpaperSync))
-                    Text(L10n.t(.wallpaperSyncNote) + " " + L10n.t(.wallpaperKeepsMatching))
+                    Text([.wallpaperSyncNote, .wallpaperEveryDisplay, .wallpaperKeepsMatching].map { L10n.t($0) }.joined(separator: " "))
                 }
-                if !game.settings.wallpaperMatches, !wallpaper.isRestorable { WallpaperNote(isRestorable: false) }
-                ForEach(wallpaper.leftAlone) { screen in
+                if !wallpaper.stoppedBy.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(L10n.t(.wallpaperLeftAlone, screen.name))
-                        WallpaperNote(isRestorable: false)
-                        Button(L10n.t(.wallpaperMatchToo)) { askAboutWallpaper(screen) }
+                        WallpaperWarning(L10n.t(.wallpaperStopped, wallpaper.stoppedBy.joinedNames))
+                        Button(L10n.t(.wallpaperReview)) {
+                            askAboutWallpaper(game.settings.wallpaperMatches ? .match : .restore)
+                        }
                     }
+                } else if !game.settings.wallpaperMatches, !wallpaper.notRestorable.isEmpty {
+                    WallpaperWarning(L10n.t(.wallpaperByHand, wallpaper.notRestorable.joinedNames))
+                }
+                if !wallpaper.unreadable.isEmpty {
+                    WallpaperWarning(L10n.t(.wallpaperUnreadable, wallpaper.unreadable.joinedNames))
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Button(L10n.t(.restoreWallpaper)) { wallpaper.restoreOriginals() }
@@ -125,15 +129,15 @@ struct SettingsView: View {
         Binding { !wallpaper.byHand.isEmpty } set: { if !$0 { wallpaper.byHand = [] } }
     }
 
-    /// Using the switch answers the question whether the wallpaper may change, unless that would cost a
-    /// wallpaper the app cannot bring back.
+    /// Using the switch answers the question whether the wallpaper may change, unless some display has one that
+    /// the user has to agree to lose.
     private var wallpaperSync: Binding<Bool> {
         Binding {
             game.settings.wallpaperMatches
         } set: {
             if $0, wallpaper.needsConsent {
                 wallpaper.objectWillChange.send()   // the switch must not stay on
-                askAboutWallpaper(nil)
+                askAboutWallpaper(.match)
             } else {
                 game.settings.answerWallpaper(sync: $0)
             }

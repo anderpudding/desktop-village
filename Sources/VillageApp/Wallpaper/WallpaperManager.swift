@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 import VillageCore
 
 /// Keeps the Mac's own wallpaper looking like the village, for Mission Control, the lock screen and the time
-/// after quitting, and gives the user's own wallpaper back.
+/// after quitting, and gives the user's own wallpapers back. What may be done is up to `WallpaperRules`.
 @MainActor
 final class WallpaperManager: ObservableObject {
     struct Screen {
@@ -25,15 +25,17 @@ final class WallpaperManager: ObservableObject {
 
     nonisolated private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "wallpaper")
 
-    /// Whether the app could put back the wallpapers of the moment.
-    @Published private(set) var isRestorable = false
-    /// Screens that show the village but keep their wallpaper, as the user has not agreed to lose it there.
-    @Published private(set) var leftAlone: [Named] = []
+    /// Displays whose own wallpaper the app could not bring back.
+    @Published private(set) var notRestorable: [Named] = []
+    /// Displays that keep the app from changing wallpapers: the user has to agree first.
+    @Published private(set) var stoppedBy: [Named] = []
+    /// The same, but macOS does not say what their wallpaper is, so agreeing would not help.
+    @Published private(set) var unreadable: [Named] = []
     @Published private(set) var canRestore = false
-    /// Names of screens whose wallpaper the user has to choose again.
+    /// Names of displays whose wallpaper the user has to choose again.
     @Published var byHand: [String] = []
 
-    /// `byHand` has changed without the user having just asked for it.
+    /// There is something in `byHand` to tell the user.
     var onByHand: (() -> Void)?
 
     private let game: GameController
@@ -43,11 +45,15 @@ final class WallpaperManager: ObservableObject {
     private let ourFolders: [URL]
     private var screens: [Screen] = []
     private var policy = SnapshotPolicy()
-    private var agreed = WallpaperAgreements()
+    /// In memory only, and for the next attempt only.
+    private var agreed: [String: URL] = [:]
+    private var tries: [String: Int] = [:]
     private var seen: Set<String> = []
     private var lastFile: [String: String] = [:]
+    /// Why a new picture is needed.
     private var waiting: String?
-    private var refreshing = false
+    /// Wallpapers are being changed, or were changed so recently that macOS may not tell the truth about them.
+    private var working = false
     private var timer: Timer?
     private var checked: (settings: AppSettings, screens: [String: ScreenContent])?
 
@@ -80,8 +86,7 @@ final class WallpaperManager: ObservableObject {
     func update(_ new: [Screen]) {
         let before = Dictionary(screens.map { ($0.key, $0.sky) }, uniquingKeysWith: { a, _ in a })
         screens = new
-        if !game.settings.wallpaperMatches { agreed.keep(only: []) }
-        restorePending()
+        if restoreIsDue { work() }
         let contents = Dictionary(new.map { ($0.key, $0.content) }, uniquingKeysWith: { a, _ in a })
         if checked?.settings != game.settings || checked?.screens != contents { check() }
         checked = (game.settings, contents)
@@ -96,50 +101,58 @@ final class WallpaperManager: ObservableObject {
 
     /// The picture may be out of date.
     func note(_ reason: SnapshotReason) {
-        guard !targets.isEmpty, policy.shouldRefresh(reason, now: Date()) else { return }
-        refreshSoon("\(reason)")
+        guard working || !targets().isEmpty else {
+            agreed = [:]   // an attempt, if not a successful one
+            return
+        }
+        if policy.shouldRefresh(reason, now: Date()) { refreshSoon("\(reason)") }
     }
 
     private func refreshPending() {
-        guard !targets.isEmpty, policy.duePending(now: Date()) else { return }
+        guard !targets().isEmpty, policy.duePending(now: Date()) else { return }
         refreshSoon("had to wait")
     }
 
     /// Screens whose wallpaper is to be matched (or, in development, talked about).
-    private var targets: [Screen] {
-        screens.filter { screen in
+    private func targets(_ yes: [String: URL]? = nil) -> [Screen] {
+        let rules = rules(yes)
+        return screens.filter { screen in
             guard screen.view != nil else { return false }
-            if case .leaveAlone = decide(.match, screen) { return false }
+            if case .leaveAlone = rules.mayMatch(screen.key) { return false }
             return true
         }
     }
 
-    /// At most one refresh at a time; what comes up meanwhile leads to one more.
     private func refreshSoon(_ reason: String) {
         waiting = waiting ?? reason
-        guard !refreshing else { return }
-        refreshing = true
+        work()
+    }
+
+    /// One thing at a time; what comes up meanwhile is done afterwards.
+    private func work() {
+        guard !working else { return }
+        working = true
         Task {
-            while let reason = waiting {
-                waiting = nil
-                await refresh(reason)
+            while true {
+                let yes = agreed
+                agreed = [:]
+                if restoreStep(yes) != nil {
+                    await restore(yes)
+                } else if let reason = waiting {
+                    waiting = nil
+                    await refresh(reason, yes)
+                } else {
+                    break
+                }
             }
-            refreshing = false
+            working = false
             check()
         }
     }
 
-    private func refresh(_ reason: String) async {
-        let keys = targets.map(\.key)
-        agreed.keep(only: keys)
-        let started = agreed.screens
-        let settings = withOriginals(game.settings)
-        if settings != game.settings { game.settings = settings }
-        let recorded = await game.settingsSaved()
-
-        for key in keys {
-            defer { agreed.attempted(key, since: started) }
-            guard let target = targets.first(where: { $0.key == key }),
+    private func refresh(_ reason: String, _ yes: [String: URL]) async {
+        for key in targets(yes).map(\.key) {
+            guard let target = targets(yes).first(where: { $0.key == key }),
                   let picture = target.view?.picture(scale: target.screen.backingScaleFactor) else { continue }
             let detail = "\(reason), \(picture.width)x\(picture.height)"
             var file: URL?
@@ -154,126 +167,125 @@ final class WallpaperManager: ObservableObject {
                 }
                 file = url
             }
-            // Much can have happened while the picture was being written.
-            guard let target = targets.first(where: { $0.key == key }) else { continue }
-            if case .change = decide(.match, target) {
-                guard recorded, toRecord(target, game.settings) == nil else {
-                    Self.log.error("\(key, privacy: .public): left alone, its wallpaper is not on record")
-                    continue
-                }
-            }
-            setWallpaper(file, .match, on: target, detail)
+            await change(key, to: file, detail) { self.rules(yes).mayMatch(key) }
         }
     }
 
-    // MARK: Originals
+    // MARK: What the user is told
 
-    /// Writes down the wallpapers the user has now, for screens that are about to change.
-    private func withOriginals(_ settings: AppSettings) -> AppSettings {
-        var settings = settings
-        for target in targets where decide(.match, target).obstacle == nil {
-            if let url = toRecord(target, settings) { settings.originalWallpapers[target.key] = url }
-        }
-        return settings
-    }
-
-    private func toRecord(_ target: Screen, _ settings: AppSettings) -> URL? {
-        WallpaperOriginals.toRecord(current: current(target.screen), recorded: settings.originalWallpapers[target.key],
-                                    ourFolders: ourFolders)
-    }
-
-    /// Looks again at what the screens have for a wallpaper: the user can change it at any time.
+    /// Looks again at what the displays have for a wallpaper: the user can change it at any time.
     func check() {
-        let restorable = WallpaperOriginals.allRestorable(
-            shown.map { (current($0.screen), game.settings.originalWallpapers[$0.key]) },
-            ourFolders: ourFolders, fileExists: Self.fileExists)
-        if restorable != isRestorable { isRestorable = restorable }
+        let rules = rules()
+        let reached = rules.reachedDisplays
+        if !reached.isEmpty { game.settings.unreachedDisplays.removeAll { reached.contains($0) } }
 
-        let keys = Set(shown.filter { decide(.match, $0).obstacle == .notAgreed }.map(\.key))
-        let alone = NSScreen.connected().filter { keys.contains($0.key) }.map { Named(key: $0.key, name: $0.name) }
-        if alone != leftAlone {
-            leftAlone = alone
-            for screen in alone { Self.log.notice("\(screen.key, privacy: .public): wallpaper left alone, cannot be restored") }
+        let byHand = named(rules.byHand)
+        if byHand != notRestorable { notRestorable = byHand }
+        if rules.canRestore != canRestore { canRestore = rules.canRestore }
+
+        // For the time being, nobody knows.
+        let stoppers = working ? [] : game.settings.wallpaperMatches ? rules.matchStoppers : rules.restoreStoppers
+        let unknown = rules.displays.filter { $0.url == nil }.map(\.key)
+        let stopped = named(stoppers.filter { !unknown.contains($0) }), mute = named(stoppers.filter(unknown.contains))
+        if stopped != stoppedBy || mute != unreadable {
+            stoppedBy = stopped
+            unreadable = mute
+            for display in stopped + mute { Self.log.notice("\(display.key, privacy: .public): stands in the way of a change") }
         }
-
-        let work = restorePlan().hasWork(pending: game.settings.pendingWallpaperRestores)
-        if work != canRestore { canRestore = work }
     }
 
-    private var shown: [Screen] { screens.filter { $0.content != .off } }
+    private func named(_ keys: [String]) -> [Named] {
+        NSScreen.connected().filter { keys.contains($0.key) }.map { Named(key: $0.key, name: $0.name) }
+    }
 
     // MARK: Consent
 
-    /// Whether switching on would replace a wallpaper the user has not agreed to lose.
-    var needsConsent: Bool {
-        shown.contains { kind($0) == .unrestorable }
-    }
+    /// Whether switching on would need the user's agreement first.
+    var needsConsent: Bool { !rules([:]).matchStoppers.isEmpty }
 
-    /// The user wants every screen of the moment matched. False when that turns out to cost a wallpaper the
-    /// user had not been warned about: then the warning shows now, and the question stands.
+    /// The user wants the village, whatever it costs the displays of the moment. False when the warning was out of
+    /// date: then the right one shows now, and the question stands.
     func match() -> Bool {
-        let warned = !isRestorable
-        check()
-        guard isRestorable || warned else { return false }
-        match(shown)
-        return true
-    }
-
-    /// The same for a screen that had been left alone; unless matching has been switched off since.
-    func match(alsoOn key: String) {
-        if game.settings.wallpaperMatches { match(shown.filter { $0.key == key }) }
-    }
-
-    private func match(_ screens: [Screen]) {
-        agreed.agree(on: Dictionary(screens.map { ($0.key, kind($0)) }, uniquingKeysWith: { a, _ in a }))
+        guard agree() else { return false }
         if game.settings.wallpaperMatches {
             note(.settingsChanged)
         } else {
             game.settings.answerWallpaper(sync: true)   // which leads to a new picture
         }
+        return true
+    }
+
+    /// The same for a restore that was stopped; unless it has been called off since.
+    func goOnRestoring() -> Bool {
+        guard !game.settings.wallpaperSync else { return true }
+        guard agree() else { return false }
+        work()
+        return true
+    }
+
+    private func agree() -> Bool {
+        let warned = notRestorable
+        check()
+        guard notRestorable.allSatisfy(warned.contains) else { return false }
+        agreed = rules().agreement
+        return true
     }
 
     // MARK: Restoring
 
-    private func restorePlan() -> RestorePlan {
-        RestorePlan(originals: game.settings.originalWallpapers,
-                    connected: Dictionary(screens.map { ($0.key, current($0.screen)) }, uniquingKeysWith: { a, _ in a }),
-                    ourFolders: ourFolders, fileExists: Self.fileExists)
-    }
-
     /// Stops matching, puts back what can be put back, and tells in `byHand` what cannot.
     func restoreOriginals() {
-        let plan = restorePlan()
-        game.settings.beginRestore(plan)
-        carryOut(plan)
-        Self.log.notice("restoring: \(plan.now.count) now, \(plan.later.count) later, \(plan.byHand.count) by hand")
+        tries = [:]
+        game.settings = rules().startingRestore
+        work()
         check()
     }
 
-    /// Screens that were not connected when the user asked for the originals back.
-    private func restorePending() {
-        for target in screens where game.settings.pendingWallpaperRestores.contains(target.key) {
-            guard let now = current(target.screen) else { continue }   // not known yet
-            let original = game.settings.originalWallpapers[target.key]
-            let plan = RestorePlan(originals: original.map { [target.key: $0] } ?? [:], connected: [target.key: now],
-                                   ourFolders: ourFolders, fileExists: Self.fileExists)
-            if plan.now.isEmpty { game.settings.endRestore(target.key, restored: false) }
-            carryOut(plan)
-            if !byHand.isEmpty { onByHand?() }
+    /// The connected displays stay as they are.
+    func cancelRestore() {
+        let connected = rules().displays.map(\.key)
+        game.settings.pendingWallpaperRestores.removeAll { connected.contains($0) }
+        check()
+    }
+
+    private var restoreIsDue: Bool { !game.settings.pendingWallpaperRestores.isEmpty && restoreStep(agreed) != nil }
+
+    /// Nil when there is nothing to do, or not now.
+    private func restoreStep(_ yes: [String: URL]) -> RestoreStep? {
+        var rules = rules(yes)
+        let step = rules.nextRestore()
+        switch step {
+        case .putBack, .finished: return step
+        case .stopped, .nothing: return nil
         }
     }
 
-    private func carryOut(_ plan: RestorePlan) {
-        var left = plan.byHand
-        for (key, url) in plan.now {
-            let target = screens.first { $0.key == key }
-            let restored = target.map { setWallpaper(url, .restore, on: $0, "restore") } ?? false
-            game.settings.endRestore(key, restored: restored)
-            if !restored { left.append(key) }
+    private func restore(_ yes: [String: URL]) async {
+        while true {
+            var rules = rules(yes)
+            let step = rules.nextRestore()
+            tries = rules.tries
+            switch step {
+            case .putBack(let key, let url):
+                await change(key, to: url, "restore") { self.rules(yes).mayRestore(key) }
+            case .finished:
+                let end = rules.finishingRestore()
+                tries = [:]
+                game.settings = end.settings
+                Self.log.notice("restored, \(end.byHand.count) left to the user")
+                let names = named(end.byHand).map(\.name)
+                if !names.isEmpty {
+                    byHand = names
+                    onByHand?()
+                }
+                return
+            case .stopped:
+                return
+            case .nothing:
+                tries = [:]
+                return
+            }
         }
-        guard !left.isEmpty else { return }
-        let names = Dictionary(NSScreen.connected().map { ($0.key, $0.name) }, uniquingKeysWith: { a, _ in a })
-        byHand = Set(left.compactMap { names[$0] }).sorted()
     }
 
     static func openWallpaperSettings() {
@@ -282,51 +294,60 @@ final class WallpaperManager: ObservableObject {
 
     // MARK: The wallpaper itself
 
-    private func decide(_ purpose: WallpaperDecision.Purpose, _ target: Screen) -> WallpaperDecision {
-        let settings = game.settings
-        return .decide(purpose, answered: settings.wallpaperAnswered, sync: settings.wallpaperSync,
-                       dataDirectoryOverridden: development.dataDirectoryOverridden, demo: development.demo,
-                       content: target.content, current: kind(target),
-                       agreed: agreed.screens.contains(target.key))
-    }
-
-    private func kind(_ target: Screen) -> CurrentWallpaper {
-        CurrentWallpaper(current(target.screen), ourFolders: ourFolders, fileExists: Self.fileExists)
+    /// What to go by at the moment. Asks macOS for the displays, as one may have been plugged in just now.
+    private func rules(_ yes: [String: URL]? = nil) -> WallpaperRules {
+        let keys = NSScreen.displayKeys(for: NSScreen.screens)
+        let shown = Set(screens.filter { $0.content != .off }.map(\.key))
+        let displays = NSScreen.screens.map { screen in
+            let key = keys[screen.displayID] ?? "display-\(screen.displayID)"
+            return DisplayWallpaper(key: key, url: current(screen), isShown: shown.contains(key))
+        }
+        return WallpaperRules(displays: displays, settings: game.settings, development: development, agreed: yes ?? agreed,
+                              tries: tries, ourFolders: ourFolders, fileExists: Self.fileExists)
     }
 
     private func current(_ screen: NSScreen) -> URL? {
         NSWorkspace.shared.desktopImageURL(for: screen)
     }
 
-    /// The only place that changes a wallpaper of this Mac. Returns false when it did not work.
-    @discardableResult
-    private func setWallpaper(_ url: URL?, _ purpose: WallpaperDecision.Purpose, on target: Screen, _ detail: String) -> Bool {
-        let key = target.key
-        switch decide(purpose, target) {
-        case .dryRun(let obstacle):
-            let verdict = obstacle.map { "would leave it alone, \($0.rawValue)" } ?? "would change it"
-            Self.log.notice("dry run: \(key, privacy: .public): \(detail, privacy: .public), \(verdict, privacy: .public)")
-            return false   // or a restore would count, and a real record be forgotten
-        case .leaveAlone(let obstacle):
-            Self.log.notice("\(key, privacy: .public): left alone, \(obstacle.rawValue, privacy: .public)")
-            return false
-        case .change:
-            guard let url else { return false }
-            // Ours is exactly as big as the screen. For the user's own, filling the screen is what macOS does by itself.
-            let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
-                .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue,
-                .allowClipping: true,
-            ]
-            do {
-                try NSWorkspace.shared.setDesktopImageURL(url, for: target.screen, options: options)
-                Self.log.notice("\(key, privacy: .public): changed, \(detail, privacy: .public)")
-                return true
-            } catch {
-                let e = error as NSError
-                Self.log.error("\(key, privacy: .public): not changed (\(e.domain, privacy: .public) \(e.code))")
-                return false
-            }
+    /// The only place that changes a wallpaper of this Mac, which may change them all. Returns once macOS can be
+    /// believed again. `decide` is asked before the wallpapers are written down, and again right before the change.
+    private func change(_ key: String, to url: URL?, _ detail: String, decide: () -> WallpaperDecision) async {
+        var recorded = false
+        if decide().obstacle == nil {
+            let new = rules().toRecord
+            if !new.isEmpty { game.settings.originalWallpapers.merge(new) { $1 } }
+            recorded = await game.settingsSaved()
         }
+        let decision = decide(), before = rules()
+        guard case .change = decision else {
+            Self.log.notice("\(key, privacy: .public): \(detail, privacy: .public), \(String(describing: decision), privacy: .public)")
+            return
+        }
+        guard let url, let screen = screens.first(where: { $0.key == key })?.screen else { return }
+        guard recorded, before.toRecord.isEmpty else {
+            Self.log.error("\(key, privacy: .public): left alone, not all wallpapers are on record")
+            return
+        }
+        // Ours is exactly as big as the screen. For the user's own, filling the screen is what macOS does by itself.
+        let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
+            .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue,
+            .allowClipping: true,
+        ]
+        do {
+            try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: options)
+            Self.log.notice("\(key, privacy: .public): changed, \(detail, privacy: .public)")
+        } catch {
+            let e = error as NSError
+            Self.log.error("\(key, privacy: .public): not changed (\(e.domain, privacy: .public) \(e.code))")
+            return
+        }
+        // Right after a change, macOS still says what was there before.
+        try? await Task.sleep(for: .seconds(5))
+        var after = rules()
+        after.learn(from: before.displays, changing: key, to: url)
+        tries = after.tries
+        if after.settings != game.settings { game.settings = after.settings }
     }
 
     // MARK: Files
@@ -357,9 +378,10 @@ final class WallpaperManager: ObservableObject {
 #if DEBUG
 extension WallpaperManager {
     /// For looking at the windows.
-    func pretend(isRestorable: Bool, leftAlone: [Named] = [], canRestore: Bool = false) {
-        self.isRestorable = isRestorable
-        self.leftAlone = leftAlone
+    func pretend(notRestorable: [Named] = [], stoppedBy: [Named] = [], unreadable: [Named] = [], canRestore: Bool = false) {
+        self.notRestorable = notRestorable
+        self.stoppedBy = stoppedBy
+        self.unreadable = unreadable
         self.canRestore = canRestore
     }
 }

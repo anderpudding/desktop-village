@@ -52,9 +52,9 @@ public enum L10n {
         case screensSection, screensNote, screenVillage, screenSkyOnly, screenOff
         case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
         case wallpaperSection, wallpaperSync, wallpaperSyncNote, wallpaperByHand, wallpaperRestorable
-        case wallpaperKeepsMatching, wallpaperLeftAlone, wallpaperMatchToo
+        case wallpaperEveryDisplay, wallpaperKeepsMatching, wallpaperStopped, wallpaperReview, wallpaperUnreadable
         case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, openWallpaperSettings
-        case wallpaperQuestion, wallpaperQuestionOneScreen, wallpaperMatch, wallpaperKeep
+        case wallpaperQuestion, wallpaperQuestionRestore, wallpaperMatch, wallpaperKeep
         case accessSection, accessOn, accessPaused, accessOff, guideAgain
         // Relic book
         case relicBook, relicsFound, relicsNote, relicUnknown, relicNotFoundYet, relicNew
@@ -130,30 +130,35 @@ public enum L10n {
                 "Mission Control과 잠금 화면에서도, 앱을 끈 뒤에도 마을이 보여요.",
                 "Shows the village in Mission Control, on the lock screen and after you quit, too.")
             case .wallpaperByHand: (
-                "지금 배경화면은 되돌릴 때 직접 다시 골라야 해요.",
-                "To get your current wallpaper back later, you'll have to choose it again yourself.")
+                "%@ 모니터의 원래 배경화면은 앱이 되돌릴 수 없어서, 나중에 직접 다시 골라야 해요.",
+                "The app can't bring back the original wallpaper on %@. You'd have to choose it again yourself later.")
             case .wallpaperRestorable: (
-                "언제든 설정에서 원래 배경화면으로 되돌릴 수 있어요.",
-                "You can restore your current wallpaper in Settings at any time.")
+                "나중에 설정에서 되돌릴 수 있어요. 모니터나 데스크탑마다 배경화면이 다르면 일부는 직접 다시 골라야 할 수도 있어요.",
+                "You can restore your wallpaper later in Settings. If your displays or Spaces have different ones, you may have to choose some of them again yourself.")
+            case .wallpaperEveryDisplay: (
+                "모든 모니터와 데스크탑(Space)의 배경화면이 함께 바뀔 수 있어요.",
+                "This may change the wallpaper on every display and in every Space.")
             case .wallpaperKeepsMatching: (
                 "켜 둔 동안 다른 배경화면을 고르면 다시 마을로 바뀔 수 있어요. 되돌릴 때는 가능하면 마지막에 고른 배경화면이 돌아와요.",
                 "While this is on, a wallpaper you choose may be changed back to the village. Restoring brings back the last one you chose, where possible.")
-            case .wallpaperQuestionOneScreen: (
-                "%@ 화면의 배경화면도 마을로 맞출까요?", "Match the wallpaper on %@ to the village?")
-            case .wallpaperLeftAlone: (
-                "%@ 화면의 배경화면은 그대로 두었어요.",
-                "The wallpaper on %@ was left as it is.")
-            case .wallpaperMatchToo: ("이 화면도 맞추기", "Match This Screen Too")
+            case .wallpaperStopped: (
+                "%@ 모니터의 배경화면이 바뀔 수 있어서 잠시 멈췄어요. 계속해도 될지 확인해 주세요.",
+                "On hold: this could change the wallpaper on %@. Click Review to decide.")
+            case .wallpaperReview: ("확인하기…", "Review…")
+            case .wallpaperUnreadable: (
+                "%@ 모니터의 배경화면이 무엇인지 알 수 없어서 잠시 멈췄어요. 배경화면 설정에서 그 모니터의 배경화면을 다시 골라 주세요.",
+                "On hold: the app can't tell what the wallpaper on %@ is. Please choose that display's wallpaper again in Wallpaper settings.")
             case .restoreWallpaper: ("원래 배경화면으로 되돌리기", "Restore My Original Wallpaper")
             case .restoreNote: (
                 "되돌려도 마을은 바탕화면에 그대로 있어요. 원래 배경화면은 잠금 화면에서, 그리고 앱을 끄면 보여요.",
                 "If you restore it, the village stays on your desktop. You'll see your own wallpaper on the lock screen and after you quit.")
             case .restoreByHandTitle: ("배경화면을 직접 다시 골라 주세요", "Choose Your Wallpaper Again")
             case .restoreByHandText: (
-                "이 화면의 원래 배경화면은 앱이 되돌려 놓을 수 없어요: %@\n\n배경화면 설정을 열 테니 거기에서 골라 주세요.",
-                "The app can't bring back the original wallpaper on: %@\n\nChoose it again in Wallpaper settings, which will open next.")
+                "다음 모니터의 원래 배경화면은 앱이 되돌려 놓지 못했어요: %@\n\n배경화면 설정을 열 테니 거기에서 골라 주세요.",
+                "The app couldn't bring back the original wallpaper on: %@\n\nChoose it again in Wallpaper settings, which will open next.")
             case .openWallpaperSettings: ("배경화면 설정 열기", "Open Wallpaper Settings")
             case .wallpaperQuestion: ("Mac 배경화면도 마을로 맞출까요?", "Match the Mac wallpaper to the village?")
+            case .wallpaperQuestionRestore: ("원래 배경화면으로 되돌릴까요?", "Restore your original wallpaper?")
             case .wallpaperMatch: ("마을로 맞추기", "Match the Village")
             case .wallpaperKeep: ("그대로 두기", "Keep My Wallpaper")
             case .accessSection: ("휴지통 권한", "Trash access")

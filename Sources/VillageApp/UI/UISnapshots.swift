@@ -7,6 +7,9 @@ import VillageCore
 /// then quits. For the other language add `-AppleLanguages "(en)"`. Nothing is saved or watched.
 @MainActor
 enum UISnapshots {
+    private static let displays = ["LG ULTRAGEAR", "Built-in Retina Display", "H27T27"].map {
+        WallpaperManager.Named(key: $0, name: $0)
+    }
     private static let noUpdates = Updater(feed: nil)
     /// Never started.
     private static let updates = Updater(feed: UpdateFeed(feed: "https://example.com/appcast.xml",
@@ -25,30 +28,32 @@ enum UISnapshots {
                     save(updating.make(.guide), appearance, "\(prefix)guide-updates-\(suffix)")
                     for restorable in [true, false] {
                         let question = windows.make(.wallpaper)
-                        wallpaper.pretend(isRestorable: restorable)
+                        wallpaper.pretend(notRestorable: restorable ? [] : displays)
                         save(question, appearance, "\(prefix)wallpaper-\(restorable ? "restorable" : "byhand")-\(suffix)")
                     }
                     var matching = AppSettings()
                     matching.answerWallpaper(sync: true)
                     let (all, matched) = makeWindows(midGame, watching: true, settings: matching)
                     let settings = all.make(.settings)
-                    matched.pretend(isRestorable: true, canRestore: true)
+                    matched.pretend(canRestore: true)
                     save(settings, appearance, "\(prefix)settings-\(suffix)", height: 1120)
-                    let leftAlone = all.make(.settings)
-                    matched.pretend(isRestorable: false, leftAlone: [.init(key: "B", name: "Built-in Retina Display")], canRestore: true)
-                    save(leftAlone, appearance, "\(prefix)settings-left-alone-\(suffix)", height: 1120)
-                    let oneScreen = NSWindow(contentViewController: NSHostingController(rootView: WallpaperQuestionView(
-                        wallpaper: wallpaper, screen: .init(key: "B", name: "Built-in Retina Display")) { _ in }))
-                    oneScreen.title = L10n.t(.appName)
-                    oneScreen.isReleasedWhenClosed = false
-                    oneScreen.styleMask = [.titled, .closable]
-                    save(oneScreen, appearance, "\(prefix)wallpaper-one-screen-\(suffix)")
+                    let stopped = all.make(.settings)
+                    matched.pretend(notRestorable: displays, stoppedBy: Array(displays.prefix(2)),
+                                    unreadable: Array(displays.suffix(1)), canRestore: true)
+                    save(stopped, appearance, "\(prefix)settings-stopped-\(suffix)", height: 1180)
+                    let restore = NSWindow(contentViewController: NSHostingController(rootView: WallpaperQuestionView(
+                        wallpaper: wallpaper, question: .restore) { _ in }))
+                    wallpaper.pretend(notRestorable: Array(displays.suffix(1)))
+                    restore.title = L10n.t(.appName)
+                    restore.isReleasedWhenClosed = false
+                    restore.styleMask = [.titled, .closable]
+                    save(restore, appearance, "\(prefix)wallpaper-restore-\(suffix)")
                     var paused = AppSettings()
                     paused.paused = true
                     paused.onboardingShown = true
                     let (others, unasked) = makeWindows(midGame, watching: true, settings: paused)
                     let off = others.make(.settings)
-                    unasked.pretend(isRestorable: false)
+                    unasked.pretend(notRestorable: displays)
                     save(off, appearance, "\(prefix)settings-byhand-paused-\(suffix)", height: 1120)
                     save(others.make(.guide), appearance, "\(prefix)guide-paused-\(suffix)")
                     save(windows.make(.relicBook), appearance, "\(prefix)relics-\(suffix)", height: 1900)
@@ -96,7 +101,7 @@ enum UISnapshots {
 
         for guarded in [false, true] {
             var answers = 0, forward = 0
-            let content = NSHostingController(rootView: WallpaperQuestionView(wallpaper: wallpaper(game), screen: nil) { _ in answers += 1 })
+            let content = NSHostingController(rootView: WallpaperQuestionView(wallpaper: wallpaper(game), question: .match) { _ in answers += 1 })
             let window = guarded ? ProbeWindow(contentViewController: content) : NSWindow(contentViewController: content)
             (window as? ProbeWindow)?.onForward = { forward += 1 }
             window.layoutIfNeeded()

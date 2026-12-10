@@ -6,21 +6,23 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var paused: Bool = false
     public var launchAtLogin: Bool = true
     public var screens: [String: ScreenContent] = [:]
-    /// The only record of the user's original wallpaper per screen; never lose it.
+    /// The only record of the wallpapers the user had, by display; never lose it.
     public var originalWallpapers: [String: URL] = [:]
     public var onboardingShown: Bool = false
     public var wallpaperSync: Bool = true
     /// The wallpaper is never touched before the user has been asked.
     public var wallpaperAnswered: Bool = false
-    /// Screens that get their original wallpaper back once they are connected.
+    /// Displays that are to get their original wallpaper back, connected or not.
     public var pendingWallpaperRestores: [String] = []
+    /// Displays that kept their wallpaper when that of another one was changed.
+    public var unreachedDisplays: [String] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case dockPlacement, skyMode, paused, launchAtLogin, screens
         case originalWallpapers, onboardingShown, wallpaperSync
-        case wallpaperAnswered, pendingWallpaperRestores
+        case wallpaperAnswered, pendingWallpaperRestores, unreachedDisplays
     }
 
     /// Every key is optional so adding a setting later never wipes existing ones.
@@ -36,6 +38,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         wallpaperSync = try c.decodeIfPresent(Bool.self, forKey: .wallpaperSync) ?? true
         wallpaperAnswered = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAnswered) ?? false
         pendingWallpaperRestores = try c.decodeIfPresent([String].self, forKey: .pendingWallpaperRestores) ?? []
+        unreachedDisplays = try c.decodeIfPresent([String].self, forKey: .unreachedDisplays) ?? []
     }
 }
 

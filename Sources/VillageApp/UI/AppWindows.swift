@@ -7,7 +7,7 @@ import VillageCore
 final class AppWindows: NSObject, NSWindowDelegate {
     enum Kind {
         case guide, relicBook, settings
-        /// Asks whether the Mac wallpaper may show the village.
+        /// Asks about the wallpapers of this Mac.
         case wallpaper
     }
 
@@ -20,8 +20,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
     private let art: ArtProvider
     private let updater: Updater
     private var open: [Kind: NSWindow] = [:]
-    /// The screen the question about the wallpaper is about; nil for all.
-    private var questionScreen: WallpaperManager.Named?
+    private var wallpaperQuestion = WallpaperQuestion.match
     /// Known when the relic book was last closed, or when the app started.
     private var seenRelics: Set<String>
 
@@ -48,9 +47,9 @@ final class AppWindows: NSObject, NSWindowDelegate {
     }
 
     /// Whatever the question was about before.
-    func askAboutWallpaper(on screen: WallpaperManager.Named? = nil) {
+    func askAboutWallpaper(_ question: WallpaperQuestion = .match) {
         open[.wallpaper]?.close()
-        questionScreen = screen
+        wallpaperQuestion = question
         show(.wallpaper)
     }
 
@@ -62,7 +61,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
                 [weak self] in self?.open[.guide]?.performClose(nil)
             })
         case .wallpaper:
-            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper, screen: questionScreen) {
+            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper, question: wallpaperQuestion) {
                 [weak self] in self?.answerWallpaper($0)
             }, class: QuestionWindow.self)
         case .relicBook:
@@ -72,7 +71,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
             return makeWindow(.settings, SettingsView(
                 game: game, login: login, wallpaper: wallpaper,
                 showGuide: { [weak self] in self?.show(.guide) },
-                askAboutWallpaper: { [weak self] in self?.askAboutWallpaper(on: $0) }
+                askAboutWallpaper: { [weak self] in self?.askAboutWallpaper($0) }
             ), size: NSSize(width: 480, height: 880))
         }
     }
@@ -123,13 +122,13 @@ final class AppWindows: NSObject, NSWindowDelegate {
         }
     }
 
-    private func answerWallpaper(_ sync: Bool) {
-        if let screen = questionScreen {
-            if sync { wallpaper.match(alsoOn: screen.key) }
-        } else if !sync {
-            game.settings.answerWallpaper(sync: false)
-        } else if !wallpaper.match() {
-            return
+    private func answerWallpaper(_ yes: Bool) {
+        switch (wallpaperQuestion, yes) {
+        case (.match, true): guard wallpaper.match() else { return }
+        // Asked because of a display that stands in the way, a no leaves things as they are.
+        case (.match, false): if !game.settings.wallpaperMatches { game.settings.answerWallpaper(sync: false) }
+        case (.restore, true): guard wallpaper.goOnRestoring() else { return }
+        case (.restore, false): wallpaper.cancelRestore()
         }
         open[.wallpaper]?.performClose(nil)
     }
