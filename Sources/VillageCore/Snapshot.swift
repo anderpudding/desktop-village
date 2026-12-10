@@ -81,6 +81,27 @@ public struct DevelopmentRun: Equatable, Sendable {
     }
 }
 
+/// What a screen has for a wallpaper at the moment.
+public enum CurrentWallpaper: Equatable, Sendable {
+    /// A picture of the village.
+    case ours
+    /// The user's own, and the app can put it back.
+    case restorable
+    /// The user's own, and only the user can bring it back.
+    case unrestorable
+    /// macOS does not say.
+    case unknown
+
+    public init(_ url: URL?, ourFolders: [URL], fileExists: (URL) -> Bool) {
+        guard let url else { self = .unknown; return }
+        if WallpaperOriginals.isOurs(url, ourFolders) {
+            self = .ours
+        } else {
+            self = WallpaperRestorability.isRestorable(url, fileExists: fileExists) ? .restorable : .unrestorable
+        }
+    }
+}
+
 /// Whether a screen's wallpaper may be changed. Every change is decided here.
 public enum WallpaperDecision: Equatable, Sendable {
     public enum Purpose: Sendable {
@@ -92,6 +113,11 @@ public enum WallpaperDecision: Equatable, Sendable {
 
     public enum Obstacle: String, Sendable {
         case notAnswered, syncOff, syncOn, screenOff
+        /// It could not be restored, and the user has not agreed to lose it on this screen.
+        case notAgreed
+        case unknownWallpaper
+        /// There is nothing of ours to take away.
+        case notOurs
     }
 
     case change
@@ -99,17 +125,31 @@ public enum WallpaperDecision: Equatable, Sendable {
     case dryRun(Obstacle?)
     case leaveAlone(Obstacle)
 
+    /// `agreed`: the user accepts that this screen's wallpaper cannot be restored.
     public static func decide(_ purpose: Purpose, answered: Bool, sync: Bool, dataDirectoryOverridden: Bool,
-                              demo: Bool, content: ScreenContent) -> WallpaperDecision {
+                              demo: Bool, content: ScreenContent, current: CurrentWallpaper,
+                              agreed: Bool) -> WallpaperDecision {
         let obstacle: Obstacle? = switch purpose {
         case _ where !answered: .notAnswered
         case .match where !sync: .syncOff
         case .match where content == .off: .screenOff
+        case .match where current == .unknown: .unknownWallpaper
+        case .match where current == .unrestorable && !agreed: .notAgreed
         case .restore where sync: .syncOn
+        case .restore where current != .ours: .notOurs
         default: nil
         }
         if dataDirectoryOverridden || demo { return .dryRun(obstacle) }
         return obstacle.map { .leaveAlone($0) } ?? .change
+    }
+
+    /// Nil when it is, or would be, changed.
+    public var obstacle: Obstacle? {
+        switch self {
+        case .change: nil
+        case .dryRun(let obstacle): obstacle
+        case .leaveAlone(let obstacle): obstacle
+        }
     }
 }
 
@@ -132,16 +172,24 @@ public enum WallpaperRestorability {
 }
 
 public enum WallpaperOriginals {
-    /// The wallpaper the user had before the village, if known. A picture of ours never is: it only looks like
-    /// one after the settings were lost.
-    public static func original(current: URL?, recorded: URL?, ourFolders: [URL]) -> URL? {
-        [recorded, current].compactMap { $0 }.first { !isOurs($0, ourFolders) }
+    /// What to write down before a change; nil when there is nothing (more) to write down. A picture of ours
+    /// never is the original: it only looks like one after the settings were lost. `again`: the record may be
+    /// out of date, so what is there now counts.
+    public static func toRecord(current: URL?, recorded: URL?, again: Bool, ourFolders: [URL]) -> URL? {
+        guard let current, !isOurs(current, ourFolders), current != recorded else { return nil }
+        let keep = recorded.map { !again && !isOurs($0, ourFolders) } ?? false
+        return keep ? nil : current
     }
 
-    /// What to write down before the first change; nil when there is nothing (more) to write down.
-    public static func toRecord(current: URL?, recorded: URL?, ourFolders: [URL]) -> URL? {
-        let original = original(current: current, recorded: recorded, ourFolders: ourFolders)
-        return original == recorded ? nil : original
+    /// Whether the app could bring back what these screens had: what they show now or, where that is ours,
+    /// what was recorded. No screens, no promise.
+    public static func allRestorable(_ screens: [(current: URL?, recorded: URL?)], ourFolders: [URL],
+                                     fileExists: (URL) -> Bool) -> Bool {
+        !screens.isEmpty && screens.allSatisfy { screen in
+            let isMatched = screen.current.map { isOurs($0, ourFolders) } ?? false
+            let original = isMatched ? screen.recorded : screen.current
+            return CurrentWallpaper(original, ourFolders: ourFolders, fileExists: fileExists) == .restorable
+        }
     }
 
     public static func isOurs(_ url: URL, _ ourFolders: [URL]) -> Bool {
@@ -150,7 +198,8 @@ public enum WallpaperOriginals {
     }
 }
 
-/// How to go back to the wallpapers the user had. All lists hold screen keys, sorted.
+/// How to go back to the wallpapers the user had. All lists hold screen keys, sorted. A connected screen that
+/// does not show a picture of ours is in none of them: the user has chosen something else there.
 public struct RestorePlan: Equatable, Sendable {
     public var now: [String: URL] = [:]
     /// Screens that are not connected.
@@ -160,32 +209,55 @@ public struct RestorePlan: Equatable, Sendable {
 
     /// `connected` holds what each connected screen shows at the moment.
     public init(originals: [String: URL], connected: [String: URL?], ourFolders: [URL], fileExists: (URL) -> Bool) {
-        for (key, recorded) in originals {
-            let restorable = !WallpaperOriginals.isOurs(recorded, ourFolders)
-                && WallpaperRestorability.isRestorable(recorded, fileExists: fileExists)
-            if !restorable {
-                byHand.append(key)
-            } else if connected.keys.contains(key) {
-                now[key] = recorded
+        for (key, url) in connected {
+            guard let url, WallpaperOriginals.isOurs(url, ourFolders) else { continue }
+            if let original = originals[key],
+               CurrentWallpaper(original, ourFolders: ourFolders, fileExists: fileExists) == .restorable {
+                now[key] = original
             } else {
-                later.append(key)
+                byHand.append(key)
             }
         }
-        // Showing the village, but nobody knows what was there before.
-        byHand += connected.filter { key, url in
-            originals[key] == nil && url.map { WallpaperOriginals.isOurs($0, ourFolders) } == true
-        }.keys
-        later.sort()
+        later = originals.keys.filter { !connected.keys.contains($0) }.sorted()
         byHand.sort()
+    }
+
+    /// `pending`: screens that have been promised their wallpaper already.
+    public func hasWork(pending: [String]) -> Bool {
+        !now.isEmpty || !byHand.isEmpty || later.contains { !pending.contains($0) }
     }
 }
 
 extension AppSettings {
     /// The user has said whether the Mac wallpaper may show the village.
     public mutating func answerWallpaper(sync: Bool) {
+        if !sync {
+            agreedWallpapers = []
+        } else if !wallpaperMatches {
+            staleOriginals = originalWallpapers.keys.sorted()
+        }
         wallpaperAnswered = true
         wallpaperSync = sync
         if sync { pendingWallpaperRestores = [] }
+    }
+
+    /// Yes, even where the wallpaper of these screens cannot be restored.
+    public mutating func matchWallpaper(agreed screens: [String]) {
+        answerWallpaper(sync: true)
+        agreedWallpapers = Set(agreedWallpapers).union(screens).sorted()
+    }
+
+    /// Stops matching. What `plan` can put back is forgotten with `forgetWallpaper` once it is back.
+    public mutating func beginRestore(_ plan: RestorePlan) {
+        answerWallpaper(sync: false)
+        plan.byHand.forEach { forgetWallpaper($0) }
+        pendingWallpaperRestores = plan.later
+    }
+
+    public mutating func forgetWallpaper(_ key: String) {
+        originalWallpapers[key] = nil
+        staleOriginals.removeAll { $0 == key }
+        pendingWallpaperRestores.removeAll { $0 == key }
     }
 
     /// True for someone who finished the guide before it asked about the wallpaper, or left it without an answer.
@@ -196,7 +268,7 @@ extension AppSettings {
 
     public func needsNewWallpaper(since old: AppSettings) -> Bool {
         guard wallpaperMatches else { return false }
-        return !old.wallpaperMatches || skyMode != old.skyMode || dockPlacement != old.dockPlacement || screens != old.screens
+        return !old.wallpaperMatches || agreedWallpapers != old.agreedWallpapers || skyMode != old.skyMode || dockPlacement != old.dockPlacement || screens != old.screens
     }
 }
 

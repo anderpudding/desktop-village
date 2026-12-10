@@ -19,8 +19,6 @@ final class AppWindows: NSObject, NSWindowDelegate {
     private let wallpaper: WallpaperManager
     private let art: ArtProvider
     private var open: [Kind: NSWindow] = [:]
-    /// How the guide is being left, when not by closing its window.
-    private var guideExit = GuideOutcome.Exit.closed
     /// Known when the relic book was last closed, or when the app started.
     private var seenRelics: Set<String>
 
@@ -46,31 +44,32 @@ final class AppWindows: NSObject, NSWindowDelegate {
     }
 
     func make(_ kind: Kind) -> NSWindow {
-        wallpaper.checkRestorable()
+        wallpaper.check()
         switch kind {
         case .guide:
-            let firstTime = !game.settings.onboardingShown
-            return makeWindow(.appName, OnboardingView(game: game, wallpaper: wallpaper, firstTime: firstTime) { [weak self] exit in
-                self?.leaveGuide(exit)
+            return makeWindow(.appName, OnboardingView(game: game, firstTime: !game.settings.onboardingShown) {
+                [weak self] in self?.open[.guide]?.performClose(nil)
             })
         case .wallpaper:
-            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper) { [weak self] sync in
-                self?.game.settings.answerWallpaper(sync: sync)
-                self?.open[.wallpaper]?.performClose(nil)
-            })
+            return makeWindow(.appName, WallpaperQuestionView(wallpaper: wallpaper) {
+                [weak self] in self?.answerWallpaper($0)
+            }, class: QuestionWindow.self)
         case .relicBook:
             return makeWindow(.relicBook, RelicBookView(game: game, art: art, seen: seenRelics),
                               size: NSSize(width: 860, height: 680))
         case .settings:
-            return makeWindow(.settings, SettingsView(game: game, login: login, wallpaper: wallpaper) {
-                [weak self] in self?.show(.guide)
-            }, size: NSSize(width: 480, height: 880))
+            return makeWindow(.settings, SettingsView(
+                game: game, login: login, wallpaper: wallpaper,
+                showGuide: { [weak self] in self?.show(.guide) },
+                askAboutWallpaper: { [weak self] in self?.show(.wallpaper) }
+            ), size: NSSize(width: 480, height: 880))
         }
     }
 
     /// With a `size` to start from, the window can be resized; otherwise it is as big as its contents.
-    private func makeWindow(_ title: L10n.Key, _ content: some View, size: NSSize? = nil) -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: content))
+    private func makeWindow(_ title: L10n.Key, _ content: some View, size: NSSize? = nil,
+                            class: NSWindow.Type = NSWindow.self) -> NSWindow {
+        let window = `class`.init(contentViewController: NSHostingController(rootView: content))
         window.title = L10n.t(title)
         window.styleMask = [.titled, .closable]
         if let size {
@@ -90,11 +89,10 @@ final class AppWindows: NSObject, NSWindowDelegate {
         // Back from System Settings, perhaps.
         game.checkAccess()
         login.refresh()
-        wallpaper.checkRestorable()
+        wallpaper.check()
     }
 
     func windowWillClose(_ notification: Notification) {
-        if quitting { guideExit = .quit }
         guard let kind = open.first(where: { $0.value === notification.object as? NSWindow })?.key else { return }
         open[kind] = nil
         switch kind {
@@ -112,20 +110,23 @@ final class AppWindows: NSObject, NSWindowDelegate {
         }
     }
 
-    private func leaveGuide(_ exit: GuideOutcome.Exit) {
-        guideExit = exit
-        open[.guide]?.performClose(nil)
+    private func answerWallpaper(_ sync: Bool) {
+        if !sync {
+            game.settings.answerWallpaper(sync: false)
+        } else if !wallpaper.match() {
+            return
+        }
+        open[.wallpaper]?.performClose(nil)
     }
 
     private func guideClosed() {
-        let outcome = GuideOutcome(guideExit, shownBefore: game.settings.onboardingShown,
+        let outcome = GuideOutcome(quitting: quitting, shownBefore: game.settings.onboardingShown, hasAccess: game.watching,
                                    wantsLogin: game.settings.launchAtLogin, loginIsOn: login.isOn)
-        guideExit = .closed
-        var settings = game.settings
-        if outcome.finished { settings.onboardingShown = true }
-        if outcome.answersWallpaper, !settings.wallpaperAnswered { settings.answerWallpaper(sync: settings.wallpaperSync) }
-        game.settings = settings
+        if outcome.finished { game.settings.onboardingShown = true }
         if let on = outcome.setLogin { login.set(on) }
+        if outcome.asksAboutWallpaper, game.settings.asksAboutWallpaper {
+            DispatchQueue.main.async { [self] in show(.wallpaper) }   // once the guide is gone
+        }
     }
 }
 

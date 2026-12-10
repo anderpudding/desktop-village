@@ -17,23 +17,27 @@ enum UISnapshots {
                 save(windows.make(.guide), appearance, "\(prefix)guide-\(watching ? "allowed" : "asking")-\(suffix)")
                 if watching {
                     for restorable in [true, false] {
-                        let kind = restorable ? "restorable" : "byhand"
-                        let guide = windows.make(.guide), question = windows.make(.wallpaper)
+                        let question = windows.make(.wallpaper)
                         wallpaper.pretend(isRestorable: restorable)
-                        if !restorable { save(guide, appearance, "\(prefix)guide-allowed-byhand-\(suffix)") }
-                        save(question, appearance, "\(prefix)wallpaper-\(kind)-\(suffix)")
+                        save(question, appearance, "\(prefix)wallpaper-\(restorable ? "restorable" : "byhand")-\(suffix)")
                     }
                     var matching = AppSettings()
                     matching.answerWallpaper(sync: true)
-                    matching.originalWallpapers = ["A": URL(fileURLWithPath: "/a.jpg")]
-                    save(makeWindows(midGame, watching: true, settings: matching).0.make(.settings), appearance,
-                         "\(prefix)settings-\(suffix)", height: 1060)
+                    let (all, matched) = makeWindows(midGame, watching: true, settings: matching)
+                    let settings = all.make(.settings)
+                    matched.pretend(isRestorable: true, canRestore: true)
+                    save(settings, appearance, "\(prefix)settings-\(suffix)", height: 1120)
+                    let leftAlone = all.make(.settings)
+                    matched.pretend(isRestorable: false, leftAlone: [.init(key: "B", name: "Built-in Retina Display")], canRestore: true)
+                    save(leftAlone, appearance, "\(prefix)settings-left-alone-\(suffix)", height: 1120)
                     var paused = AppSettings()
                     paused.paused = true
+                    paused.onboardingShown = true
                     let (others, unasked) = makeWindows(midGame, watching: true, settings: paused)
-                    let settings = others.make(.settings)
+                    let off = others.make(.settings)
                     unasked.pretend(isRestorable: false)
-                    save(settings, appearance, "\(prefix)settings-byhand-paused-\(suffix)", height: 1060)
+                    save(off, appearance, "\(prefix)settings-byhand-paused-\(suffix)", height: 1120)
+                    save(others.make(.guide), appearance, "\(prefix)guide-paused-\(suffix)")
                     save(windows.make(.relicBook), appearance, "\(prefix)relics-\(suffix)", height: 1900)
                 }
             }
@@ -62,6 +66,61 @@ enum UISnapshots {
         checkGuide()
         checkGuideSize()
         checkSaving()
+        checkFirstClick()
+    }
+
+    /// What a click does while another app is in front. The windows cannot be seen.
+    private static func checkFirstClick() {
+        let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt())
+        let guide = windows.make(.guide)
+        guide.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        let box = buttons(in: guide.contentView).first { $0.title == L10n.t(.guideLaunchAtLogin) }
+        let before = game.settings.launchAtLogin
+        if let box { click(box, in: guide) }
+        print("first click, app active \(NSApp.isActive): login \(before) -> \(game.settings.launchAtLogin)")
+
+        for guarded in [false, true] {
+            var answers = 0, forward = 0
+            let content = NSHostingController(rootView: WallpaperQuestionView(wallpaper: wallpaper(game)) { _ in answers += 1 })
+            let window = guarded ? ProbeWindow(contentViewController: content) : NSWindow(contentViewController: content)
+            (window as? ProbeWindow)?.onForward = { forward += 1 }
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+            let all = buttons(in: window.contentView)
+            for button in all { click(button, in: window) }
+            print("wallpaper question, guarded \(guarded): \(all.count) buttons clicked, \(answers) answers, \(forward) blocked")
+        }
+    }
+
+    private final class ProbeWindow: QuestionWindow {
+        var onForward: (() -> Void)?
+        override func bringForward() { onForward?() }
+    }
+
+    private static func buttons(in view: NSView?) -> [NSButton] {
+        guard let view else { return [] }
+        return ((view as? NSButton).map { [$0] } ?? []) + view.subviews.flatMap { buttons(in: $0) }
+    }
+
+    private static func click(_ view: NSView, in window: NSWindow) {
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true   // the user's own
+        window.orderBack(nil)
+        defer { window.orderOut(nil) }
+        let point = view.convert(NSPoint(x: min(10, view.bounds.midX), y: view.bounds.midY), to: nil)
+        let events = [NSEvent.EventType.leftMouseDown, .leftMouseUp].compactMap {
+            NSEvent.mouseEvent(with: $0, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                               windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+        }
+        NSApp.postEvent(events[1], atStart: false)
+        window.sendEvent(events[0])
+        // Whatever did not track the mouse leaves the button going up behind.
+        while let left = NSApp.nextEvent(matching: .leftMouseUp, until: Date(timeIntervalSinceNow: 0.1), inMode: .default, dequeue: true) {
+            window.sendEvent(left)
+        }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
     }
 
     private static let midGame = game(

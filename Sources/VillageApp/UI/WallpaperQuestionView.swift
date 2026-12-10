@@ -1,8 +1,8 @@
 import SwiftUI
 import VillageCore
 
-/// Asks someone who has finished the guide already. Closing the window is no answer, and no key answers by
-/// accident: the window comes up by itself.
+/// Asks whether the Mac wallpaper may show the village. Closing the window is no answer, and neither is a key:
+/// the window can come up by itself.
 struct WallpaperQuestionView: View {
     @ObservedObject var wallpaper: WallpaperManager
     let answer: (Bool) -> Void
@@ -11,8 +11,10 @@ struct WallpaperQuestionView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L10n.t(.wallpaperQuestion)).font(.title2.bold())
             Text(L10n.t(.wallpaperSyncNote)).fixedSize(horizontal: false, vertical: true)
-            WallpaperNote(wallpaper: wallpaper)
-            Text(L10n.t(.guideLaunchNote)).font(.callout).foregroundStyle(.secondary)
+            WallpaperNote(isRestorable: wallpaper.isRestorable)
+            if wallpaper.isRestorable {
+                Text(L10n.t(.guideLaunchNote)).font(.callout).foregroundStyle(.secondary)
+            }
             HStack {
                 Spacer()
                 Button(L10n.t(.wallpaperKeep)) { answer(false) }
@@ -27,15 +29,15 @@ struct WallpaperQuestionView: View {
 
 /// Whether the user will be able to go back to the wallpaper of the moment.
 struct WallpaperNote: View {
-    @ObservedObject var wallpaper: WallpaperManager
+    let isRestorable: Bool
 
     var body: some View {
         Label {
-            Text(L10n.t(wallpaper.isRestorable ? .wallpaperRestorable : .wallpaperByHand))
+            Text(L10n.t(isRestorable ? .wallpaperRestorable : .wallpaperByHand))
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: wallpaper.isRestorable ? "arrow.uturn.backward.circle" : "exclamationmark.triangle.fill")
-                .foregroundStyle(wallpaper.isRestorable ? Color.secondary : .orange)
+            Image(systemName: isRestorable ? "arrow.uturn.backward.circle" : "exclamationmark.triangle.fill")
+                .foregroundStyle(isRestorable ? Color.secondary : .orange)
                 .accessibilityHidden(true)
         }
     }

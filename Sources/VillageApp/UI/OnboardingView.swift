@@ -4,10 +4,11 @@ import VillageCore
 /// What the app is about, what it looks at, and how to let it.
 struct OnboardingView: View {
     @ObservedObject var game: GameController
-    @ObservedObject var wallpaper: WallpaperManager
     /// Not when the user has asked for it again.
     let firstTime: Bool
-    let leave: (GuideOutcome.Exit) -> Void
+    let close: () -> Void
+    /// Not right after it has taken the place of another button: that one may be clicked twice.
+    @State private var startReady = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -30,21 +31,9 @@ struct OnboardingView: View {
                 .padding(8)
             }
 
-            // Not before the end: "later" must not count as a yes.
-            if firstTime, game.watching, !game.settings.wallpaperAnswered {
-                VStack(alignment: .leading, spacing: 2) {
-                    Toggle(L10n.t(.wallpaperSync), isOn: $game.settings.wallpaperSync).toggleStyle(.checkbox)
-                    Group {
-                        text(.wallpaperSyncNote).font(.callout).foregroundStyle(.secondary)
-                        WallpaperNote(wallpaper: wallpaper).padding(.top, 4)
-                    }
-                    .padding(.leading, 20)
-                }
-            }
-
             if firstTime {
                 VStack(alignment: .leading, spacing: 2) {
-                    Toggle(L10n.t(.guideLaunchAtLogin), isOn: $game.settings.launchAtLogin).toggleStyle(.checkbox)
+                    FirstClickCheckbox(title: L10n.t(.guideLaunchAtLogin), isOn: $game.settings.launchAtLogin).fixedSize()
                     text(.guideLaunchNote).font(.callout).foregroundStyle(.secondary).padding(.leading, 20)
                 }
             }
@@ -53,6 +42,14 @@ struct OnboardingView: View {
         }
         .padding(24)
         .frame(width: 560)
+        .onChange(of: game.watching) { _, watching in
+            guard watching else { return }
+            startReady = false
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                startReady = true
+            }
+        }
     }
 
     private var steps: some View {
@@ -80,7 +77,7 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t(.guideDoneTitle)).font(.headline)
-                text(.guideDoneText)
+                text(game.settings.paused ? .guidePausedText : .guideDoneText)
             }
         }
     }
@@ -89,16 +86,16 @@ struct OnboardingView: View {
         if game.watching {
             HStack {
                 Spacer()
-                Button(L10n.t(firstTime ? .guideStart : .guideClose)) { leave(.started) }
-                    .keyboardShortcut(.defaultAction)
+                // Not the default button either, or Return pressed twice would reach it.
+                Button(L10n.t(firstTime ? .guideStart : .guideClose)) { if startReady { close() } }
+                    .disabled(!startReady)
             }
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 text(.guideLaterNote).font(.callout).foregroundStyle(.secondary)
                 HStack {
                     Spacer()
-                    Button(L10n.t(firstTime ? .guideLater : .guideClose)) { leave(.closed) }
-                        .keyboardShortcut(.cancelAction)
+                    Button(L10n.t(firstTime ? .guideLater : .guideClose), action: close).keyboardShortcut(.cancelAction)
                     Button(L10n.t(.guideOpenSettings)) { TrashAccess.openPrivacySettings() }
                         .keyboardShortcut(.defaultAction)
                 }

@@ -81,12 +81,15 @@ private func playedState() -> GameState {
     #expect(d.wallpaperSync == true)
     #expect(d.wallpaperAnswered == false)
     #expect(d.pendingWallpaperRestores.isEmpty)
+    #expect(d.agreedWallpapers.isEmpty)
+    #expect(d.staleOriginals.isEmpty)
 }
 
 /// Nobody who used an earlier version has been asked about the wallpaper yet.
 @Test func olderSettingsHaveNotAnsweredForTheWallpaper() throws {
     let s = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"onboardingShown":true,"wallpaperSync":true}"#.utf8))
     #expect(!s.wallpaperAnswered && s.asksAboutWallpaper)
+    #expect(s.agreedWallpapers.isEmpty)
 }
 
 @Test func emptyObjectDecodesToSettingsDefaults() throws {
@@ -246,10 +249,10 @@ private func playedState() -> GameState {
 @Test func settingsOnDiskFormatIsPinned() throws {
     let v1 = UUID(uuidString: "11111111-1111-1111-1111-111111111111")!
     let json = """
-    {"dockPlacement":"aboveDock","launchAtLogin":false,"onboardingShown":true,\
+    {"agreedWallpapers":["s2"],"dockPlacement":"aboveDock","launchAtLogin":false,"onboardingShown":true,\
     "originalWallpapers":{"main":"file:///Users/x/a.heic"},"paused":true,"pendingWallpaperRestores":["s1"],\
     "screens":{"s1":{"village":{"_0":"11111111-1111-1111-1111-111111111111"}},"s2":{"skyOnly":{}},"s3":{"off":{}}},\
-    "skyMode":{"fixed":{"_0":"night"}},"wallpaperAnswered":true,"wallpaperSync":false}
+    "skyMode":{"fixed":{"_0":"night"}},"staleOriginals":["main"],"wallpaperAnswered":true,"wallpaperSync":false}
     """
     let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
     var expected = AppSettings()
@@ -260,6 +263,8 @@ private func playedState() -> GameState {
     expected.paused = true
     expected.pendingWallpaperRestores = ["s1"]
     expected.wallpaperAnswered = true
+    expected.agreedWallpapers = ["s2"]
+    expected.staleOriginals = ["main"]
     expected.screens = ["s1": .village(v1), "s2": .skyOnly, "s3": .off]
     expected.skyMode = .fixed(.night)
     expected.wallpaperSync = false

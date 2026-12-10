@@ -17,10 +17,24 @@ final class WallpaperManager: ObservableObject {
         var sky: SkyPhase?
     }
 
+    struct Named: Identifiable, Equatable {
+        var key: String
+        var name: String
+        var id: String { key }
+    }
+
     nonisolated private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "wallpaper")
 
-    /// False when the wallpapers of the moment could not be put back by the app.
-    @Published private(set) var isRestorable = true
+    /// Whether the app could put back the wallpapers of the moment.
+    @Published private(set) var isRestorable = false
+    /// Screens that show the village but keep their wallpaper, as the user has not agreed to lose it there.
+    @Published private(set) var leftAlone: [Named] = []
+    @Published private(set) var canRestore = false
+    /// Names of screens whose wallpaper the user has to choose again.
+    @Published var byHand: [String] = []
+
+    /// `byHand` has changed without the user having just asked for it.
+    var onByHand: (() -> Void)?
 
     private let game: GameController
     private let development: DevelopmentRun
@@ -34,6 +48,7 @@ final class WallpaperManager: ObservableObject {
     private var waiting: String?
     private var refreshing = false
     private var timer: Timer?
+    private var checked: (settings: AppSettings, screens: [String: ScreenContent])?
 
     /// `standInFolder` is where a development run may write its pictures.
     init(game: GameController, development: DevelopmentRun, usualFolder: URL, standInFolder: URL?) {
@@ -65,6 +80,9 @@ final class WallpaperManager: ObservableObject {
         let before = Dictionary(screens.map { ($0.key, $0.sky) }, uniquingKeysWith: { a, _ in a })
         screens = new
         restorePending()
+        let contents = Dictionary(new.map { ($0.key, $0.content) }, uniquingKeysWith: { a, _ in a })
+        if checked?.settings != game.settings || checked?.screens != contents { check() }
+        checked = (game.settings, contents)
         let fresh = Set(new.filter { $0.view != nil }.map(\.key)).subtracting(seen)
         seen.formUnion(fresh)
         if !fresh.isEmpty {
@@ -89,7 +107,7 @@ final class WallpaperManager: ObservableObject {
     private var targets: [Screen] {
         screens.filter { screen in
             guard screen.view != nil else { return false }
-            if case .leaveAlone = decide(.match, screen.content) { return false }
+            if case .leaveAlone = decide(.match, screen) { return false }
             return true
         }
     }
@@ -105,6 +123,7 @@ final class WallpaperManager: ObservableObject {
                 await refresh(reason)
             }
             refreshing = false
+            check()
         }
     }
 
@@ -132,8 +151,8 @@ final class WallpaperManager: ObservableObject {
             }
             // Much can have happened while the picture was being written.
             guard let target = targets.first(where: { $0.key == key }) else { continue }
-            if case .change = decide(.match, target.content) {
-                guard recorded, game.settings.originalWallpapers[key] != nil || original(target) == nil else {
+            if case .change = decide(.match, target) {
+                guard recorded, game.settings.originalWallpapers[key] != nil || kind(target) == .ours else {
                     Self.log.error("\(key, privacy: .public): left alone, the original is not on record")
                     continue
                 }
@@ -144,74 +163,104 @@ final class WallpaperManager: ObservableObject {
 
     // MARK: Originals
 
-    /// Writes down the wallpapers the user has now, for screens that are about to change for the first time.
+    /// Writes down the wallpapers the user has now, for screens that are about to change.
     private func withOriginals(_ settings: AppSettings) -> AppSettings {
         var settings = settings
-        for target in targets {
-            switch decide(.match, target.content) {
-            case .change, .dryRun(nil): break
-            default: continue
-            }
+        for target in targets where decide(.match, target).obstacle == nil {
+            let key = target.key
             if let url = WallpaperOriginals.toRecord(
-                current: current(target.screen), recorded: settings.originalWallpapers[target.key], ourFolders: ourFolders) {
-                settings.originalWallpapers[target.key] = url
+                current: current(target.screen), recorded: settings.originalWallpapers[key],
+                again: settings.staleOriginals.contains(key), ourFolders: ourFolders) {
+                settings.originalWallpapers[key] = url
             }
+            settings.staleOriginals.removeAll { $0 == key }
         }
         return settings
     }
 
-    private func original(_ target: Screen) -> URL? {
-        WallpaperOriginals.original(current: current(target.screen), recorded: game.settings.originalWallpapers[target.key],
-                                    ourFolders: ourFolders)
-    }
-
-    /// Looks again whether the app could put back what the screens it shows something on had before.
-    func checkRestorable() {
-        let new = screens.filter { $0.content != .off }.allSatisfy {
-            WallpaperRestorability.isRestorable(original($0), fileExists: Self.fileExists)
-        }
-        if new != isRestorable { isRestorable = new }
-    }
-
-    /// Whether there is a wallpaper to go back to, or a village to go back from.
-    var canRestore: Bool {
-        !game.settings.originalWallpapers.isEmpty
-            || screens.contains { current($0.screen).map { WallpaperOriginals.isOurs($0, ourFolders) } ?? false }
-    }
-
-    /// Stops matching and puts back what can be put back. Returns the names of the screens whose wallpaper
-    /// only the user can bring back.
-    func restoreOriginals() -> [String] {
-        let plan = RestorePlan(
-            originals: game.settings.originalWallpapers,
-            connected: Dictionary(screens.map { ($0.key, current($0.screen)) }, uniquingKeysWith: { a, _ in a }),
+    /// Looks again at what the screens have for a wallpaper: the user can change it at any time.
+    func check() {
+        let restorable = WallpaperOriginals.allRestorable(
+            shown.map { (current($0.screen), game.settings.originalWallpapers[$0.key]) },
             ourFolders: ourFolders, fileExists: Self.fileExists)
-        var settings = game.settings
-        settings.wallpaperSync = false
-        settings.pendingWallpaperRestores = plan.later
-        game.settings = settings
+        if restorable != isRestorable { isRestorable = restorable }
 
-        var byHand = plan.byHand
-        for (key, url) in plan.now {
-            guard let target = screens.first(where: { $0.key == key }) else { continue }
-            if !setWallpaper(url, .restore, on: target, "restore") { byHand.append(key) }
+        let keys = Set(shown.filter { decide(.match, $0).obstacle == .notAgreed }.map(\.key))
+        let alone = NSScreen.connected().filter { keys.contains($0.key) }.map { Named(key: $0.key, name: $0.name) }
+        if alone != leftAlone {
+            leftAlone = alone
+            for screen in alone { Self.log.notice("\(screen.key, privacy: .public): wallpaper left alone, cannot be restored") }
         }
-        Self.log.notice("restoring: \(plan.now.count) now, \(plan.later.count) later, \(byHand.count) by hand")
-        let names = Dictionary(NSScreen.connected().map { ($0.key, $0.name) }, uniquingKeysWith: { a, _ in a })
-        return Array(Set(byHand.map { names[$0] ?? L10n.t(.screenNotConnected) })).sorted()
+
+        let work = restorePlan().hasWork(pending: game.settings.pendingWallpaperRestores)
+        if work != canRestore { canRestore = work }
+    }
+
+    private var shown: [Screen] { screens.filter { $0.content != .off } }
+
+    // MARK: Consent
+
+    /// Whether switching on would replace a wallpaper the user has not agreed to lose.
+    var needsConsent: Bool {
+        shown.contains { kind($0) == .unrestorable && !game.settings.agreedWallpapers.contains($0.key) }
+    }
+
+    /// The user wants every screen of the moment matched. False when that turns out to cost a wallpaper the
+    /// user had not been warned about: then the warning shows now, and the question stands.
+    func match() -> Bool {
+        let warned = !isRestorable
+        check()
+        guard isRestorable || warned else { return false }
+        game.settings.matchWallpaper(agreed: shown.map(\.key))
+        return true
+    }
+
+    func match(alsoOn screen: Named) {
+        game.settings.matchWallpaper(agreed: [screen.key])
+    }
+
+    // MARK: Restoring
+
+    private func restorePlan() -> RestorePlan {
+        RestorePlan(originals: game.settings.originalWallpapers,
+                    connected: Dictionary(screens.map { ($0.key, current($0.screen)) }, uniquingKeysWith: { a, _ in a }),
+                    ourFolders: ourFolders, fileExists: Self.fileExists)
+    }
+
+    /// Stops matching, puts back what can be put back, and tells in `byHand` what cannot.
+    func restoreOriginals() {
+        let plan = restorePlan()
+        game.settings.beginRestore(plan)
+        carryOut(plan)
+        Self.log.notice("restoring: \(plan.now.count) now, \(plan.later.count) later, \(plan.byHand.count) by hand")
+        check()
     }
 
     /// Screens that were not connected when the user asked for the originals back.
     private func restorePending() {
-        let due = screens.filter { game.settings.pendingWallpaperRestores.contains($0.key) }
-        guard !due.isEmpty else { return }
-        for target in due {
-            let url = original(target)
-            if WallpaperRestorability.isRestorable(url, fileExists: Self.fileExists) {
-                setWallpaper(url, .restore, on: target, "restore, now that it is connected")
+        for target in screens where game.settings.pendingWallpaperRestores.contains(target.key) {
+            guard let now = current(target.screen) else { continue }   // not known yet
+            let original = game.settings.originalWallpapers[target.key]
+            let plan = RestorePlan(originals: original.map { [target.key: $0] } ?? [:], connected: [target.key: now],
+                                   ourFolders: ourFolders, fileExists: Self.fileExists)
+            game.settings.forgetWallpaper(target.key)
+            carryOut(plan)
+            if !byHand.isEmpty { onByHand?() }
+        }
+    }
+
+    private func carryOut(_ plan: RestorePlan) {
+        var left = plan.byHand
+        for (key, url) in plan.now {
+            if let target = screens.first(where: { $0.key == key }), setWallpaper(url, .restore, on: target, "restore") {
+                game.settings.forgetWallpaper(key)
+            } else {
+                left.append(key)
             }
         }
-        game.settings.pendingWallpaperRestores.removeAll { key in due.contains { $0.key == key } }
+        guard !left.isEmpty else { return }
+        let names = Dictionary(NSScreen.connected().map { ($0.key, $0.name) }, uniquingKeysWith: { a, _ in a })
+        byHand = Set(left.compactMap { names[$0] }).sorted()
     }
 
     static func openWallpaperSettings() {
@@ -220,11 +269,16 @@ final class WallpaperManager: ObservableObject {
 
     // MARK: The wallpaper itself
 
-    private func decide(_ purpose: WallpaperDecision.Purpose, _ content: ScreenContent) -> WallpaperDecision {
+    private func decide(_ purpose: WallpaperDecision.Purpose, _ target: Screen) -> WallpaperDecision {
         let settings = game.settings
         return .decide(purpose, answered: settings.wallpaperAnswered, sync: settings.wallpaperSync,
                        dataDirectoryOverridden: development.dataDirectoryOverridden, demo: development.demo,
-                       content: content)
+                       content: target.content, current: kind(target),
+                       agreed: settings.agreedWallpapers.contains(target.key))
+    }
+
+    private func kind(_ target: Screen) -> CurrentWallpaper {
+        CurrentWallpaper(current(target.screen), ourFolders: ourFolders, fileExists: Self.fileExists)
     }
 
     private func current(_ screen: NSScreen) -> URL? {
@@ -235,7 +289,7 @@ final class WallpaperManager: ObservableObject {
     @discardableResult
     private func setWallpaper(_ url: URL?, _ purpose: WallpaperDecision.Purpose, on target: Screen, _ detail: String) -> Bool {
         let key = target.key
-        switch decide(purpose, target.content) {
+        switch decide(purpose, target) {
         case .dryRun(let obstacle):
             let verdict = obstacle.map { "would leave it alone, \($0.rawValue)" } ?? "would change it"
             Self.log.notice("dry run: \(key, privacy: .public): \(detail, privacy: .public), \(verdict, privacy: .public)")
@@ -290,6 +344,10 @@ final class WallpaperManager: ObservableObject {
 #if DEBUG
 extension WallpaperManager {
     /// For looking at the windows.
-    func pretend(isRestorable: Bool) { self.isRestorable = isRestorable }
+    func pretend(isRestorable: Bool, leftAlone: [Named] = [], canRestore: Bool = false) {
+        self.isRestorable = isRestorable
+        self.leftAlone = leftAlone
+        self.canRestore = canRestore
+    }
 }
 #endif

@@ -14,13 +14,17 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var wallpaperAnswered: Bool = false
     /// Screens that get their original wallpaper back once they are connected.
     public var pendingWallpaperRestores: [String] = []
+    /// Screens whose wallpaper the user agreed to replace although the app cannot restore it.
+    public var agreedWallpapers: [String] = []
+    /// Screens whose record in `originalWallpapers` may be out of date.
+    public var staleOriginals: [String] = []
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case dockPlacement, skyMode, paused, launchAtLogin, screens
         case originalWallpapers, onboardingShown, wallpaperSync
-        case wallpaperAnswered, pendingWallpaperRestores
+        case wallpaperAnswered, pendingWallpaperRestores, agreedWallpapers, staleOriginals
     }
 
     /// Every key is optional so adding a setting later never wipes existing ones.
@@ -36,6 +40,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         wallpaperSync = try c.decodeIfPresent(Bool.self, forKey: .wallpaperSync) ?? true
         wallpaperAnswered = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAnswered) ?? false
         pendingWallpaperRestores = try c.decodeIfPresent([String].self, forKey: .pendingWallpaperRestores) ?? []
+        agreedWallpapers = try c.decodeIfPresent([String].self, forKey: .agreedWallpapers) ?? []
+        staleOriginals = try c.decodeIfPresent([String].self, forKey: .staleOriginals) ?? []
     }
 }
 

@@ -6,10 +6,9 @@ struct SettingsView: View {
     @ObservedObject var login: LoginItem
     @ObservedObject var wallpaper: WallpaperManager
     let showGuide: () -> Void
+    let askAboutWallpaper: () -> Void
 
     @State private var screens = NSScreen.connected()
-    /// Names of screens whose wallpaper only the user can bring back.
-    @State private var byHand: [String] = []
 
     var body: some View {
         Form {
@@ -64,11 +63,18 @@ struct SettingsView: View {
             Section(L10n.t(.wallpaperSection)) {
                 Toggle(isOn: wallpaperSync) {
                     Text(L10n.t(.wallpaperSync))
-                    Text(L10n.t(.wallpaperSyncNote))
+                    Text(L10n.t(.wallpaperSyncNote) + " " + L10n.t(.wallpaperKeepsMatching))
                 }
-                if !game.settings.wallpaperMatches, !wallpaper.isRestorable { WallpaperNote(wallpaper: wallpaper) }
+                if !game.settings.wallpaperMatches, !wallpaper.isRestorable { WallpaperNote(isRestorable: false) }
+                ForEach(wallpaper.leftAlone) { screen in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L10n.t(.wallpaperLeftAlone, screen.name))
+                        WallpaperNote(isRestorable: false)
+                        Button(L10n.t(.wallpaperMatchToo)) { wallpaper.match(alsoOn: screen) }
+                    }
+                }
                 VStack(alignment: .leading, spacing: 4) {
-                    Button(L10n.t(.restoreWallpaper)) { byHand = wallpaper.restoreOriginals() }
+                    Button(L10n.t(.restoreWallpaper)) { wallpaper.restoreOriginals() }
                         .disabled(!wallpaper.canRestore)
                     Text(L10n.t(.restoreNote)).font(.callout).foregroundStyle(.secondary)
                 }
@@ -91,7 +97,7 @@ struct SettingsView: View {
         .alert(L10n.t(.restoreByHandTitle), isPresented: showsByHand) {
             Button(L10n.t(.openWallpaperSettings)) { WallpaperManager.openWallpaperSettings() }
         } message: {
-            Text(L10n.t(.restoreByHandText, byHand.joined(separator: ", ")))
+            Text(L10n.t(.restoreByHandText, wallpaper.byHand.joined(separator: ", ")))
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             screens = NSScreen.connected()
@@ -115,15 +121,21 @@ struct SettingsView: View {
     }
 
     private var showsByHand: Binding<Bool> {
-        Binding { !byHand.isEmpty } set: { if !$0 { byHand = [] } }
+        Binding { !wallpaper.byHand.isEmpty } set: { if !$0 { wallpaper.byHand = [] } }
     }
 
-    /// Using the switch answers the question whether the wallpaper may change.
+    /// Using the switch answers the question whether the wallpaper may change, unless that would cost a
+    /// wallpaper the app cannot bring back.
     private var wallpaperSync: Binding<Bool> {
         Binding {
             game.settings.wallpaperMatches
         } set: {
-            game.settings.answerWallpaper(sync: $0)
+            if $0, wallpaper.needsConsent {
+                wallpaper.objectWillChange.send()   // the switch must not stay on
+                askAboutWallpaper()
+            } else {
+                game.settings.answerWallpaper(sync: $0)
+            }
         }
     }
 

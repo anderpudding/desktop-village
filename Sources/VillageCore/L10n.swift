@@ -52,6 +52,7 @@ public enum L10n {
         case screensSection, screensNote, screenVillage, screenSkyOnly, screenOff
         case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
         case wallpaperSection, wallpaperSync, wallpaperSyncNote, wallpaperByHand, wallpaperRestorable
+        case wallpaperKeepsMatching, wallpaperLeftAlone, wallpaperMatchToo
         case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, openWallpaperSettings, screenNotConnected
         case wallpaperQuestion, wallpaperMatch, wallpaperKeep
         case accessSection, accessOn, accessPaused, accessOff, guideAgain
@@ -61,7 +62,7 @@ public enum L10n {
         case guideTitle, guideIntro, guideSeesTitle, guideSeesFiles, guideSeesNames
         case guideNeverTitle, guideNeverContents, guideNeverNames, guideNeverNetwork
         case guideAskTitle, guideAskWhy, guideStep1, guideStep2, guideStep3, guideRevealApp, guideReopen
-        case guideDoneTitle, guideDoneText, guideLaunchAtLogin, guideLaunchNote, guideLaterNote
+        case guideDoneTitle, guideDoneText, guidePausedText, guideLaunchAtLogin, guideLaunchNote, guideLaterNote
         case guideOpenSettings, guideLater, guideStart, guideClose
 
         fileprivate var text: (ko: String, en: String) {
@@ -134,10 +135,17 @@ public enum L10n {
             case .wallpaperRestorable: (
                 "언제든 설정에서 원래 배경화면으로 되돌릴 수 있어요.",
                 "You can restore your current wallpaper in Settings at any time.")
+            case .wallpaperKeepsMatching: (
+                "켜 두는 동안에는 다른 배경화면을 골라도 다시 마을로 바뀌어요.",
+                "While this is on, any other wallpaper you choose will be changed back to the village.")
+            case .wallpaperLeftAlone: (
+                "%@ 화면의 배경화면은 그대로 두었어요.",
+                "The wallpaper on %@ was left as it is.")
+            case .wallpaperMatchToo: ("이 화면도 맞추기", "Match This Screen Too")
             case .restoreWallpaper: ("원래 배경화면으로 되돌리기", "Restore My Original Wallpaper")
             case .restoreNote: (
                 "되돌려도 마을은 바탕화면에 그대로 있어요. 원래 배경화면은 잠금 화면에서, 그리고 앱을 끄면 보여요.",
-                "The village stays on your desktop. You'll see your own wallpaper on the lock screen and after you quit.")
+                "If you restore it, the village stays on your desktop. You'll see your own wallpaper on the lock screen and after you quit.")
             case .restoreByHandTitle: ("배경화면을 직접 다시 골라 주세요", "Choose Your Wallpaper Again")
             case .restoreByHandText: (
                 "이 화면의 원래 배경화면은 앱이 되돌려 놓을 수 없어요: %@\n\n배경화면 설정을 열 테니 거기에서 골라 주세요.",
@@ -196,6 +204,9 @@ public enum L10n {
             case .guideDoneText: (
                 "파일을 버리면 주민들이 주우러 나와요. 화면 아래쪽을 지켜봐 주세요.",
                 "Throw a file away and the villagers will come for it. Watch the bottom of your screen.")
+            case .guidePausedText: (
+                "지금은 일시정지 중이라 버린 파일을 세지 않아요. 설정에서 일시정지를 끄면 다시 주우러 나와요.",
+                "It's paused right now, so files you throw away don't count. Turn off Pause in Settings to start again.")
             case .guideLaunchAtLogin: ("로그인할 때 자동으로 시작하기", "Start when I log in")
             case .guideLaunchNote: ("나중에 설정에서 바꿀 수 있어요.", "You can change this later in Settings.")
             case .guideLaterNote: (

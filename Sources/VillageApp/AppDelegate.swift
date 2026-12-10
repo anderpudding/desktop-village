@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         game.onChange = { [weak self] in self?.syncDesktops() }
+        wallpaper.onByHand = { [weak self] in self?.windows.show(.settings) }
         game.onNewPicture = { [weak self] in self?.wallpaper.note($0) }
         game.onDeletions = { [weak self] village, categories in
             self?.desktops.values.filter { $0.villageID == village }.forEach { $0.present(categories) }

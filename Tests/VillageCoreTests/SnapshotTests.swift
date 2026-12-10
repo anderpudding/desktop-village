@@ -78,9 +78,10 @@ private final class Policy {
     // MARK: May the wallpaper be touched?
 
     private func decide(_ purpose: WallpaperDecision.Purpose = .match, answered: Bool = true, sync: Bool = true,
-                        dataDir: Bool = false, demo: Bool = false,
-                        content: ScreenContent = .skyOnly) -> WallpaperDecision {
-        .decide(purpose, answered: answered, sync: sync, dataDirectoryOverridden: dataDir, demo: demo, content: content)
+                        dataDir: Bool = false, demo: Bool = false, content: ScreenContent = .skyOnly,
+                        current: CurrentWallpaper = .restorable, agreed: Bool = false) -> WallpaperDecision {
+        .decide(purpose, answered: answered, sync: sync, dataDirectoryOverridden: dataDir, demo: demo,
+                content: content, current: current, agreed: agreed)
     }
 
     @Test func matchingNeedsAnAnswerSyncAndAVisibleScreen() {
@@ -91,24 +92,45 @@ private final class Policy {
         #expect(decide(content: .off) == .leaveAlone(.screenOff))
     }
 
-    @Test func restoringNeedsSyncToBeOff() {
-        #expect(decide(.restore, sync: false) == .change)
-        #expect(decide(.restore, sync: false, content: .off) == .change)
-        #expect(decide(.restore, sync: true) == .leaveAlone(.syncOn))
-        #expect(decide(.restore, answered: false, sync: false) == .leaveAlone(.notAnswered))
+    /// At launch, when a monitor is plugged in, when another display becomes the main one: no matter why.
+    @Test func aWallpaperThatCannotBeRestoredNeedsConsentForThatScreen() {
+        #expect(decide(current: .unrestorable) == .leaveAlone(.notAgreed))
+        #expect(decide(current: .unrestorable, agreed: true) == .change)
+        #expect(decide(current: .ours) == .change)   // replaced before
+        #expect(decide(dataDir: true, current: .unrestorable) == .dryRun(.notAgreed))
+        // Agreeing does not stand in for the answer or the switch.
+        #expect(decide(answered: false, current: .unrestorable, agreed: true) == .leaveAlone(.notAnswered))
+        #expect(decide(sync: false, current: .unrestorable, agreed: true) == .leaveAlone(.syncOff))
+    }
+
+    @Test func aWallpaperNobodyKnowsIsLeftAlone() {
+        #expect(decide(current: .unknown) == .leaveAlone(.unknownWallpaper))
+        #expect(decide(current: .unknown, agreed: true) == .leaveAlone(.unknownWallpaper))
+        #expect(decide(.restore, sync: false, current: .unknown) == .leaveAlone(.notOurs))
+    }
+
+    @Test func restoringNeedsSyncToBeOffAndOurPicture() {
+        #expect(decide(.restore, sync: false, current: .ours) == .change)
+        #expect(decide(.restore, sync: false, content: .off, current: .ours) == .change)
+        #expect(decide(.restore, sync: true, current: .ours) == .leaveAlone(.syncOn))
+        #expect(decide(.restore, answered: false, sync: false, current: .ours) == .leaveAlone(.notAnswered))
+        #expect(decide(.restore, sync: false, current: .restorable) == .leaveAlone(.notOurs))
+        #expect(decide(.restore, sync: false, current: .unrestorable, agreed: true) == .leaveAlone(.notOurs))
     }
 
     /// Whatever else is true, development runs never change the wallpaper.
     @Test func developmentRunsNeverChangeTheWallpaper() {
         for purpose in [WallpaperDecision.Purpose.match, .restore] {
-            for bits in 0..<8 {
-                let content: ScreenContent = bits & 4 == 0 ? .village(UUID()) : .off
-                for (dataDir, demo) in [(true, false), (false, true), (true, true)] {
-                    let decision = decide(purpose, answered: bits & 1 == 0, sync: bits & 2 == 0,
-                                          dataDir: dataDir, demo: demo, content: content)
-                    guard case .dryRun = decision else {
-                        Issue.record("\(purpose) \(bits) \(dataDir) \(demo): \(decision)")
-                        continue
+            for current in [CurrentWallpaper.ours, .restorable, .unrestorable, .unknown] {
+                for bits in 0..<16 {
+                    let content: ScreenContent = bits & 4 == 0 ? .village(UUID()) : .off
+                    for (dataDir, demo) in [(true, false), (false, true), (true, true)] {
+                        let decision = decide(purpose, answered: bits & 1 == 0, sync: bits & 2 == 0, dataDir: dataDir,
+                                              demo: demo, content: content, current: current, agreed: bits & 8 == 0)
+                        guard case .dryRun = decision else {
+                            Issue.record("\(purpose) \(current) \(bits) \(dataDir) \(demo): \(decision)")
+                            continue
+                        }
                     }
                 }
             }
@@ -157,60 +179,122 @@ private final class Policy {
         #expect(!WallpaperRestorability.isRestorable(nil) { _ in true })
     }
 
-    private func toRecord(_ current: URL?, recorded: URL? = nil) -> URL? {
-        WallpaperOriginals.toRecord(current: current, recorded: recorded, ourFolders: [ours])
+    private var moving: URL { URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic") }
+    private var mine: URL { ours.appendingPathComponent("ABC-a.png") }
+    private var gone: URL { URL(fileURLWithPath: "/Users/x/gone.jpg") }
+    private func exists(_ url: URL) -> Bool { url != gone }
+
+    private func toRecord(_ current: URL?, recorded: URL? = nil, again: Bool = false) -> URL? {
+        WallpaperOriginals.toRecord(current: current, recorded: recorded, again: again, ourFolders: [ours])
     }
 
     @Test func originalsAreRecordedOnce() {
         #expect(toRecord(picture) == picture)
         #expect(toRecord(picture, recorded: URL(fileURLWithPath: "/Users/x/b.jpg")) == nil)
         #expect(toRecord(nil) == nil)
-        let standIn = URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic")
-        #expect(toRecord(standIn) == standIn)   // cannot be restored, but says that the user had something else
+        #expect(toRecord(moving) == moving)   // cannot be restored, but says that the user had something else
     }
 
     @Test func ourOwnPicturesAreNeverTheOriginal() {
-        let mine = ours.appendingPathComponent("ABC-a.png")
         #expect(toRecord(mine) == nil)
         #expect(toRecord(URL(fileURLWithPath: mine.path.lowercased())) == nil)
         #expect(toRecord(URL(fileURLWithPath: ours.path + "/../Wallpapers/ABC-a.png")) == nil)
         #expect(toRecord(URL(fileURLWithPath: ours.path + "2/a.png")) != nil)
         // Even if one slipped in once.
         #expect(toRecord(picture, recorded: mine) == picture)
-        #expect(WallpaperOriginals.original(current: mine, recorded: mine, ourFolders: [ours]) == nil)
     }
 
-    @Test func theOriginalIsTheRecordedOneOrElseTheCurrentOne() {
+    /// Switched off and on again, the user may have chosen another one in between.
+    @Test func originalsAreRecordedAgainAfterSyncWasOff() {
         let old = URL(fileURLWithPath: "/Users/x/old.jpg")
-        func original(_ current: URL?, _ recorded: URL?) -> URL? {
-            WallpaperOriginals.original(current: current, recorded: recorded, ourFolders: [ours])
+        #expect(toRecord(picture, recorded: old, again: true) == picture)
+        #expect(toRecord(moving, recorded: old, again: true) == moving)
+        #expect(toRecord(mine, recorded: old, again: true) == nil)   // still ours: the record stands
+        #expect(toRecord(nil, recorded: old, again: true) == nil)
+        #expect(toRecord(old, recorded: old, again: true) == nil)
+    }
+
+    @Test func whatIsOnScreenNow() {
+        func kind(_ url: URL?) -> CurrentWallpaper { CurrentWallpaper(url, ourFolders: [ours], fileExists: exists) }
+        #expect(kind(nil) == .unknown)
+        #expect(kind(mine) == .ours)
+        #expect(kind(picture) == .restorable)
+        #expect(kind(gone) == .unrestorable)
+        #expect(kind(moving) == .unrestorable)
+    }
+
+    /// What the warning goes by.
+    @Test func restorableGoesByWhatIsOnScreenNow() {
+        func can(_ pairs: (current: URL?, recorded: URL?)...) -> Bool {
+            WallpaperOriginals.allRestorable(pairs.map { ($0.current, $0.recorded) }, ourFolders: [ours], fileExists: exists)
         }
-        #expect(original(picture, old) == old)
-        #expect(original(picture, nil) == picture)
-        #expect(original(nil, nil) == nil)
-        #expect(original(ours.appendingPathComponent("A-b.png"), nil) == nil)
+        #expect(!can())
+        #expect(can((picture, nil)))
+        #expect(!can((moving, picture)))   // an old record does not bring back what is there now
+        #expect(can((picture, moving)))
+        #expect(can((mine, picture)))      // ours: the record counts
+        #expect(!can((mine, moving)))
+        #expect(!can((mine, gone)))
+        #expect(!can((mine, mine)))
+        #expect(!can((mine, nil)))
+        #expect(!can((nil, picture)))
+        #expect(!can((picture, nil), (moving, nil)))
     }
 
     // MARK: Restoring
 
-    @Test func restorePlan() {
-        let gone = URL(fileURLWithPath: "/Users/x/gone.jpg")
-        let moving = URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic")
-        let plan = RestorePlan(
-            originals: ["here": picture, "hereMoving": moving, "hereGone": gone,
-                        "hereOurs": ours.appendingPathComponent("hereOurs-a.png"), "away": picture, "awayMoving": moving],
-            connected: ["here": picture, "hereMoving": picture, "hereGone": picture, "hereOurs": picture,
-                        "reset": ours.appendingPathComponent("reset-a.png"),   // ours, but nothing was recorded
-                        "untouched": picture],
-            ourFolders: [ours], fileExists: { $0 != gone })
-        #expect(plan.now == ["here": picture])
-        #expect(plan.later == ["away"])
-        #expect(plan.byHand == ["awayMoving", "hereGone", "hereMoving", "hereOurs", "reset"])
+    private func plan(_ originals: [String: URL], _ connected: [String: URL?]) -> RestorePlan {
+        RestorePlan(originals: originals, connected: connected, ourFolders: [ours], fileExists: exists)
     }
 
-    @Test func nothingToRestore() {
-        let plan = RestorePlan(originals: [:], connected: ["a": picture, "b": nil], ourFolders: [ours], fileExists: { _ in true })
-        #expect(plan.now.isEmpty && plan.later.isEmpty && plan.byHand.isEmpty)
+    @Test func onlyOurOwnPicturesAreReplacedWhenRestoring() {
+        let plan = plan(
+            ["here": picture, "hereMoving": moving, "hereGone": gone, "hereOurs": mine,
+             "chosen": picture, "chosenMoving": picture, "unknown": picture, "away": picture, "awayMoving": moving],
+            ["here": mine, "hereMoving": mine, "hereGone": mine, "hereOurs": mine,
+             "reset": mine,                                    // ours, but nothing was recorded
+             "chosen": URL(fileURLWithPath: "/Users/x/new.jpg"),   // the user has picked something else since
+             "chosenMoving": moving, "unknown": nil, "untouched": picture])
+        #expect(plan.now == ["here": picture])
+        #expect(plan.byHand == ["hereGone", "hereMoving", "hereOurs", "reset"])
+        #expect(plan.later == ["away", "awayMoving"])
+    }
+
+    /// Plugged in again, a screen that does not show our picture any more is not touched.
+    @Test func aReconnectedScreenIsOnlyRestoredWhenItShowsOurPicture() {
+        #expect(plan(["A": picture], ["A": mine]).now == ["A": picture])
+        #expect(plan(["A": moving], ["A": mine]).byHand == ["A"])
+        for other in [moving, URL(fileURLWithPath: "/Users/x/new.jpg"), picture] {
+            let plan = plan(["A": picture], ["A": other])
+            #expect(plan.now.isEmpty && plan.later.isEmpty && plan.byHand.isEmpty)
+        }
+    }
+
+    @Test func somethingToRestore() {
+        #expect(!plan([:], [:]).hasWork(pending: []))
+        #expect(!plan([:], ["a": picture, "b": nil]).hasWork(pending: []))
+        #expect(!plan(["a": picture], ["a": moving]).hasWork(pending: []))   // the user has something else there now
+        #expect(plan(["a": picture], ["a": mine]).hasWork(pending: []))
+        #expect(plan([:], ["a": mine]).hasWork(pending: []))
+        #expect(plan(["away": picture], [:]).hasWork(pending: []))
+        #expect(!plan(["away": picture], [:]).hasWork(pending: ["away"]))    // asked for already
+    }
+
+    @Test func restoringSwitchesOffAndForgets() {
+        var s = AppSettings()
+        s.matchWallpaper(agreed: ["here", "away"])
+        s.originalWallpapers = ["here": picture, "hand": moving, "away": picture]
+        s.staleOriginals = ["away", "here"]
+        s.beginRestore(plan(s.originalWallpapers, ["here": mine, "hand": mine]))
+        #expect(s.wallpaperAnswered && !s.wallpaperSync)
+        #expect(s.agreedWallpapers.isEmpty)
+        #expect(s.pendingWallpaperRestores == ["away"])
+        // "hand" is up to the user now; "here" is forgotten once it is really back.
+        #expect(s.originalWallpapers.keys.sorted() == ["away", "here"])
+        s.forgetWallpaper("here")
+        #expect(s.originalWallpapers.keys.sorted() == ["away"])
+        s.forgetWallpaper("away")
+        #expect(s.originalWallpapers.isEmpty && s.pendingWallpaperRestores.isEmpty && s.staleOriginals.isEmpty)
     }
 
     // MARK: Settings
@@ -220,8 +304,42 @@ private final class Policy {
         s.pendingWallpaperRestores = ["A"]
         s.answerWallpaper(sync: false)
         #expect(s.wallpaperAnswered && !s.wallpaperSync && s.pendingWallpaperRestores == ["A"])
+        #expect(s.agreedWallpapers.isEmpty)
         s.answerWallpaper(sync: true)   // on again: nothing is to be restored any more
         #expect(s.wallpaperAnswered && s.wallpaperSync && s.pendingWallpaperRestores.isEmpty)
+        #expect(s.agreedWallpapers.isEmpty)   // the switch alone agrees to nothing
+    }
+
+    @Test func agreeingCountsForTheScreensOfTheMoment() {
+        var s = AppSettings()
+        s.matchWallpaper(agreed: ["B", "A"])
+        #expect(s.wallpaperMatches && s.agreedWallpapers == ["A", "B"])
+        s.matchWallpaper(agreed: ["C", "A"])
+        #expect(s.agreedWallpapers == ["A", "B", "C"])
+    }
+
+    /// While it is off the user may choose any wallpaper, so switching on has to ask again.
+    @Test func switchingOffTakesTheAgreementBack() {
+        var s = AppSettings()
+        s.matchWallpaper(agreed: ["A"])
+        s.answerWallpaper(sync: false)
+        #expect(s.agreedWallpapers.isEmpty)
+        s.answerWallpaper(sync: true)
+        #expect(s.agreedWallpapers.isEmpty)
+    }
+
+    @Test func recordsAreOutOfDateAfterSyncWasOff() {
+        var s = AppSettings()
+        s.originalWallpapers = ["B": picture, "A": picture]
+        s.answerWallpaper(sync: true)
+        #expect(s.staleOriginals == ["A", "B"])
+        s.staleOriginals = []
+        s.matchWallpaper(agreed: ["C"])     // on already
+        #expect(s.staleOriginals.isEmpty)
+        s.answerWallpaper(sync: false)
+        #expect(s.staleOriginals.isEmpty)
+        s.matchWallpaper(agreed: [])
+        #expect(s.staleOriginals == ["A", "B"])
     }
 
     @Test func theQuestionIsAskedOnce() {
@@ -249,6 +367,7 @@ private final class Policy {
         #expect(changes { $0.screens["A"] = .skyOnly })
         #expect(changes(answered: false) { $0.answerWallpaper(sync: true) })
         #expect(!changes(answered: false) { $0.answerWallpaper(sync: false) })
+        #expect(changes { $0.matchWallpaper(agreed: ["A"]) })
         #expect(!changes { $0.wallpaperSync = false })
         #expect(!changes { $0.paused = true })
         #expect(!changes { $0.originalWallpapers["A"] = URL(fileURLWithPath: "/a.jpg") })
@@ -272,5 +391,23 @@ private final class Policy {
         #expect(next(nil, last: "K-a.png") == "K-b.png")
         #expect(next("K-a.png", last: "K-a.png") == "K-b.png")
         #expect(next("K-a.png", last: "K-b.png") == "K-b.png")   // what is on screen must not be overwritten
+    }
+
+    // MARK: Clicks
+
+    /// The first click may only be meant to bring the window forward, and one that comes right after it
+    /// may be meant for what was there before.
+    @Test func clicksCountAfterAMoment() {
+        var clicks = ClickGuard(delay: 1)
+        #expect(!clicks.allows(at: 100))
+        clicks.begin(at: 100)
+        #expect(!clicks.allows(at: 100))
+        #expect(!clicks.allows(at: 100.9))
+        #expect(clicks.allows(at: 101))
+        clicks.begin(at: 200)
+        #expect(!clicks.allows(at: 200.5))
+        #expect(clicks.allows(at: 201.5))
+        clicks.end()
+        #expect(!clicks.allows(at: 300))
     }
 }
