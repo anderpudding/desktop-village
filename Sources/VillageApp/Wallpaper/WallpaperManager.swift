@@ -43,6 +43,7 @@ final class WallpaperManager: ObservableObject {
     private let ourFolders: [URL]
     private var screens: [Screen] = []
     private var policy = SnapshotPolicy()
+    private var agreed = WallpaperAgreements()
     private var seen: Set<String> = []
     private var lastFile: [String: String] = [:]
     private var waiting: String?
@@ -79,6 +80,7 @@ final class WallpaperManager: ObservableObject {
     func update(_ new: [Screen]) {
         let before = Dictionary(screens.map { ($0.key, $0.sky) }, uniquingKeysWith: { a, _ in a })
         screens = new
+        if !game.settings.wallpaperMatches { agreed.keep(only: []) }
         restorePending()
         let contents = Dictionary(new.map { ($0.key, $0.content) }, uniquingKeysWith: { a, _ in a })
         if checked?.settings != game.settings || checked?.screens != contents { check() }
@@ -129,11 +131,13 @@ final class WallpaperManager: ObservableObject {
 
     private func refresh(_ reason: String) async {
         let keys = targets.map(\.key)
+        agreed.keep(only: keys)
         let settings = withOriginals(game.settings)
         if settings != game.settings { game.settings = settings }
         let recorded = await game.settingsSaved()
 
         for key in keys {
+            defer { agreed.attempted(key) }
             guard let target = targets.first(where: { $0.key == key }),
                   let picture = target.view?.picture(scale: target.screen.backingScaleFactor) else { continue }
             let detail = "\(reason), \(picture.width)x\(picture.height)"
@@ -201,7 +205,7 @@ final class WallpaperManager: ObservableObject {
 
     /// Whether switching on would replace a wallpaper the user has not agreed to lose.
     var needsConsent: Bool {
-        shown.contains { kind($0) == .unrestorable && !game.settings.agreedWallpapers.contains($0.key) }
+        shown.contains { kind($0) == .unrestorable }
     }
 
     /// The user wants every screen of the moment matched. False when that turns out to cost a wallpaper the
@@ -220,7 +224,12 @@ final class WallpaperManager: ObservableObject {
     }
 
     private func match(_ screens: [Screen]) {
-        game.settings.matchWallpaper(on: Dictionary(screens.map { ($0.key, kind($0)) }, uniquingKeysWith: { a, _ in a }))
+        agreed.agree(on: Dictionary(screens.map { ($0.key, kind($0)) }, uniquingKeysWith: { a, _ in a }))
+        if game.settings.wallpaperMatches {
+            note(.settingsChanged)
+        } else {
+            game.settings.answerWallpaper(sync: true)   // which leads to a new picture
+        }
     }
 
     // MARK: Restoring
@@ -247,11 +256,7 @@ final class WallpaperManager: ObservableObject {
             let original = game.settings.originalWallpapers[target.key]
             let plan = RestorePlan(originals: original.map { [target.key: $0] } ?? [:], connected: [target.key: now],
                                    ourFolders: ourFolders, fileExists: Self.fileExists)
-            if plan.now.isEmpty {
-                game.settings.forgetWallpaper(target.key)
-            } else {
-                game.settings.pendingWallpaperRestores.removeAll { $0 == target.key }   // one try
-            }
+            if plan.now.isEmpty { game.settings.endRestore(target.key, restored: false) }
             carryOut(plan)
             if !byHand.isEmpty { onByHand?() }
         }
@@ -260,11 +265,10 @@ final class WallpaperManager: ObservableObject {
     private func carryOut(_ plan: RestorePlan) {
         var left = plan.byHand
         for (key, url) in plan.now {
-            if let target = screens.first(where: { $0.key == key }), setWallpaper(url, .restore, on: target, "restore") {
-                game.settings.forgetWallpaper(key)
-            } else {
-                left.append(key)
-            }
+            let target = screens.first { $0.key == key }
+            let restored = target.map { setWallpaper(url, .restore, on: $0, "restore") } ?? false
+            game.settings.endRestore(key, restored: restored)
+            if !restored { left.append(key) }
         }
         guard !left.isEmpty else { return }
         let names = Dictionary(NSScreen.connected().map { ($0.key, $0.name) }, uniquingKeysWith: { a, _ in a })
@@ -282,7 +286,7 @@ final class WallpaperManager: ObservableObject {
         return .decide(purpose, answered: settings.wallpaperAnswered, sync: settings.wallpaperSync,
                        dataDirectoryOverridden: development.dataDirectoryOverridden, demo: development.demo,
                        content: target.content, current: kind(target),
-                       agreed: settings.agreedWallpapers.contains(target.key))
+                       agreed: agreed.screens.contains(target.key))
     }
 
     private func kind(_ target: Screen) -> CurrentWallpaper {
@@ -315,7 +319,6 @@ final class WallpaperManager: ObservableObject {
             do {
                 try NSWorkspace.shared.setDesktopImageURL(url, for: target.screen, options: options)
                 Self.log.notice("\(key, privacy: .public): changed, \(detail, privacy: .public)")
-                if purpose == .match { game.settings.useWallpaperAgreement(key) }
                 return true
             } catch {
                 let e = error as NSError

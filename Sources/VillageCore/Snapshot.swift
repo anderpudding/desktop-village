@@ -153,6 +153,28 @@ public enum WallpaperDecision: Equatable, Sendable {
     }
 }
 
+/// Where the user has agreed to lose a wallpaper that cannot be restored. Kept in memory only, and good for
+/// one attempt: the yes is about the wallpaper of the moment.
+public struct WallpaperAgreements: Sendable {
+    public private(set) var screens: Set<String> = []
+
+    public init() {}
+
+    /// `wallpapers` is what the screens in question have at the moment.
+    public mutating func agree(on wallpapers: [String: CurrentWallpaper]) {
+        screens.formUnion(wallpapers.filter { $0.value == .unrestorable }.keys)
+    }
+
+    /// Whether or not it worked.
+    public mutating func attempted(_ key: String) {
+        screens.remove(key)
+    }
+
+    public mutating func keep(only keys: [String]) {
+        screens.formIntersection(keys)
+    }
+}
+
 // MARK: The user's own wallpaper
 
 public enum WallpaperRestorability {
@@ -231,30 +253,20 @@ extension AppSettings {
     public mutating func answerWallpaper(sync: Bool) {
         wallpaperAnswered = true
         wallpaperSync = sync
-        if sync { pendingWallpaperRestores = [] } else { agreedWallpapers = [] }
+        if sync { pendingWallpaperRestores = [] }
     }
 
-    /// Yes, even if it costs the wallpapers that cannot be restored among these screens' present ones.
-    public mutating func matchWallpaper(on screens: [String: CurrentWallpaper]) {
-        answerWallpaper(sync: true)
-        agreedWallpapers = Set(agreedWallpapers).union(screens.filter { $0.value == .unrestorable }.keys).sorted()
-    }
-
-    /// The change has been made. What the user puts there next is another matter.
-    public mutating func useWallpaperAgreement(_ key: String) {
-        agreedWallpapers.removeAll { $0 == key }
-    }
-
-    /// Stops matching. What `plan` can put back is forgotten with `forgetWallpaper` once it is back.
+    /// Stops matching. What `plan` can put back is forgotten with `endRestore` once it is back.
     public mutating func beginRestore(_ plan: RestorePlan) {
         answerWallpaper(sync: false)
-        plan.byHand.forEach { forgetWallpaper($0) }
+        plan.byHand.forEach { originalWallpapers[$0] = nil }
         pendingWallpaperRestores = plan.later
     }
 
-    public mutating func forgetWallpaper(_ key: String) {
-        originalWallpapers[key] = nil
+    /// The screen has had its try. Its record goes only if its wallpaper is back: perhaps it works next time.
+    public mutating func endRestore(_ key: String, restored: Bool) {
         pendingWallpaperRestores.removeAll { $0 == key }
+        if restored { originalWallpapers[key] = nil }
     }
 
     /// True for someone who finished the guide before it asked about the wallpaper, or left it without an answer.
@@ -265,7 +277,7 @@ extension AppSettings {
 
     public func needsNewWallpaper(since old: AppSettings) -> Bool {
         guard wallpaperMatches else { return false }
-        return !old.wallpaperMatches || !Set(agreedWallpapers).isSubset(of: old.agreedWallpapers) || skyMode != old.skyMode || dockPlacement != old.dockPlacement || screens != old.screens
+        return !old.wallpaperMatches || skyMode != old.skyMode || dockPlacement != old.dockPlacement || screens != old.screens
     }
 }
 

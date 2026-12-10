@@ -296,18 +296,37 @@ private final class Policy {
 
     @Test func restoringSwitchesOffAndForgets() {
         var s = AppSettings()
-        s.matchWallpaper(on: ["here": .unrestorable, "away": .unrestorable])
+        s.answerWallpaper(sync: true)
         s.originalWallpapers = ["here": picture, "hand": moving, "away": picture]
         s.beginRestore(plan(s.originalWallpapers, ["here": mine, "hand": mine]))
         #expect(s.wallpaperAnswered && !s.wallpaperSync)
-        #expect(s.agreedWallpapers.isEmpty)
         #expect(s.pendingWallpaperRestores == ["away"])
         // "hand" is up to the user now; "here" is forgotten once it is really back.
         #expect(s.originalWallpapers.keys.sorted() == ["away", "here"])
-        s.forgetWallpaper("here")
+        s.endRestore("here", restored: true)
         #expect(s.originalWallpapers.keys.sorted() == ["away"])
-        s.forgetWallpaper("away")
+        s.endRestore("away", restored: true)
         #expect(s.originalWallpapers.isEmpty && s.pendingWallpaperRestores.isEmpty)
+    }
+
+    /// A screen is back that was not connected when restoring was asked for. It gets one try, but what could
+    /// not be restored stays on record: its drive may come later, or macOS may not have caught up yet.
+    @Test(arguments: [
+        (shows: "ours", original: "there", worked: true, kept: false),
+        (shows: "ours", original: "there", worked: false, kept: true),    // the restore failed
+        (shows: "ours", original: "gone", worked: true, kept: true),      // the picture's file is missing
+        (shows: "other", original: "there", worked: true, kept: true),    // the screen shows another wallpaper
+    ])
+    func onlyWhatIsBackIsForgotten(_ c: (shows: String, original: String, worked: Bool, kept: Bool)) {
+        let original = c.original == "gone" ? gone : picture
+        var s = AppSettings()
+        s.originalWallpapers = ["A": original, "B": picture]
+        s.pendingWallpaperRestores = ["A", "B"]
+        let plan = plan(["A": original], ["A": c.shows == "ours" ? mine : moving])
+        s.endRestore("A", restored: plan.now["A"] != nil && c.worked)
+        #expect(s.originalWallpapers["A"] == (c.kept ? original : nil))
+        #expect(s.pendingWallpaperRestores == ["B"])
+        #expect(s.originalWallpapers["B"] == picture)
     }
 
     // MARK: Settings
@@ -317,43 +336,31 @@ private final class Policy {
         s.pendingWallpaperRestores = ["A"]
         s.answerWallpaper(sync: false)
         #expect(s.wallpaperAnswered && !s.wallpaperSync && s.pendingWallpaperRestores == ["A"])
-        #expect(s.agreedWallpapers.isEmpty)
         s.answerWallpaper(sync: true)   // on again: nothing is to be restored any more
         #expect(s.wallpaperAnswered && s.wallpaperSync && s.pendingWallpaperRestores.isEmpty)
-        #expect(s.agreedWallpapers.isEmpty)   // the switch alone agrees to nothing
     }
 
     @Test func agreeingCountsOnlyWhereSomethingWouldBeLost() {
-        var s = AppSettings()
-        s.matchWallpaper(on: ["B": .unrestorable, "A": .unrestorable, "C": .restorable, "D": .ours, "E": .unknown])
-        #expect(s.wallpaperMatches && s.agreedWallpapers == ["A", "B"])
-        s.matchWallpaper(on: ["F": .unrestorable, "A": .unrestorable])
-        #expect(s.agreedWallpapers == ["A", "B", "F"])
+        var a = WallpaperAgreements()
+        a.agree(on: ["B": .unrestorable, "A": .unrestorable, "C": .restorable, "D": .ours, "E": .unknown])
+        #expect(a.screens == ["A", "B"])
+        a.agree(on: ["F": .unrestorable, "A": .unrestorable])
+        #expect(a.screens == ["A", "B", "F"])
+        a.keep(only: ["B", "C"])
+        #expect(a.screens == ["B"])
     }
 
-    /// One yes, one change: a moving wallpaper chosen afterwards, with sync still on, is left alone.
+    /// One yes, one attempt: a moving wallpaper chosen afterwards, with sync still on, is left alone.
     @Test func anAgreementIsUsedUp() {
-        var s = AppSettings()
-        func may(_ current: CurrentWallpaper) -> WallpaperDecision {
-            decide(sync: s.wallpaperSync, current: current, agreed: s.agreedWallpapers.contains("A"))
-        }
-        s.matchWallpaper(on: ["A": .unrestorable, "B": .unrestorable])
+        var a = WallpaperAgreements()
+        func may(_ current: CurrentWallpaper) -> WallpaperDecision { decide(current: current, agreed: a.screens.contains("A")) }
+        a.agree(on: ["A": .unrestorable, "B": .unrestorable])
         #expect(may(.unrestorable) == .change)
-        s.useWallpaperAgreement("A")
-        #expect(s.agreedWallpapers == ["B"])
+        a.attempted("A")
+        #expect(a.screens == ["B"])
         #expect(may(.ours) == .change)
         #expect(may(.restorable) == .change)
         #expect(may(.unrestorable) == .leaveAlone(.notAgreed))
-    }
-
-    /// While it is off the user may choose any wallpaper, so switching on has to ask again.
-    @Test func switchingOffTakesTheAgreementBack() {
-        var s = AppSettings()
-        s.matchWallpaper(on: ["A": .unrestorable])
-        s.answerWallpaper(sync: false)
-        #expect(s.agreedWallpapers.isEmpty)
-        s.answerWallpaper(sync: true)
-        #expect(s.agreedWallpapers.isEmpty)
     }
 
     @Test func theQuestionIsAskedOnce() {
@@ -381,12 +388,6 @@ private final class Policy {
         #expect(changes { $0.screens["A"] = .skyOnly })
         #expect(changes(answered: false) { $0.answerWallpaper(sync: true) })
         #expect(!changes(answered: false) { $0.answerWallpaper(sync: false) })
-        #expect(changes { $0.matchWallpaper(on: ["A": .unrestorable]) })
-        var agreed = AppSettings()
-        agreed.matchWallpaper(on: ["A": .unrestorable])
-        var used = agreed
-        used.useWallpaperAgreement("A")
-        #expect(!used.needsNewWallpaper(since: agreed))   // or every change would lead to another
         #expect(!changes { $0.wallpaperSync = false })
         #expect(!changes { $0.paused = true })
         #expect(!changes { $0.originalWallpapers["A"] = URL(fileURLWithPath: "/a.jpg") })

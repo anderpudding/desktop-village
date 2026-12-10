@@ -81,14 +81,19 @@ private func playedState() -> GameState {
     #expect(d.wallpaperSync == true)
     #expect(d.wallpaperAnswered == false)
     #expect(d.pendingWallpaperRestores.isEmpty)
-    #expect(d.agreedWallpapers.isEmpty)
 }
 
 /// Nobody who used an earlier version has been asked about the wallpaper yet.
 @Test func olderSettingsHaveNotAnsweredForTheWallpaper() throws {
     let s = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"onboardingShown":true,"wallpaperSync":true}"#.utf8))
     #expect(!s.wallpaperAnswered && s.asksAboutWallpaper)
-    #expect(s.agreedWallpapers.isEmpty)
+}
+
+/// An agreement to lose a wallpaper does not outlive the app.
+@Test func agreementsInOlderSettingsAreIgnored() throws {
+    let s = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"agreedWallpapers":["A"],"paused":true}"#.utf8))
+    #expect(s.paused)
+    #expect(!String(decoding: try JSONEncoder().encode(s), as: UTF8.self).contains("agreed"))
 }
 
 @Test func emptyObjectDecodesToSettingsDefaults() throws {
@@ -248,7 +253,7 @@ private func playedState() -> GameState {
 @Test func settingsOnDiskFormatIsPinned() throws {
     let v1 = UUID(uuidString: "11111111-1111-1111-1111-111111111111")!
     let json = """
-    {"agreedWallpapers":["s2"],"dockPlacement":"aboveDock","launchAtLogin":false,"onboardingShown":true,\
+    {"dockPlacement":"aboveDock","launchAtLogin":false,"onboardingShown":true,\
     "originalWallpapers":{"main":"file:///Users/x/a.heic"},"paused":true,"pendingWallpaperRestores":["s1"],\
     "screens":{"s1":{"village":{"_0":"11111111-1111-1111-1111-111111111111"}},"s2":{"skyOnly":{}},"s3":{"off":{}}},\
     "skyMode":{"fixed":{"_0":"night"}},"wallpaperAnswered":true,"wallpaperSync":false}
@@ -262,7 +267,6 @@ private func playedState() -> GameState {
     expected.paused = true
     expected.pendingWallpaperRestores = ["s1"]
     expected.wallpaperAnswered = true
-    expected.agreedWallpapers = ["s2"]
     expected.screens = ["s1": .village(v1), "s2": .skyOnly, "s3": .off]
     expected.skyMode = .fixed(.night)
     expected.wallpaperSync = false
