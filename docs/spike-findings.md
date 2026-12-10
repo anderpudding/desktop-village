@@ -2,6 +2,8 @@
 
 날짜: 2026-12-09 · 호스트: macOS 27 (Darwin 27.0.0), Apple M2 Pro, Xcode 27 / Swift 6.4.2 · 전원: AC, 저전력 모드 꺼짐
 
+> 여기서 쓴 시험용 앱 `DVSpike`는 저장소에서 지웠다. 코드는 git 기록에 있다: `git show 9ffc6ff:Sources/DVSpike/main.swift`. 아래의 `DVSpike` 명령은 그때의 기록이다.
+
 ## 요약
 
 | # | 위험 (스펙 §7) | 결과 |
@@ -11,7 +13,7 @@
 | 1 | 권한을 켠 뒤 재시작 없이 감시 시작 | **부분 확인**: 실행을 나눠서 확인함 (권한 전 NO PERMISSION → 권한 후 permission OK). 같은 프로세스 안의 5초 재확인 경로는 구현되어 있다. 실행 중에 권한을 켜는 실험은 다시 하지 않았다 (사용자가 권한을 다시 껐다 켜야 하므로) |
 | 2 | 바탕화면 레벨 창: 아이콘 아래 레이어, 클릭 통과 | **통과 (프로그램으로 확인)**: 창 레이어 −2147483623 < Finder 아이콘 레이어 −2147483603, `ignoresMouseEvents = true` |
 | 2 | 화면으로 보는 확인 (아이콘이 위에 보이는지, Space·전체화면·Mission Control·배경화면 클릭으로 데스크탑 보기) | **통과 (2026-12-09, 사용자 확인)**: 아이콘이 위에 보이고 클릭·드래그됨, Space 전환, Mission Control, 배경화면 클릭 모두 정상. 전체화면 앱은 묻지 않음 |
-| 2 | 시스템 배경화면 설정 / 원래 배경화면 복원 | **결정됨, 시험은 Task 14로 미룸**: 이 Mac의 배경화면은 `desktopImageURL(for:)`로 기록·복원할 수 없다. 사용자 결정: 동기화는 유지하고, 미리 경고한 뒤 복원은 사용자가 직접 하도록 안내한다. 나중에 실제로 써 보니 **한 화면만 바꿔도 모든 화면의 배경화면이 바뀌었다** (§2b) |
+| 2 | 시스템 배경화면 설정 / 원래 배경화면 복원 | **결정됨, 시험은 Task 14로 미룸**: 이 Mac의 배경화면은 `desktopImageURL(for:)`로 기록·복원할 수 없다. 사용자 결정: 동기화는 유지하고, 미리 경고한 뒤 복원은 사용자가 직접 하도록 안내한다. 나중에 실제로 써 보니 **처음에는 한 화면만 바꿔도 모든 화면의 배경화면이 바뀌었다** (§2b) |
 | 3 | 성능: SpriteKit 30fps가 §5.2 예산(CPU 평균 < 2%, 메모리 < 150MB) 안에 드는지 | **SpriteKit 실패 (CPU) → 결정: Core Animation**: SpriteKit은 화면 1개 30fps 약 5–6%, 15fps에서도 약 4%. Core Animation은 0.5–1.0%. 메모리는 통과 (약 40–50MB) |
 
 **게이트 판정:** 처음 판정은 BLOCKED였다. 위험 3(CPU)이 SpriteKit에서 예산을 넘었고, 위험 2의 배경화면 복원은 이 Mac의 기본 배경화면에서 손실이 생겼기 때문이다. 사용자가 둘 다 결정했다: 렌더러는 Core Animation, 배경화면은 동기화 유지 + 미리 경고 + 안내에 따른 직접 복원. 이후 휴지통 검사가 FDA를 켠 상태에서 통과했다 (`FileManager.trashItem` 경로와 Finder 경로 모두).
@@ -24,7 +26,7 @@
 
 ## 빌드와 서명
 
-- `scripts/bundle.sh <product>`: `swift build -c release --product <product>` 실행 → `build/<Name>.app/Contents/{MacOS,Resources,Frameworks}` 조립 → `Resources/Info.plist`의 `$(BUNDLE_ID)`, `$(EXECUTABLE)`, `$(APP_NAME)` 치환 → `codesign --force --options runtime --timestamp=none --sign "${DV_SIGN_IDENTITY:--}"` → `codesign --verify --strict`.
+- (스파이크 때의 기록. 지금 `scripts/bundle.sh`는 인자 없이 VillageApp만 만든다) `scripts/bundle.sh <product>`: `swift build -c release --product <product>` 실행 → `build/<Name>.app/Contents/{MacOS,Resources,Frameworks}` 조립 → `Resources/Info.plist`의 `$(BUNDLE_ID)`, `$(EXECUTABLE)`, `$(APP_NAME)` 치환 → `codesign --force --options runtime --timestamp=none --sign "${DV_SIGN_IDENTITY:--}"` → `codesign --verify --strict`.
   - `DVSpike` → `build/DVSpike.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}.spike`
   - `VillageApp` (기본값) → `build/DesktopVillage.app`, 번들 ID `${DV_BUNDLE_ID:-dev.desktopvillage.app}`. Sparkle.framework를 `Contents/Frameworks`에 넣고 안쪽부터 서명한다 (Task 10). ad-hoc 서명(`-`)일 때는 Hardened Runtime을 켜지 않는다. ad-hoc 서명에는 팀이 없어 라이브러리 검증이 Sparkle 로드를 막기 때문이다.
 - 서명 ID: 키체인에 **Apple Development** 인증서가 하나 있다 (Developer ID Application 인증서는 없음). 사용: `DV_SIGN_IDENTITY="Apple Development"` (일치하는 ID가 하나뿐이라 부분 이름으로 충분하다). 결과: `flags=0x10000(runtime)`, Hardened Runtime 켜짐, 경고 없이 빌드됨.
@@ -181,14 +183,15 @@ screen=3 H27T27                  url=file:///System/Library/CoreServices/Default
 - (b) `Index.plist`를 백업했다가 되돌리고 `WallpaperAgent`를 재시작한다. 비공개 형식이라 OS 업데이트마다 깨질 수 있어 권하지 않는다.
 - (c) 시스템 배경화면 동기화를 뺀다. 바탕화면 레벨 창이 이미 바탕화면 전체를 그리므로, 잃는 것은 Mission Control, 잠금 화면, Stage Manager, 앱이 꺼진 동안의 모습뿐이다.
 
-### macOS 27에서 실제로 일어난 일: 한 번 바꾸면 모든 화면이 바뀐다 (2026-12-09 17:53, Task 14)
+### macOS 27에서 실제로 일어난 일: 처음 바꿀 때 모든 화면이 바뀌었다 (2026-12-09, Task 14)
 
 앞서 이 자리에는 "그 화면의 현재 Space에만 적용될 수 있다"고 적혀 있었다. 실제로는 반대였다.
 
-- 화면 3개가 모두 동적 배경화면이었고, 마을은 메인 화면에만 떠 있었다. 앱은 메인 화면에 `setDesktopImageURL(_:for:)`를 **한 번** 불렀다.
+- **17:53, 첫 번째 변경.** 화면 3개가 모두 동적 배경화면이었고, 마을은 메인 화면에만 떠 있었다. 앱은 메인 화면에 `setDesktopImageURL(_:for:)`를 **한 번** 불렀다.
 - 1초 뒤 배경화면 설정(`Index.plist`)에는 **모든 화면, 모든 Space, 시스템 기본값**의 배경화면이 앱의 그림으로 기록되어 있었고 `LastSet` 시각도 모두 같았다. `desktopImageURL(for:)`도 세 화면 모두 앱의 파일을 돌려주었다. 그래서 동의 없이 두 화면의 배경화면이 사라졌다.
 - 바꾼 직후(4ms 뒤)의 `desktopImageURL(for:)`은 **이전 값**을 돌려준다. 몇 초 뒤에 읽어야 한다.
-- **모르는 것:** 바꿀 때마다 퍼지는지, 처음 한 번만 (예: 화면별 설정이 아직 없을 때) 퍼지는지.
+- **18:36, 그다음 변경.** 앱이 메인 화면의 그림을 다시 바꿨더니 이번에는 **그 화면만** 바뀌었다. 다른 두 화면의 그림과 `LastSet` 시각은 그대로였다.
+- 그러므로 첫 번째 변경만 퍼졌다. 그때는 화면별 설정이 하나도 없었고, 첫 변경 뒤에는 화면마다 생겼다. 이것이 이유로 보이지만 한 번씩 본 것뿐이다.
 
 앱은 두 경우 모두에 맞춘다 (R31, `WallpaperRules.swift`): 한 번의 변경이 연결된 모든 화면에 미칠 수 있다고 보고 동의와 기록도 모든 화면에 대해 한다. 변경 몇 초 뒤에 모든 화면을 다시 보고, 영향을 받지 않은 화면은 기억해 둔다. 복원도 다른 화면을 바꿀 수 있으므로, 다시 보아 확인된 화면의 기록만 지운다. 다른 Space의 배경화면은 읽을 방법이 없어 기록하지 못한다.
 
