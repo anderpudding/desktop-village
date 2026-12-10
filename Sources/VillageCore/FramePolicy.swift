@@ -11,8 +11,9 @@ public enum FramePolicy {
         lowPowerMode || onBattery ? reducedFPS : fullFPS
     }
 
-    public static func shouldRun(visible: Bool, displayAsleep: Bool) -> Bool {
-        visible && !displayAsleep
+    /// Without a village nothing in the scene moves.
+    public static func shouldRun(visible: Bool, displayAsleep: Bool, hasVillage: Bool) -> Bool {
+        visible && !displayAsleep && hasVillage
     }
 
     /// Seconds to advance the scene by; a pause, sleep or stall never becomes one huge step.
@@ -21,14 +22,17 @@ public enum FramePolicy {
         return min(elapsed, maxDT)
     }
 
-    /// Screen points per logical pixel.
-    public static func pixelScale(screenHeight: CGFloat) -> CGFloat {
-        screenHeight <= 1200 ? 3 : 4
+    /// Screen points per logical pixel: fewer on a narrow screen, so that there is room for houses, or at the very
+    /// least (below 427 pixels there is not) for the landmark and the research buildings.
+    public static func pixelScale(for screenSize: CGSize) -> CGFloat {
+        var scale: CGFloat = screenSize.height <= 1200 ? 3 : 4
+        while scale > 2, screenSize.width / scale < 576 { scale -= 1 }
+        return screenSize.width / scale < 427 ? 1 : scale
     }
 
     /// Scene size in logical pixels, rounded up so the scaled scene covers the whole screen.
     public static func logicalSize(for screenSize: CGSize) -> CGSize {
-        let scale = pixelScale(screenHeight: screenSize.height)
+        let scale = pixelScale(for: screenSize)
         return CGSize(width: (screenSize.width / scale).rounded(.up),
                       height: (screenSize.height / scale).rounded(.up))
     }

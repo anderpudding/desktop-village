@@ -34,8 +34,6 @@ final class VillageView: NSView, FrameDriven {
     /// Seconds between updates when nothing is falling.
     private static let calmStep = 0.06
 
-    var onDelivered: ((Category, Int) -> Void)?
-
     private let art: ArtProvider
     private var logicalSize: CGSize
     private var pixelScale: CGFloat
@@ -83,7 +81,7 @@ final class VillageView: NSView, FrameDriven {
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         let size = FramePolicy.logicalSize(for: newSize)
-        let scale = FramePolicy.pixelScale(screenHeight: newSize.height)
+        let scale = FramePolicy.pixelScale(for: newSize)
         guard newSize.width > 0, newSize.height > 0, size != logicalSize || scale != pixelScale else { return }
         logicalSize = size
         pixelScale = scale
@@ -239,7 +237,6 @@ final class VillageView: NSView, FrameDriven {
         pending = 0
         clock += dt
         for case .delivered(let category, let count, let x) in sim!.step(dt: dt, buildingX: { doors[$0] }) {
-            onDelivered?(category, count)
             burst(at: x, color: Pal.category(category), count: count > 1 ? 14 : 8)
         }
         for i in glints.indices {

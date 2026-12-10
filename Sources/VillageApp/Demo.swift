@@ -53,6 +53,10 @@ enum DemoSnapshots {
         for level in 1...8 {
             save(scene(size, .demo(level: level, leader: leaders[(level + 2) % 6]), .sunset).snapshot(), path + "level\(level).png")
         }
+        // Screens with little room: an old MacBook Air and Pro, and a monitor on its side.
+        for (w, h) in [(1280, 800), (1440, 900), (1080, 1920)] {
+            save(scene(CGSize(width: w, height: h), .demo(level: 8), .day).snapshot(), path + "level8-\(w)x\(h).png")
+        }
         for sky in SkyPhase.allCases {
             save(scene(size, .demo(level: 6, leader: .art), sky).snapshot(), path + "sky-\(sky.rawValue).png")
         }
@@ -106,7 +110,7 @@ enum DemoSnapshots {
 
     private static func makeView(_ size: CGSize, _ village: Village?, _ sky: SkyPhase) -> VillageView {
         let view = VillageView(logicalSize: FramePolicy.logicalSize(for: size),
-                               pixelScale: FramePolicy.pixelScale(screenHeight: size.height), art: PlaceholderArt())
+                               pixelScale: FramePolicy.pixelScale(for: size), art: PlaceholderArt())
         view.frame = NSRect(origin: .zero, size: size)
         view.show(SceneLook(sky: sky, village: village, groundInset: 4))
         return view

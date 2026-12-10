@@ -28,6 +28,7 @@ public protocol ArtMetrics {
 public enum VillageLayout {
     static let plazaMargin = 6
     static let sceneMargin = 4
+    static let gap = 4, narrowGap = 2
 
     /// Houses by level 1...8 (out-of-range levels clamp).
     public static func houseCount(level: Int) -> Int {
@@ -39,18 +40,6 @@ public enum VillageLayout {
     }
 
     private static func clampLevel(_ level: Int) -> Int { min(max(level, 1), 8) }
-
-    private enum Role { case building, house, tree, relic }
-
-    /// One thing on a side of the plaza. `order` ranks within its role: houses and trees are dropped
-    /// highest-first (placed last = dropped first), relics lowest-first (oldest first).
-    private struct Slot {
-        var kind: PlacedKind
-        var role: Role
-        var order: Int
-    }
-
-    private enum Side { case left, right }
 
     /// Where a file of `category` is taken: its own building, or while it has none the leader's, or the
     /// landmark. The middle of that item; nil only when none of them is in `items`.
@@ -64,9 +53,12 @@ public enum VillageLayout {
 
     /// Layout rules: the landmark stands in the centre with a plaza margin; the leader's building is directly
     /// to its right; the other levelled buildings alternate left/right outward in `Category.allCases` order.
-    /// Houses go in the gaps between buildings, then alternately at both ends; relic monuments follow the
-    /// houses; trees stand at the extreme ends. Gap 4, then 2, then drop houses, trees and relics (oldest
-    /// first) until each side fits in `sceneWidth - 8`. The landmark and the buildings are never dropped.
+    /// Houses alternate too, first in the gaps between the buildings, then at both ends; relic monuments follow,
+    /// the best ones first; trees stand at the extreme ends.
+    ///
+    /// Where space is short, the gaps become narrower; then the trees go, then the relics from the least precious
+    /// on, but for one on each side. The houses are only as many as there will be room for later, when everything
+    /// else has grown, so a growing village never loses any. The landmark and the buildings always stay.
     public static func compute(
         level: Int,
         buildingLevels: [Category: Int],
@@ -78,123 +70,103 @@ public enum VillageLayout {
     ) -> [PlacedItem] {
         let level = clampLevel(level)
         func width(_ kind: PlacedKind) -> Int { max(0, metrics.width(of: kind, landmark: landmark)) }
-        func building(_ c: Category) -> Slot {
-            Slot(kind: .building(c, level: buildingLevels[c] ?? 0), role: .building, order: 0)
-        }
 
-        var leftB: [Slot] = []
-        var rightB: [Slot] = []
-        if let leader, (buildingLevels[leader] ?? 0) >= 1 { rightB.append(building(leader)) }
-        var toLeft = true
-        for c in Category.allCases where c != leader && (buildingLevels[c] ?? 0) >= 1 {
-            if toLeft { leftB.append(building(c)) } else { rightB.append(building(c)) }
-            toLeft.toggle()
-        }
+        var buildings: (left: [PlacedKind], right: [PlacedKind]) = ([], [])
+        let levelled = Category.allCases.filter { (buildingLevels[$0] ?? 0) >= 1 }
+        let ordered = alternating(levelled.filter { $0 != leader }.map { PlacedKind.building($0, level: buildingLevels[$0]!) })
+        if let leader, levelled.contains(leader) { buildings.right = [.building(leader, level: buildingLevels[leader]!)] }
+        buildings.left += ordered.left
+        buildings.right += ordered.right
 
-        // Houses: gaps between consecutive buildings on each side (not next to the landmark), nearest the
-        // centre first, alternating sides; leftovers alternately at the ends.
-        let leftGaps = max(0, leftB.count - 1)
-        let rightGaps = max(0, rightB.count - 1)
-        var gapOrder: [(Side, Int)] = []
-        for i in 0..<max(leftGaps, rightGaps) {
-            if i < leftGaps { gapOrder.append((.left, i)) }
-            if i < rightGaps { gapOrder.append((.right, i)) }
-        }
-        var houseIndex = 0
-        func house() -> Slot {
-            defer { houseIndex += 1 }
-            return Slot(kind: .house(variant: houseIndex % 3, tall: houseIndex % 4 >= 2), role: .house, order: houseIndex)
-        }
-        var leftGapSlots: [Int: Slot] = [:]
-        var rightGapSlots: [Int: Slot] = [:]
-        var remaining = houseCount(level: level)
-        for (side, i) in gapOrder where remaining > 0 {
-            if side == .left { leftGapSlots[i] = house() } else { rightGapSlots[i] = house() }
-            remaining -= 1
-        }
+        let houseCount = min(houseCount(level: level), houseRoom(sceneWidth: sceneWidth, landmark: landmark, metrics: metrics))
+        let houses = alternating((0..<houseCount).map(house))
+        let monuments = alternating(bestFirst(relics).map { PlacedKind.relic(id: $0) })
+        let trees = alternating((0..<(level + 2)).map { PlacedKind.tree(variant: $0 % 3) })
 
-        // Outward sequence per side.
-        func outward(_ bs: [Slot], _ gaps: [Int: Slot]) -> [Slot] {
-            var out: [Slot] = []
-            for (i, b) in bs.enumerated() {
-                if i > 0, let h = gaps[i - 1] { out.append(h) }
-                out.append(b)
-            }
-            return out
-        }
-        var left = outward(leftB, leftGapSlots)
-        var right = outward(rightB, rightGapSlots)
-        var endLeft = true
-        while remaining > 0 {
-            if endLeft { left.append(house()) } else { right.append(house()) }
-            endLeft.toggle()
-            remaining -= 1
-        }
-        endLeft = true
-        for (i, id) in relics.enumerated() {
-            let s = Slot(kind: .relic(id: id), role: .relic, order: i)
-            if endLeft { left.append(s) } else { right.append(s) }
-            endLeft.toggle()
-        }
-        endLeft = true
-        for i in 0..<(level + 2) {
-            let s = Slot(kind: .tree(variant: i % 3), role: .tree, order: i)
-            if endLeft { left.append(s) } else { right.append(s) }
-            endLeft.toggle()
-        }
+        // From the centre outward.
+        var left = withHouses(houses.left, between: buildings.left) + monuments.left + trees.left
+        var right = withHouses(houses.right, between: buildings.right) + monuments.right + trees.right
 
-        let lmWidth = width(.landmark)
-        let lmX = sceneWidth / 2 - lmWidth / 2
-        let minEdge = sceneMargin
-        let maxEdge = sceneWidth - sceneMargin
+        let landmarkWidth = width(.landmark)
+        let room = sideRoom(sceneWidth: sceneWidth, landmarkWidth: landmarkWidth)
+        func total(_ side: [PlacedKind], gap: Int) -> Int {
+            side.reduce(0) { $0 + width($1) } + gap * max(0, side.count - 1)
+        }
+        let gap = total(left, gap: Self.gap) <= room.left && total(right, gap: Self.gap) <= room.right ? Self.gap : narrowGap
+        while total(left, gap: gap) > room.left, dropOne(from: &left) {}
+        while total(right, gap: gap) > room.right, dropOne(from: &right) {}
 
-        func leftExtent(_ slots: [Slot], gap: Int) -> Int {
-            var x = lmX - plazaMargin
-            for (i, s) in slots.enumerated() { x -= width(s.kind) + (i > 0 ? gap : 0) }
-            return x
+        let landmarkX = sceneWidth / 2 - landmarkWidth / 2
+        var items = [PlacedItem(kind: .landmark, x: landmarkX, width: landmarkWidth)]
+        var x = landmarkX - plazaMargin
+        for kind in left {
+            x -= width(kind)
+            items.append(PlacedItem(kind: kind, x: x, width: width(kind)))
+            x -= gap
         }
-        func rightExtent(_ slots: [Slot], gap: Int) -> Int {
-            var x = lmX + lmWidth + plazaMargin
-            for (i, s) in slots.enumerated() { x += width(s.kind) + (i > 0 ? gap : 0) }
-            return x
-        }
-        func fits(_ gap: Int) -> (left: Bool, right: Bool) {
-            (leftExtent(left, gap: gap) >= minEdge, rightExtent(right, gap: gap) <= maxEdge)
-        }
-
-        var gap = 4
-        if fits(4) != (true, true) { gap = 2 }
-
-        func dropOne(from slots: inout [Slot]) -> Bool {
-            for role in [Role.house, .tree] {
-                if let idx = slots.indices.filter({ slots[$0].role == role }).max(by: { slots[$0].order < slots[$1].order }) {
-                    slots.remove(at: idx)
-                    return true
-                }
-            }
-            if let idx = slots.indices.filter({ slots[$0].role == .relic }).min(by: { slots[$0].order < slots[$1].order }) {
-                slots.remove(at: idx)
-                return true
-            }
-            return false
-        }
-        while leftExtent(left, gap: gap) < minEdge, dropOne(from: &left) {}
-        while rightExtent(right, gap: gap) > maxEdge, dropOne(from: &right) {}
-
-        var items = [PlacedItem(kind: .landmark, x: lmX, width: lmWidth)]
-        var x = lmX - plazaMargin
-        for (i, s) in left.enumerated() {
-            let w = width(s.kind)
-            x -= w + (i > 0 ? gap : 0)
-            items.append(PlacedItem(kind: s.kind, x: x, width: w))
-        }
-        x = lmX + lmWidth + plazaMargin
-        for (i, s) in right.enumerated() {
-            let w = width(s.kind)
-            x += i > 0 ? gap : 0
-            items.append(PlacedItem(kind: s.kind, x: x, width: w))
-            x += w
+        x = landmarkX + landmarkWidth + plazaMargin
+        for kind in right {
+            items.append(PlacedItem(kind: kind, x: x, width: width(kind)))
+            x += width(kind) + gap
         }
         return items.sorted { $0.x < $1.x }
+    }
+
+    private static func house(_ i: Int) -> PlacedKind { .house(variant: i % 3, tall: i % 4 >= 2) }
+
+    private static func alternating(_ kinds: [PlacedKind]) -> (left: [PlacedKind], right: [PlacedKind]) {
+        (kinds.indices.filter { $0 % 2 == 0 }.map { kinds[$0] }, kinds.indices.filter { $0 % 2 == 1 }.map { kinds[$0] })
+    }
+
+    /// By grade, and among equals the one found last first. `relics` are in the order in which they were found.
+    private static func bestFirst(_ relics: [String]) -> [String] {
+        let ranked = relics.enumerated().map { (id: $1, grade: RelicGrade.ofRelic(id: $1), found: $0) }
+        return ranked.sorted { ($0.grade, $0.found) > ($1.grade, $1.found) }.map(\.id)
+    }
+
+    /// One house in each gap between buildings, the others at the end.
+    private static func withHouses(_ houses: [PlacedKind], between buildings: [PlacedKind]) -> [PlacedKind] {
+        var rest = houses[...]
+        var side: [PlacedKind] = []
+        for building in buildings {
+            if !side.isEmpty, let house = rest.popFirst() { side.append(house) }
+            side.append(building)
+        }
+        return side + rest
+    }
+
+    /// How wide the things on each side of the landmark may be together.
+    private static func sideRoom(sceneWidth: Int, landmarkWidth: Int) -> (left: Int, right: Int) {
+        let x = sceneWidth / 2 - landmarkWidth / 2
+        return (x - plazaMargin - sceneMargin, sceneWidth - sceneMargin - plazaMargin - landmarkWidth - x)
+    }
+
+    /// How many houses fit however big the landmark and the buildings become, next to one relic on each side.
+    private static func houseRoom(sceneWidth: Int, landmark: LandmarkAppearance, metrics: ArtMetrics) -> Int {
+        let all = Category.allCases
+        func width(_ kind: PlacedKind) -> Int { max(0, metrics.width(of: kind, landmark: landmark)) }
+        let landmarks = [landmark] + all.map { c in LandmarkAppearance(stage: 8, base: c, accents: all.filter { $0 != c }) }
+        let room = sideRoom(sceneWidth: sceneWidth,
+                            landmarkWidth: landmarks.map { metrics.width(of: .landmark, landmark: $0) }.max()!)
+        // At most three on a side: in the worst case, the widest ones.
+        let buildings = all.map { c in (1...8).map { width(.building(c, level: $0)) }.max()! }.sorted(by: >).prefix(3)
+        let relic = RelicCatalog.all.map { width(.relic(id: $0.id)) }.max()!
+        var left = min(room.left, room.right) - buildings.reduce(relic, +) - 3 * narrowGap
+        var right = left
+        for count in 0..<houseCount(level: 8) {
+            let needed = narrowGap + width(house(count))
+            if count % 2 == 0 { left -= needed } else { right -= needed }
+            if min(left, right) < 0 { return count }
+        }
+        return houseCount(level: 8)
+    }
+
+    /// The outermost tree, or else the outermost relic. (The last one only goes where no house has room either.)
+    private static func dropOne(from side: inout [PlacedKind]) -> Bool {
+        func last(_ isOne: (PlacedKind) -> Bool) -> Int? { side.lastIndex(where: isOne) }
+        guard let i = last({ if case .tree = $0 { true } else { false } })
+                ?? last({ if case .relic = $0 { true } else { false } }) else { return false }
+        side.remove(at: i)
+        return true
     }
 }

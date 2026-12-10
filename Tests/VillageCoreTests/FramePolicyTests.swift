@@ -12,10 +12,15 @@ import Foundation
     }
 
     @Test func runsOnlyWhenSeenOnAnAwakeDisplay() {
-        #expect(FramePolicy.shouldRun(visible: true, displayAsleep: false))
-        #expect(!FramePolicy.shouldRun(visible: false, displayAsleep: false))
-        #expect(!FramePolicy.shouldRun(visible: true, displayAsleep: true))
-        #expect(!FramePolicy.shouldRun(visible: false, displayAsleep: true))
+        #expect(FramePolicy.shouldRun(visible: true, displayAsleep: false, hasVillage: true))
+        #expect(!FramePolicy.shouldRun(visible: false, displayAsleep: false, hasVillage: true))
+        #expect(!FramePolicy.shouldRun(visible: true, displayAsleep: true, hasVillage: true))
+        #expect(!FramePolicy.shouldRun(visible: false, displayAsleep: true, hasVillage: true))
+    }
+
+    /// Scenery stands still.
+    @Test func doesNotRunForTheSkyAlone() {
+        #expect(!FramePolicy.shouldRun(visible: true, displayAsleep: false, hasVillage: false))
     }
 
     @Test func dtIsClamped() {
@@ -29,12 +34,36 @@ import Foundation
         #expect(FramePolicy.clampedDT(.nan) == 0)
     }
 
+    private func scale(_ width: CGFloat, _ height: CGFloat) -> CGFloat {
+        FramePolicy.pixelScale(for: CGSize(width: width, height: height))
+    }
+
     @Test func pixelScaleSwitchesAbove1200Points() {
-        #expect(FramePolicy.pixelScale(screenHeight: 900) == 3)
-        #expect(FramePolicy.pixelScale(screenHeight: 1117) == 3)
-        #expect(FramePolicy.pixelScale(screenHeight: 1200) == 3)
-        #expect(FramePolicy.pixelScale(screenHeight: 1201) == 4)
-        #expect(FramePolicy.pixelScale(screenHeight: 1440) == 4)
+        #expect(scale(1728, 1117) == 3)
+        #expect(scale(1920, 1080) == 3)
+        #expect(scale(1920, 1200) == 3)
+        #expect(scale(2560, 1201) == 4)
+        #expect(scale(2560, 1440) == 4)
+    }
+
+    /// Otherwise the village has no room for its houses.
+    @Test func narrowScreensHaveSmallerPixels() {
+        #expect(scale(1280, 800) == 2)
+        #expect(scale(1440, 900) == 2)
+        #expect(scale(1512, 982) == 2)
+        #expect(scale(2048, 1280) == 3)
+        #expect(scale(1080, 1920) == 2)    // on its side
+        #expect(scale(1440, 2560) == 2)
+        #expect(scale(0, 0) >= 1)
+    }
+
+    /// 427 pixels are what the landmark and the research buildings take.
+    @Test func everyScreenHasRoomForTheBuildings() {
+        for width in 427...4000 {
+            for height: CGFloat in [400, 1200, 1201, 4000] {
+                #expect(CGFloat(width) / scale(CGFloat(width), height) >= 427)
+            }
+        }
     }
 
     @Test func logicalSizeCoversTheWholeScreen() {
@@ -75,6 +104,7 @@ import Foundation
     }
 }
 
+#if !DV_RELEASE
 @Suite struct AllScreensTests {
     @Test func unsavedSecondaryScreensBecomeSkyOnly() {
         let id = UUID()
@@ -88,6 +118,7 @@ import Foundation
         #expect(resolved == ["main": .village(id), "b": .off, "c": .skyOnly])
     }
 }
+#endif
 
 @Suite struct DisplayKeyTests {
     private func display(_ id: UInt32, uuid: String? = nil, serial: UInt32 = 0) -> DisplayIdentity {

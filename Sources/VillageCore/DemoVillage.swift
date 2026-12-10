@@ -19,11 +19,11 @@ extension Village {
             default: return leader
             }
         }
-        let relics = ["empty_box", "ancient_scroll", "great_cleanup", "new_year_bell"]
+        let relics = RelicCatalog.all.map(\.id)
         return Village(
             id: UUID(uuid: (0xDE, 0x30, 0, 0, 0, 0, 0x40, 0, 0x80, 0, 0, 0, 0, 0, 0, UInt8(level))),
             region: .meadow, points: points, landmarkHistory: Array(history), leader: leader,
-            placedRelics: Array(relics.prefix(level / 2)))
+            placedRelics: Array(relics.prefix(level * 5 / 2)))
     }
 }
 #endif

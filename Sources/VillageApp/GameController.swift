@@ -25,8 +25,6 @@ final class GameController: ObservableObject {
         }
     }
 
-    /// The village views on screen, by display key.
-    var viewsByScreen: [String: VillageView] = [:]
     /// The state or the settings have changed: the screens may have to show something else.
     var onChange: (() -> Void)?
     /// The village looks different from now on.

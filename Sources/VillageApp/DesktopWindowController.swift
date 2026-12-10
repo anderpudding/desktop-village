@@ -40,7 +40,7 @@ final class DesktopWindowController: NSObject {
 
     init(screen: NSScreen, art: ArtProvider) {
         view = VillageView(logicalSize: FramePolicy.logicalSize(for: screen.frame.size),
-                           pixelScale: FramePolicy.pixelScale(screenHeight: screen.frame.height), art: art)
+                           pixelScale: FramePolicy.pixelScale(for: screen.frame.size), art: art)
         name = screen.displayKey
         displayID = screen.displayID
 
@@ -98,7 +98,7 @@ final class DesktopWindowController: NSObject {
         guard !closed else { return }
         let visible = window.occlusionState.contains(.visible)
         let asleep = CGDisplayIsAsleep(displayID) != 0
-        let run = FramePolicy.shouldRun(visible: visible, displayAsleep: asleep)
+        let run = FramePolicy.shouldRun(visible: visible, displayAsleep: asleep, hasVillage: villageID != nil)
         guard run != (timer != nil) else { return }
         Self.log.notice("\(self.name, privacy: .public): \(run ? "resume" : "pause", privacy: .public) (visible \(visible), display asleep \(asleep), \(self.framesPerSecond) fps)")
         guard run else { return stopTimer() }
