@@ -49,6 +49,7 @@ public struct WindowPlan: Equatable, Sendable {
     }
 }
 
+#if !DV_RELEASE
 extension ScreenAssignment {
     /// Development aid (`DV_ALL_SCREENS=1`): secondary screens without a saved entry show the sky.
     public static func showingAllScreens(
@@ -61,6 +62,7 @@ extension ScreenAssignment {
         return result
     }
 }
+#endif
 
 /// What the system tells us about one connected display.
 public struct DisplayIdentity: Equatable, Sendable {

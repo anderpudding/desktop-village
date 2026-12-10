@@ -6,6 +6,8 @@ struct OnboardingView: View {
     @ObservedObject var game: GameController
     /// Not when the user has asked for it again.
     let firstTime: Bool
+    /// Whether this copy of the app looks for updates: the one thing it uses the internet for.
+    let updates: Bool
     let close: () -> Void
     /// Not right after it has taken the place of another button: that one may be clicked twice.
     @State private var startReady = true
@@ -19,7 +21,7 @@ struct OnboardingView: View {
 
             HStack(alignment: .top, spacing: 24) {
                 list(.guideSeesTitle, [.guideSeesFiles, .guideSeesNames], symbol: "eye", color: .accentColor)
-                list(.guideNeverTitle, [.guideNeverContents, .guideNeverNames, .guideNeverNetwork],
+                list(.guideNeverTitle, [.guideNeverContents, .guideNeverNames, updates ? .guideNeverNetworkButUpdates : .guideNeverNetwork],
                      symbol: "checkmark.shield", color: .green)
             }
 

@@ -16,13 +16,15 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     let menu = NSMenu()
     private let game: GameController
     private let windows: AppWindows
+    private let updater: Updater
     private var item: NSStatusItem?
     private var shown: Contents?
     private var changes: AnyCancellable?
 
-    init(game: GameController, windows: AppWindows) {
+    init(game: GameController, windows: AppWindows, updater: Updater) {
         self.game = game
         self.windows = windows
+        self.updater = updater
         super.init()
         menu.autoenablesItems = false
         menu.delegate = self
@@ -61,7 +63,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             book.badge = NSMenuItemBadge(string: L10n.t(.newRelics, "\(contents.newRelics)"))
         }
         add(.settingsItem, #selector(openSettings), key: ",")
-        add(.checkForUpdates, nil).isEnabled = false
+        let check = add(.checkForUpdates, #selector(Updater.checkForUpdates))
+        check.target = updater
+        check.isEnabled = updater.isOn
         menu.addItem(.separator())
         add(.quit, #selector(NSApplication.terminate(_:)), key: "q").target = NSApp
     }

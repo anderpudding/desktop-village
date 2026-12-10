@@ -11,12 +11,14 @@ public struct TrashFolders: Equatable, Sendable {
         self.extras = extras
     }
 
+    #if !DV_RELEASE
     /// Development aid: folders separated by ":", the first being the primary. nil when there are none.
     public init?(standIn: String?) {
         let folders = (standIn ?? "").split(separator: ":").map { Self.folder(String($0)) }
         guard let first = folders.first else { return nil }
         self.init(primary: first, extras: Array(folders.dropFirst()))
     }
+    #endif
 
     /// The primary first. `volumes` are watched whether or not they exist yet.
     public func watched(volumes: [URL], exists: (URL) -> Bool) -> [URL] {

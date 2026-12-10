@@ -74,10 +74,15 @@ public struct DevelopmentRun: Equatable, Sendable {
     public var dataDirectoryOverridden: Bool
     public var demo: Bool
 
-    /// That a variable is there is enough, whatever it says.
+    /// That a variable is there is enough, whatever it says. A release knows no development runs.
     public init(environment: [String: String]) {
+        #if DV_RELEASE
+        dataDirectoryOverridden = false
+        demo = false
+        #else
         dataDirectoryOverridden = environment["DV_DATA_DIR"] != nil
         demo = environment.keys.contains { $0.hasPrefix("DV_DEMO") }
+        #endif
     }
 }
 

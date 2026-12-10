@@ -3,7 +3,8 @@ import ImageIO
 import UniformTypeIdentifiers
 import VillageCore
 
-/// Development switches, read from the environment:
+/// Development switches, read from the environment. Copies for other people are built with DV_RELEASE, which
+/// leaves all of them out (see scripts/bundle.sh).
 ///
 ///     DV_DEMO=1               a random file falls every 3 seconds
 ///     DV_DEMO_LEVEL=<1-8>     show a made-up village of that level (nothing is saved)
@@ -17,9 +18,11 @@ import VillageCore
 ///
 /// With DV_DATA_DIR or any DV_DEMO_... the Mac's own wallpaper is never changed (see WallpaperDecision).
 struct DemoOptions {
-    var dropsFiles: Bool
+    var dropsFiles = false
     var village: Village?
     var sky: SkyPhase?
+
+    #if !DV_RELEASE
     var snapshotPath: String?
     var snapshotSize: CGSize?
 
@@ -33,8 +36,10 @@ struct DemoOptions {
             snapshotSize = CGSize(width: parts[0], height: parts[1])
         }
     }
+    #endif
 }
 
+#if !DV_RELEASE
 @MainActor
 enum DemoSnapshots {
     static func write(to path: String, _ demo: DemoOptions) {
@@ -195,3 +200,4 @@ enum DemoSnapshots {
         print(CGImageDestinationFinalize(out) ? "wrote \(path)" : "cannot write \(path)")
     }
 }
+#endif

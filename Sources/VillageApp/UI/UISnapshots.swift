@@ -7,6 +7,11 @@ import VillageCore
 /// then quits. For the other language add `-AppleLanguages "(en)"`. Nothing is saved or watched.
 @MainActor
 enum UISnapshots {
+    private static let noUpdates = Updater(feed: nil)
+    /// Never started.
+    private static let updates = Updater(feed: UpdateFeed(feed: "https://example.com/appcast.xml",
+                                                          key: Data(count: 32).base64EncodedString()))
+
     static func write(to prefix: String) {
         NSApp.finishLaunching()
         for dark in [false, true] {
@@ -16,6 +21,8 @@ enum UISnapshots {
                 let (windows, wallpaper) = makeWindows(midGame, watching: watching)
                 save(windows.make(.guide), appearance, "\(prefix)guide-\(watching ? "allowed" : "asking")-\(suffix)")
                 if watching {
+                    let updating = makeWindows(midGame, watching: true, updater: updates).0
+                    save(updating.make(.guide), appearance, "\(prefix)guide-updates-\(suffix)")
                     for restorable in [true, false] {
                         let question = windows.make(.wallpaper)
                         wallpaper.pretend(isRestorable: restorable)
@@ -78,7 +85,7 @@ enum UISnapshots {
     /// What a click does while another app is in front. The windows cannot be seen.
     private static func checkFirstClick() {
         let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt())
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
         let guide = windows.make(.guide)
         guide.layoutIfNeeded()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
@@ -141,11 +148,12 @@ enum UISnapshots {
     }
 
     private static func makeWindows(_ state: GameState, watching: Bool,
-                                    settings: AppSettings = AppSettings()) -> (AppWindows, WallpaperManager) {
+                                    settings: AppSettings = AppSettings(),
+                                    updater: Updater? = nil) -> (AppWindows, WallpaperManager) {
         let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
         let wallpaper = wallpaper(game)
-        let windows = AppWindows(game: game, login: LoginItem(live: false, isOn: true), wallpaper: wallpaper, art: PlaceholderArt())
+        let windows = AppWindows(game: game, login: LoginItem(live: false, isOn: true), wallpaper: wallpaper, art: PlaceholderArt(), updater: updater ?? noUpdates)
         windows.pretend(newRelics: ["monday_mug", "new_year_bell"])
         return (windows, wallpaper)
     }
@@ -160,10 +168,10 @@ enum UISnapshots {
                              newRelics: Int = 0) {
         let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt())
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
         if newRelics > 0 { windows.pretend(newRelics: Set(state.foundRelics.prefix(newRelics))) }
         print("== \(title) (\(L10n.language))")
-        for item in StatusMenu(game: game, windows: windows).menu.items {
+        for item in StatusMenu(game: game, windows: windows, updater: noUpdates).menu.items {
             guard !item.isSeparatorItem else { print("  ----"); continue }
             let text = item.title.split(separator: "\n").joined(separator: "\n    ")
             let badge = item.badge?.stringValue.map { "  [\($0)]" } ?? ""
@@ -179,7 +187,7 @@ enum UISnapshots {
             settings.launchAtLogin = wanted
             let game = GameController(store: nil, state: .fresh(), settings: settings)
             let login = LoginItem(live: false, isOn: !wanted)
-            let windows = AppWindows(game: game, login: login, wallpaper: wallpaper(game), art: PlaceholderArt())
+            let windows = AppWindows(game: game, login: login, wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
             let window = windows.pretendOpen(.guide)
             let before = (game.settings.onboardingShown, login.isOn)
             window.close()
@@ -198,7 +206,7 @@ enum UISnapshots {
         var settings = AppSettings()
         settings.screens["GONE"] = .skyOnly
         let game = GameController(store: store, state: .fresh(), settings: settings)
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt())
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
         windows.pretendOpen(.guide).close()
         game.settings.dockPlacement = .screenBottom
         game.settings.skyMode = .fixed(.night)
@@ -213,7 +221,7 @@ enum UISnapshots {
     /// The guide's window follows its contents, keeping its title bar in place.
     private static func checkGuideSize() {
         let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
-        let window = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt()).make(.guide)
+        let window = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates).make(.guide)
         for watching in [false, true, false] {
             game.pretend(watching: watching)
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))

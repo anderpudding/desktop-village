@@ -419,9 +419,6 @@ final class VillageView: NSView, FrameDriven {
 
     // MARK: Snapshot
 
-    /// The files about just now, for choosing the moment of a snapshot.
-    var filesInTown: [FileState] { sim?.files ?? [] }
-
     /// The village without anything on its way (files, carts, sparkles), for a screen with `scale` pixels per
     /// point. Nil before anything is shown.
     func picture(scale: CGFloat) -> VillagePicture? {
@@ -432,6 +429,10 @@ final class VillageView: NSView, FrameDriven {
         return VillagePicture(width: max(1, Int(bounds.width * scale)), height: max(1, Int(bounds.height * scale)),
                               scale: pixelScale * scale, sprites: [(image: bakedImage, x: 0, y: 0)] + people)
     }
+
+    #if !DV_RELEASE
+    /// The files about just now, for choosing the moment of a snapshot.
+    var filesInTown: [FileState] { sim?.files ?? [] }
 
     /// The scene as it looks now, at the screen's own pixel size.
     func snapshot() -> CGImage {
@@ -446,4 +447,5 @@ final class VillageView: NSView, FrameDriven {
         layer?.render(in: ctx)
         return ctx.makeImage()!
     }
+    #endif
 }

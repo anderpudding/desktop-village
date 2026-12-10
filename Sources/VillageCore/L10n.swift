@@ -60,7 +60,7 @@ public enum L10n {
         case relicBook, relicsFound, relicsNote, relicUnknown, relicNotFoundYet, relicNew
         // Guide
         case guideTitle, guideIntro, guideSeesTitle, guideSeesFiles, guideSeesNames
-        case guideNeverTitle, guideNeverContents, guideNeverNames, guideNeverNetwork
+        case guideNeverTitle, guideNeverContents, guideNeverNames, guideNeverNetwork, guideNeverNetworkButUpdates
         case guideAskTitle, guideAskWhy, guideStep1, guideStep2, guideStep3, guideRevealApp, guideReopen
         case guideDoneTitle, guideDoneText, guidePausedText, guideLaunchAtLogin, guideLaunchNote, guideLaterNote
         case guideOpenSettings, guideLater, guideStart, guideClose
@@ -188,6 +188,9 @@ public enum L10n {
             case .guideNeverContents: ("파일을 열어 내용을 보지 않아요", "It never opens your files to look inside")
             case .guideNeverNames: ("파일 이름을 저장하거나 보여 주지 않아요", "It never saves or shows file names")
             case .guideNeverNetwork: ("인터넷으로 아무것도 보내지 않아요", "It never sends anything over the internet")
+            case .guideNeverNetworkButUpdates: (
+                "업데이트를 확인하고 받을 때 말고는 인터넷을 쓰지 않아요",
+                "It never uses the internet, except to check for updates and get them")
             case .guideAskTitle: ("휴지통을 볼 수 있게 허용해 주세요", "Let the village see the Trash")
             case .guideAskWhy: (
                 "macOS에는 휴지통만 허용하는 방법이 없어서 ‘전체 디스크 접근 권한’이 필요해요. 그래도 마을은 휴지통만 봐요.",

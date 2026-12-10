@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let wallpaper: WallpaperManager
     private let windows: AppWindows
     private let statusMenu: StatusMenu
+    private let updater = Updater()
     private var desktops: [String: DesktopWindowController] = [:]
     private let demo: DemoOptions
     private var demoTimer: Timer?
@@ -32,8 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         wallpaper = WallpaperManager(
             game: game, development: DevelopmentRun(environment: ProcessInfo.processInfo.environment),
             usualFolder: Self.wallpapers(in: Self.usualDirectory), standInFolder: Self.standInDirectory.map(Self.wallpapers))
-        windows = AppWindows(game: game, login: login, wallpaper: wallpaper, art: art)
-        statusMenu = StatusMenu(game: game, windows: windows)
+        windows = AppWindows(game: game, login: login, wallpaper: wallpaper, art: art, updater: updater)
+        statusMenu = StatusMenu(game: game, windows: windows, updater: updater)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -43,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         game.onDeletions = { [weak self] village, categories in
             self?.desktops.values.filter { $0.villageID == village }.forEach { $0.present(categories) }
         }
+
+        updater.onFinished = { [weak self] in self?.windows.handBackFocus() }
 
         power.onChange = { [weak self] fps in
             Self.log.notice("power changed: \(fps) fps")
@@ -72,12 +75,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         wallpaper.start()
         NSApp.mainMenu = MainMenu.make(settings: #selector(openSettings))
         statusMenu.install()
+        updater.start()
         if needsGuide {
             windows.show(.guide)
         } else if demo.village == nil && game.settings.asksAboutWallpaper {
             windows.askAboutWallpaper()
         }
+        #if !DV_RELEASE
         if demo.dropsFiles { startDemoDrops() }
+        #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -153,17 +159,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func wantedContent(screenIDs: [String], mainKey: String) -> [String: ScreenContent] {
         let state = game.state
         var saved = game.settings.screens
+        #if !DV_RELEASE
         if ProcessInfo.processInfo.environment["DV_ALL_SCREENS"] == "1" {
             saved = ScreenAssignment.showingAllScreens(saved: saved, screenIDs: screenIDs, mainScreenID: mainKey)
             // With a made-up village, every screen gets it: the heaviest case, for measuring.
             if demo.village != nil { for id in screenIDs { saved[id] = .village(state.activeVillageID) } }
         }
+        #endif
         return ScreenAssignment.resolve(
             screenIDs: screenIDs, mainScreenID: mainKey, saved: saved,
             activeVillage: state.activeVillageID,
             existingVillages: Set(state.villages.map(\.id)))
     }
 
+    #if !DV_RELEASE
     /// Development aid: a file of a random category falls every three seconds.
     private func startDemoDrops() {
         let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
@@ -175,11 +184,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         RunLoop.main.add(timer, forMode: .common)
         demoTimer = timer
     }
+    #endif
 
     /// `DV_DATA_DIR=<folder>` (development only) replaces the usual place for the save.
     private static var standInDirectory: URL? {
+        #if DV_RELEASE
+        return nil
+        #else
         guard let path = ProcessInfo.processInfo.environment["DV_DATA_DIR"], !path.isEmpty else { return nil }
         return URL(fileURLWithPath: path, isDirectory: true)
+        #endif
     }
 
     private static var saveDirectory: URL { standInDirectory ?? usualDirectory }

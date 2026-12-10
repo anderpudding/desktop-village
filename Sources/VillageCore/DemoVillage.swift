@@ -1,3 +1,4 @@
+#if !DV_RELEASE
 import Foundation
 
 extension Village {
@@ -25,3 +26,4 @@ extension Village {
             placedRelics: Array(relics.prefix(level / 2)))
     }
 }
+#endif

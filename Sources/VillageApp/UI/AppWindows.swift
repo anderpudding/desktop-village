@@ -18,17 +18,19 @@ final class AppWindows: NSObject, NSWindowDelegate {
     private let login: LoginItem
     private let wallpaper: WallpaperManager
     private let art: ArtProvider
+    private let updater: Updater
     private var open: [Kind: NSWindow] = [:]
     /// The screen the question about the wallpaper is about; nil for all.
     private var questionScreen: WallpaperManager.Named?
     /// Known when the relic book was last closed, or when the app started.
     private var seenRelics: Set<String>
 
-    init(game: GameController, login: LoginItem, wallpaper: WallpaperManager, art: ArtProvider) {
+    init(game: GameController, login: LoginItem, wallpaper: WallpaperManager, art: ArtProvider, updater: Updater) {
         self.wallpaper = wallpaper
         self.game = game
         self.login = login
         self.art = art
+        self.updater = updater
         seenRelics = game.state.foundRelics
     }
 
@@ -56,7 +58,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
         wallpaper.check()
         switch kind {
         case .guide:
-            return makeWindow(.appName, OnboardingView(game: game, firstTime: !game.settings.onboardingShown) {
+            return makeWindow(.appName, OnboardingView(game: game, firstTime: !game.settings.onboardingShown, updates: updater.isOn) {
                 [weak self] in self?.open[.guide]?.performClose(nil)
             })
         case .wallpaper:
@@ -113,9 +115,11 @@ final class AppWindows: NSObject, NSWindowDelegate {
     }
 
     /// Without windows the app must not stay in front: Command-Q meant for another app would quit the village.
-    private func handBackFocus() {
+    func handBackFocus() {
         DispatchQueue.main.async { [self] in   // another window may be opening in its place
-            if open.isEmpty, !quitting { NSApp.hide(nil) }   // the village cannot be hidden
+            // The updater has windows too.
+            let othersOpen = NSApp.windows.contains { $0.isVisible && $0.styleMask.contains(.titled) }
+            if open.isEmpty, !othersOpen, !quitting { NSApp.hide(nil) }   // the village cannot be hidden
         }
     }
 

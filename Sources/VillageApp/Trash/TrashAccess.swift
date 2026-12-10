@@ -5,7 +5,11 @@ import VillageCore
 ///
 /// `DV_TRASH_DIR=<folder>[:<folder>...]` (development only) stands in for the trash, the first for ~/.Trash.
 enum TrashAccess {
+    #if DV_RELEASE
+    private static let standIn: TrashFolders? = nil
+    #else
     private static let standIn = TrashFolders(standIn: ProcessInfo.processInfo.environment["DV_TRASH_DIR"])
+    #endif
 
     private static let folders: TrashFolders = standIn ?? {
         let home = FileManager.default.homeDirectoryForCurrentUser
