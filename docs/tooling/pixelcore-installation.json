@@ -1,0 +1,30 @@
+{
+  "repo": "xikhar/pixelcore",
+  "ref": "d6ed15e496217985402e6ef0f6c37bb6d35d7b42",
+  "path": "skills/pixelcore",
+  "stars": 2431,
+  "license": "MIT",
+  "commitDate": "2026-12-05T20:56:28Z",
+  "version": "0.2.0",
+  "installedPath": "/Users/anderpudding/Downloads/Projects/desktop-village/.agents/skills/pixelcore",
+  "scope": "project",
+  "skillSHA256": "2509b5c6746ea0b6f718fc4b59973891e115a043d24494c13f885f7cebacabc5",
+  "licensePreserved": true,
+  "validation": {
+    "node": "v22.23.2",
+    "installedFiles": 257,
+    "syntaxCheckedModules": 182,
+    "pngRoundTrip": true,
+    "oklabRoundTrip": true,
+    "browserWebGLSelftestRun": false
+  },
+  "headlessStarter": {
+    "ticks": 120,
+    "warnings": [],
+    "exitCode": 0,
+    "browserUsed": false,
+    "gpuUsed": false
+  },
+  "role": "auxiliary design planning and review alongside pixel-art-sprites; approved native app style is authoritative",
+  "appRuntimeChanged": false
+}
