@@ -1,0 +1,53 @@
+{
+  "coreTests": 292,
+  "appTests": 39,
+  "totalTests": 331,
+  "authoredHouseChimneyVariants": 12,
+  "authoredTechChimneyStages": 7,
+  "chimneysValidated": 19,
+  "outletAnchorsUseActuallyRenderedPNG": true,
+  "legacyAndMissingAssetsDoNotInheritAnchors": true,
+  "actualRearHousePlacementVerified": true,
+  "foregroundOcclusionVerified": true,
+  "cachedSmokeFrameDimensions": [
+    13,
+    18
+  ],
+  "cachedFramesPerStrength": 64,
+  "maximumPuffsPerChimney": 2,
+  "emissionSpacingSeconds": 8,
+  "puffLifetimeSeconds": 11,
+  "cycleSeconds": 16,
+  "maximumSourceOpacity": 0.3,
+  "sharedAmbientClock": true,
+  "addedTimers": 0,
+  "maximumAmbientUpdatesPerSecond": 4,
+  "existingReduceMotionAndHiddenDisplayPolicyPreserved": true,
+  "currentFrameUsedForWallpaper": true,
+  "newAppAssetPNGs": 0,
+  "bundledPNGsMatched": 290,
+  "codesignVerified": true,
+  "previewPID": 86105,
+  "previewOnScreenWindows": 1,
+  "sample": {
+    "distinctDecodedFrames": 48,
+    "frameDelayMs": 250,
+    "frames": 48,
+    "height": 800,
+    "seconds": 12,
+    "skyChanged": true,
+    "soilStripUnchanged": true,
+    "width": 1280,
+    "renderer": "final packaged native VillageView; Reduce Motion overridden only during export",
+    "gifLoops": true
+  },
+  "galleryValidation": "local paths and JavaScript syntax; browser controls not exercised",
+  "knownBuildWarning": "Existing ResearchArtStudy non-Sendable capture in development art-cycle timer, AppDelegate.swift:217",
+  "artifacts": {
+    "ambient.gif": "391d57056b4f04bcb5e0b518ec39c629c010a8e924d390fef9d6bbea6ca04bb2",
+    "end.png": "48704840b1fe5c77d28bf3ee2366d92d002c15668d7597be7f89d38846c9269f",
+    "level1.png": "c90f1a0eb074e1b3841e763408d54af3087f3dd9aab5bb1867f622af80d82331",
+    "night.png": "b0df8fa7d26cb6cd290b4115804a2e17d4e9998a4f7b28416ebe59f752aaebfa",
+    "start.png": "f2b510584d8b5652e1618504cd2cc19feb24bb6a9a49f1df225cb2d5c01000db"
+  }
+}

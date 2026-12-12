@@ -1,0 +1,722 @@
+[
+  {
+    "file": "buildings/building_art_1.png",
+    "width": 14,
+    "height": 10,
+    "colors": 7
+  },
+  {
+    "file": "buildings/building_art_2.png",
+    "width": 22,
+    "height": 16,
+    "colors": 21
+  },
+  {
+    "file": "buildings/building_art_3.png",
+    "width": 26,
+    "height": 20,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_art_4.png",
+    "width": 30,
+    "height": 24,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_art_5.png",
+    "width": 32,
+    "height": 29,
+    "colors": 20
+  },
+  {
+    "file": "buildings/building_art_6.png",
+    "width": 34,
+    "height": 32,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_art_7.png",
+    "width": 36,
+    "height": 35,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_art_8.png",
+    "width": 38,
+    "height": 38,
+    "colors": 20
+  },
+  {
+    "file": "buildings/building_history_1.png",
+    "width": 14,
+    "height": 10,
+    "colors": 5
+  },
+  {
+    "file": "buildings/building_history_2.png",
+    "width": 22,
+    "height": 16,
+    "colors": 14
+  },
+  {
+    "file": "buildings/building_history_3.png",
+    "width": 23,
+    "height": 21,
+    "colors": 16
+  },
+  {
+    "file": "buildings/building_history_4.png",
+    "width": 27,
+    "height": 26,
+    "colors": 16
+  },
+  {
+    "file": "buildings/building_history_5.png",
+    "width": 30,
+    "height": 30,
+    "colors": 18
+  },
+  {
+    "file": "buildings/building_history_6.png",
+    "width": 32,
+    "height": 34,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_history_7.png",
+    "width": 34,
+    "height": 38,
+    "colors": 18
+  },
+  {
+    "file": "buildings/building_history_8.png",
+    "width": 36,
+    "height": 42,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_music_1.png",
+    "width": 14,
+    "height": 10,
+    "colors": 6
+  },
+  {
+    "file": "buildings/building_music_2.png",
+    "width": 21,
+    "height": 16,
+    "colors": 9
+  },
+  {
+    "file": "buildings/building_music_3.png",
+    "width": 25,
+    "height": 20,
+    "colors": 9
+  },
+  {
+    "file": "buildings/building_music_4.png",
+    "width": 29,
+    "height": 24,
+    "colors": 10
+  },
+  {
+    "file": "buildings/building_music_5.png",
+    "width": 31,
+    "height": 27,
+    "colors": 10
+  },
+  {
+    "file": "buildings/building_music_6.png",
+    "width": 33,
+    "height": 30,
+    "colors": 10
+  },
+  {
+    "file": "buildings/building_music_7.png",
+    "width": 35,
+    "height": 33,
+    "colors": 10
+  },
+  {
+    "file": "buildings/building_music_8.png",
+    "width": 37,
+    "height": 36,
+    "colors": 10
+  },
+  {
+    "file": "buildings/building_mystic_1.png",
+    "width": 16,
+    "height": 14,
+    "colors": 12
+  },
+  {
+    "file": "buildings/building_mystic_2.png",
+    "width": 21,
+    "height": 21,
+    "colors": 13
+  },
+  {
+    "file": "buildings/building_mystic_3.png",
+    "width": 25,
+    "height": 27,
+    "colors": 14
+  },
+  {
+    "file": "buildings/building_mystic_4.png",
+    "width": 30,
+    "height": 33,
+    "colors": 14
+  },
+  {
+    "file": "buildings/building_mystic_5.png",
+    "width": 32,
+    "height": 38,
+    "colors": 13
+  },
+  {
+    "file": "buildings/building_mystic_6.png",
+    "width": 34,
+    "height": 43,
+    "colors": 13
+  },
+  {
+    "file": "buildings/building_mystic_7.png",
+    "width": 36,
+    "height": 47,
+    "colors": 13
+  },
+  {
+    "file": "buildings/building_mystic_8.png",
+    "width": 38,
+    "height": 51,
+    "colors": 13
+  },
+  {
+    "file": "buildings/building_tech_1.png",
+    "width": 15,
+    "height": 11,
+    "colors": 8
+  },
+  {
+    "file": "buildings/building_tech_2.png",
+    "width": 23,
+    "height": 18,
+    "colors": 15
+  },
+  {
+    "file": "buildings/building_tech_3.png",
+    "width": 27,
+    "height": 22,
+    "colors": 16
+  },
+  {
+    "file": "buildings/building_tech_4.png",
+    "width": 29,
+    "height": 26,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_tech_5.png",
+    "width": 31,
+    "height": 29,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_tech_6.png",
+    "width": 34,
+    "height": 32,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_tech_7.png",
+    "width": 36,
+    "height": 36,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_tech_8.png",
+    "width": 38,
+    "height": 40,
+    "colors": 19
+  },
+  {
+    "file": "buildings/building_trade_1.png",
+    "width": 17,
+    "height": 10,
+    "colors": 5
+  },
+  {
+    "file": "buildings/building_trade_2.png",
+    "width": 24,
+    "height": 14,
+    "colors": 12
+  },
+  {
+    "file": "buildings/building_trade_3.png",
+    "width": 28,
+    "height": 18,
+    "colors": 15
+  },
+  {
+    "file": "buildings/building_trade_4.png",
+    "width": 30,
+    "height": 22,
+    "colors": 14
+  },
+  {
+    "file": "buildings/building_trade_5.png",
+    "width": 32,
+    "height": 24,
+    "colors": 17
+  },
+  {
+    "file": "buildings/building_trade_6.png",
+    "width": 34,
+    "height": 27,
+    "colors": 17
+  },
+  {
+    "file": "buildings/building_trade_7.png",
+    "width": 36,
+    "height": 29,
+    "colors": 17
+  },
+  {
+    "file": "buildings/building_trade_8.png",
+    "width": 38,
+    "height": 32,
+    "colors": 17
+  },
+  {
+    "file": "houses/house_0_low.png",
+    "width": 24,
+    "height": 18,
+    "colors": 15
+  },
+  {
+    "file": "houses/house_0_tall.png",
+    "width": 24,
+    "height": 29,
+    "colors": 15
+  },
+  {
+    "file": "houses/house_1_low.png",
+    "width": 26,
+    "height": 24,
+    "colors": 17
+  },
+  {
+    "file": "houses/house_1_tall.png",
+    "width": 26,
+    "height": 36,
+    "colors": 16
+  },
+  {
+    "file": "houses/house_2_low.png",
+    "width": 28,
+    "height": 20,
+    "colors": 17
+  },
+  {
+    "file": "houses/house_2_tall.png",
+    "width": 28,
+    "height": 30,
+    "colors": 17
+  },
+  {
+    "file": "houses/house_3_low.png",
+    "width": 30,
+    "height": 24,
+    "colors": 16
+  },
+  {
+    "file": "houses/house_3_tall.png",
+    "width": 30,
+    "height": 34,
+    "colors": 16
+  },
+  {
+    "file": "houses/house_4_low.png",
+    "width": 24,
+    "height": 23,
+    "colors": 17
+  },
+  {
+    "file": "houses/house_4_tall.png",
+    "width": 24,
+    "height": 33,
+    "colors": 17
+  },
+  {
+    "file": "houses/house_5_low.png",
+    "width": 32,
+    "height": 24,
+    "colors": 19
+  },
+  {
+    "file": "houses/house_5_tall.png",
+    "width": 32,
+    "height": 36,
+    "colors": 19
+  },
+  {
+    "file": "houses/house_6_low.png",
+    "width": 28,
+    "height": 21,
+    "colors": 15
+  },
+  {
+    "file": "houses/house_6_tall.png",
+    "width": 28,
+    "height": 31,
+    "colors": 15
+  },
+  {
+    "file": "houses/house_7_low.png",
+    "width": 26,
+    "height": 25,
+    "colors": 18
+  },
+  {
+    "file": "houses/house_7_tall.png",
+    "width": 26,
+    "height": 37,
+    "colors": 18
+  },
+  {
+    "file": "landmarks/landmark_base_art_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_art_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_history_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_music_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_tech_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_1.png",
+    "width": 42,
+    "height": 31,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_2.png",
+    "width": 52,
+    "height": 43,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_3.png",
+    "width": 62,
+    "height": 53,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_4.png",
+    "width": 68,
+    "height": 61,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_5.png",
+    "width": 74,
+    "height": 65,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_6.png",
+    "width": 78,
+    "height": 69,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_7.png",
+    "width": 82,
+    "height": 71,
+    "colors": 14
+  },
+  {
+    "file": "landmarks/landmark_base_trade_8.png",
+    "width": 84,
+    "height": 73,
+    "colors": 14
+  }
+]

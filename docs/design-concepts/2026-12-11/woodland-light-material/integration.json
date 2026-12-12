@@ -1,0 +1,76 @@
+{
+  "coreTests": 292,
+  "appTests": 59,
+  "totalTests": 351,
+  "activePNGsValidated": 120,
+  "activePNGsRefined": 120,
+  "activeDimensionsAlphaAndEmitterPixelsPreserved": true,
+  "legacyPNGsUnchanged": 170,
+  "bundledPNGsMatched": 290,
+  "pixelcoreUsage": [
+    "shape/form/material/light decomposition",
+    "soft area emitters and local receiver response",
+    "refkit.mjs stats on final native night PNG"
+  ],
+  "pixelcoreWebGLRuntimeAdded": false,
+  "pixelcoreBrowserRoundChecksRun": false,
+  "localLightRadiusLogicalPx": {
+    "warm": 6,
+    "coloured": 4
+  },
+  "maximumReflectionBlend": 0.28,
+  "nightRoofSkyReflection": 0.06,
+  "ownBuildingReceiverMask": true,
+  "frontBuildingOcclusionVerified": true,
+  "emissiveCoresPreserved": true,
+  "newTimers": 0,
+  "computedOnlyWhenSceneChanges": true,
+  "existingAnimationAndReducedMotionTestsPassed": true,
+  "unchangedSky": {
+    "day": {
+      "sameFrameSize": true,
+      "unchangedUpperSkyRows": 600,
+      "villageChanged": true
+    },
+    "night": {
+      "sameFrameSize": true,
+      "unchangedUpperSkyRows": 600,
+      "villageChanged": true
+    }
+  },
+  "codesignVerified": true,
+  "previewPID": 94949,
+  "previewSky": "night",
+  "previewOnScreenWindows": 1,
+  "animationSample": {
+    "distinctDecodedFrames": 48,
+    "frameDelayMs": 250,
+    "frames": 48,
+    "height": 800,
+    "seconds": 12,
+    "skyChanged": true,
+    "soilStripUnchanged": true,
+    "width": 1280
+  },
+  "galleryValidation": "all local assets and link paths plus JavaScript syntax; browser controls not exercised",
+  "knownBuildWarning": "Existing ResearchArtStudy non-Sendable capture in development art-cycle timer, AppDelegate.swift:217",
+  "artifacts": {
+    "after-day/ambient.gif": "b160fecaed87b6c0bac3fae4095f609e87e624f29b5db082a83c2a47cda7ec04",
+    "after-day/end.png": "46c5cfe85da98655d6613aa53db967c62458c47ca2b6b278c45f4537420d97b4",
+    "after-day/start.png": "4612ffcd7991909f43a867d094fb63372bb82875eb0acbfb5c3d893fc86a6424",
+    "after-level1.png": "08528a937072b15a2641a509b2eaf8de87717aaa6154974014c23dafe243d114",
+    "after-night/ambient.gif": "7d7318226efde26a0756d9b26a5a47a8009ceae05048eb360c4505986adf829a",
+    "after-night/end.png": "e00c651f1b092cf399622d0092c9be2e0b07dd3655570c3c713675fafbe69d2f",
+    "after-night/start.png": "3065e3d115aba228db5d2b61c4c4175b81acf5b880afbf876a3d3c2f843b32a3",
+    "after-sunset.png": "0239263b76e7e69b0f75cfcdf9f9dca7bafd7403cb5549849e058997e2eb98da",
+    "before-day/ambient.gif": "b1415e6a73e970c3abb68bcb8292201dd736a3ec438ff876181d4a75e9fc3314",
+    "before-day/end.png": "2d46e1c214925f63a8e4736380a870fa7a5a7bebbf7b825155c4ce3e54e7de63",
+    "before-day/start.png": "737158fcfbc7b5d270f804d44f65103666709d3c09c67c4208c5681b5d3df4c8",
+    "before-houses-4x.png": "56e560491390e2ad390bf6ddf98475286ad992fdc4c757135d0eeb97688a6c68",
+    "before-night/ambient.gif": "550af75c0d61bba0b638016153671bf20fd285a666676a14130e5f0a82012d9b",
+    "before-night/end.png": "3b5c29c71f9abdc71771e9c39d35a8862900c5a88044b9a2ee25aa7107e54426",
+    "before-night/start.png": "c2388e3356ffb5cc892e249ca5462bf483e57266bb8c21a5b5956e1edb99e1dd",
+    "houses-4x.png": "502e46962b82e171a393dabc2b581682b557a8eb12435cbe43173121af457f6d",
+    "research-3x.png": "5d71c798f97ec5d3e4039366594408aeb02fdc662c340a101ad9d4dda4764dbd"
+  }
+}

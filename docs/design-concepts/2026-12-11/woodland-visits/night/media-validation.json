@@ -1,0 +1,27 @@
+{
+  "home" : {
+    "distinctDecodedFrames" : 57,
+    "frameDelayMs" : 250,
+    "frames" : 57,
+    "height" : 384,
+    "seconds" : 14.25,
+    "width" : 576
+  },
+  "research" : {
+    "distinctDecodedFrames" : 53,
+    "frameDelayMs" : 250,
+    "frames" : 53,
+    "height" : 384,
+    "seconds" : 13.25,
+    "width" : 576
+  },
+  "soilStripUnchanged" : true,
+  "village" : {
+    "distinctDecodedFrames" : 224,
+    "frameDelayMs" : 250,
+    "frames" : 224,
+    "height" : 800,
+    "seconds" : 56,
+    "width" : 1280
+  }
+}

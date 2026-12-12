@@ -1,0 +1,144 @@
+[
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_mystic_4.png",
+    "size": [
+      102,
+      104
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      102,
+      104
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 22,
+    "emissive_pixels": {
+      "ffd76a": 384
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "c6542a698236db66737b6ab430810686e3e4ec5d6760181ff761e6bcd6f9ea9d"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_4.png",
+    "size": [
+      48,
+      56
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      56
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 24,
+    "emissive_pixels": {
+      "ff78f0": 5,
+      "ffd76a": 36
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b7791ed566c599ed941b63bc69cfc57371a8063140901a284d9d611ceb325e38"
+  },
+  {
+    "file": "Resources/Art/meadow/houses/house_0_tall.png",
+    "size": [
+      14,
+      22
+    ],
+    "maximum": [
+      14,
+      24
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      14,
+      22
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {
+      "ffd76a": 1
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "0c8e6fc63f1b032a42213e66f080b05a39a47ec182160add91102f5998f0aaa0"
+  },
+  {
+    "file": "Resources/Art/meadow/actors/villager_0_0.png",
+    "size": [
+      5,
+      9
+    ],
+    "maximum": [
+      5,
+      9
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      5,
+      9
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 9,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b56db774837503229b0758c6e58794d4bb103be9ebc667e373f9923589f1e718"
+  },
+  {
+    "file": "Resources/Art/meadow/actors/villager_0_1.png",
+    "size": [
+      5,
+      9
+    ],
+    "maximum": [
+      5,
+      9
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      5,
+      9
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 9,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "5d9083db4ea7709fb73716f993e38bac070e3fa7e0cf1ebf9043aadbc4b6ba1d"
+  }
+]

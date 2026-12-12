@@ -1,0 +1,482 @@
+[
+  {
+    "category": "art",
+    "level": 1,
+    "stage": "작업대",
+    "feature": "야외 이젤과 작은 작업대",
+    "width": 16,
+    "height": 16,
+    "opaque_pixels": 121,
+    "file": "buildings/building_art_1.png"
+  },
+  {
+    "category": "art",
+    "level": 2,
+    "stage": "오두막",
+    "feature": "지붕 아래 첫 작업실",
+    "width": 24,
+    "height": 26,
+    "opaque_pixels": 439,
+    "file": "buildings/building_art_2.png"
+  },
+  {
+    "category": "art",
+    "level": 3,
+    "stage": "공방",
+    "feature": "작은 색유리와 이젤",
+    "width": 32,
+    "height": 36,
+    "opaque_pixels": 827,
+    "file": "buildings/building_art_3.png"
+  },
+  {
+    "category": "art",
+    "level": 4,
+    "stage": "연구소",
+    "feature": "높은 박공과 큰 색유리",
+    "width": 44,
+    "height": 46,
+    "opaque_pixels": 1321,
+    "file": "buildings/building_art_4.png"
+  },
+  {
+    "category": "art",
+    "level": 5,
+    "stage": "증축",
+    "feature": "넓어진 채광 작업실",
+    "width": 44,
+    "height": 52,
+    "opaque_pixels": 1604,
+    "file": "buildings/building_art_5.png"
+  },
+  {
+    "category": "art",
+    "level": 6,
+    "stage": "전문관",
+    "feature": "복층 전시실과 옆창",
+    "width": 46,
+    "height": 56,
+    "opaque_pixels": 1844,
+    "file": "buildings/building_art_6.png"
+  },
+  {
+    "category": "art",
+    "level": 7,
+    "stage": "연구원",
+    "feature": "유리 지붕 채광실",
+    "width": 48,
+    "height": 60,
+    "opaque_pixels": 2101,
+    "file": "buildings/building_art_7.png"
+  },
+  {
+    "category": "art",
+    "level": 8,
+    "stage": "대연구원",
+    "feature": "추가 전시 작품과 높은 전시실",
+    "width": 48,
+    "height": 64,
+    "opaque_pixels": 2269,
+    "file": "buildings/building_art_8.png"
+  },
+  {
+    "category": "history",
+    "level": 1,
+    "stage": "작업대",
+    "feature": "두루마리를 펼친 탁자",
+    "width": 18,
+    "height": 15,
+    "opaque_pixels": 161,
+    "file": "buildings/building_history_1.png"
+  },
+  {
+    "category": "history",
+    "level": 2,
+    "stage": "오두막",
+    "feature": "작은 기록 오두막",
+    "width": 26,
+    "height": 23,
+    "opaque_pixels": 443,
+    "file": "buildings/building_history_2.png"
+  },
+  {
+    "category": "history",
+    "level": 3,
+    "stage": "공방",
+    "feature": "돌기둥과 첫 기록 선반",
+    "width": 34,
+    "height": 31,
+    "opaque_pixels": 743,
+    "file": "buildings/building_history_3.png"
+  },
+  {
+    "category": "history",
+    "level": 4,
+    "stage": "연구소",
+    "feature": "두루마리 문장과 회랑",
+    "width": 46,
+    "height": 42,
+    "opaque_pixels": 1306,
+    "file": "buildings/building_history_4.png"
+  },
+  {
+    "category": "history",
+    "level": 5,
+    "stage": "증축",
+    "feature": "높은 보관실과 긴 기둥",
+    "width": 46,
+    "height": 48,
+    "opaque_pixels": 1486,
+    "file": "buildings/building_history_5.png"
+  },
+  {
+    "category": "history",
+    "level": 6,
+    "stage": "전문관",
+    "feature": "네 기둥과 복층 서고",
+    "width": 48,
+    "height": 53,
+    "opaque_pixels": 1762,
+    "file": "buildings/building_history_6.png"
+  },
+  {
+    "category": "history",
+    "level": 7,
+    "stage": "연구원",
+    "feature": "채광창과 확장 기록 선반",
+    "width": 48,
+    "height": 58,
+    "opaque_pixels": 2008,
+    "file": "buildings/building_history_7.png"
+  },
+  {
+    "category": "history",
+    "level": 8,
+    "stage": "대연구원",
+    "feature": "넓은 석조 기단과 대형 서고",
+    "width": 48,
+    "height": 62,
+    "opaque_pixels": 2176,
+    "file": "buildings/building_history_8.png"
+  },
+  {
+    "category": "music",
+    "level": 1,
+    "stage": "작업대",
+    "feature": "탁자 위 작은 종",
+    "width": 14,
+    "height": 18,
+    "opaque_pixels": 125,
+    "file": "buildings/building_music_1.png"
+  },
+  {
+    "category": "music",
+    "level": 2,
+    "stage": "오두막",
+    "feature": "첫 목조 종집",
+    "width": 20,
+    "height": 28,
+    "opaque_pixels": 368,
+    "file": "buildings/building_music_2.png"
+  },
+  {
+    "category": "music",
+    "level": 3,
+    "stage": "공방",
+    "feature": "작은 종탑과 오르간",
+    "width": 28,
+    "height": 40,
+    "opaque_pixels": 714,
+    "file": "buildings/building_music_3.png"
+  },
+  {
+    "category": "music",
+    "level": 4,
+    "stage": "연구소",
+    "feature": "다섯 파이프와 종탑",
+    "width": 38,
+    "height": 60,
+    "opaque_pixels": 1313,
+    "file": "buildings/building_music_4.png"
+  },
+  {
+    "category": "music",
+    "level": 5,
+    "stage": "증축",
+    "feature": "넓어진 연주실과 긴 파이프",
+    "width": 40,
+    "height": 60,
+    "opaque_pixels": 1596,
+    "file": "buildings/building_music_5.png"
+  },
+  {
+    "category": "music",
+    "level": 6,
+    "stage": "전문관",
+    "feature": "두 보조 종탑 추가",
+    "width": 44,
+    "height": 62,
+    "opaque_pixels": 2007,
+    "file": "buildings/building_music_6.png"
+  },
+  {
+    "category": "music",
+    "level": 7,
+    "stage": "연구원",
+    "feature": "확장 파이프와 하부 장식띠",
+    "width": 46,
+    "height": 63,
+    "opaque_pixels": 2130,
+    "file": "buildings/building_music_7.png"
+  },
+  {
+    "category": "music",
+    "level": 8,
+    "stage": "대연구원",
+    "feature": "아홉 파이프의 큰 음악당",
+    "width": 48,
+    "height": 64,
+    "opaque_pixels": 2255,
+    "file": "buildings/building_music_8.png"
+  },
+  {
+    "category": "tech",
+    "level": 1,
+    "stage": "작업대",
+    "feature": "기어 작업대와 작은 계기",
+    "width": 18,
+    "height": 18,
+    "opaque_pixels": 117,
+    "file": "buildings/building_tech_1.png"
+  },
+  {
+    "category": "tech",
+    "level": 2,
+    "stage": "오두막",
+    "feature": "굴뚝이 달린 첫 공방",
+    "width": 26,
+    "height": 27,
+    "opaque_pixels": 471,
+    "file": "buildings/building_tech_2.png"
+  },
+  {
+    "category": "tech",
+    "level": 3,
+    "stage": "공방",
+    "feature": "기어와 청록 실험 창",
+    "width": 36,
+    "height": 38,
+    "opaque_pixels": 963,
+    "file": "buildings/building_tech_3.png"
+  },
+  {
+    "category": "tech",
+    "level": 4,
+    "stage": "연구소",
+    "feature": "황동 기어와 넓은 작업 창",
+    "width": 48,
+    "height": 49,
+    "opaque_pixels": 1546,
+    "file": "buildings/building_tech_4.png"
+  },
+  {
+    "category": "tech",
+    "level": 5,
+    "stage": "증축",
+    "feature": "높은 실험실과 큰 기어",
+    "width": 48,
+    "height": 53,
+    "opaque_pixels": 1734,
+    "file": "buildings/building_tech_5.png"
+  },
+  {
+    "category": "tech",
+    "level": 6,
+    "stage": "전문관",
+    "feature": "이중 굴뚝과 상층 실험실",
+    "width": 48,
+    "height": 57,
+    "opaque_pixels": 1966,
+    "file": "buildings/building_tech_6.png"
+  },
+  {
+    "category": "tech",
+    "level": 7,
+    "stage": "연구원",
+    "feature": "지붕 위 정밀 기어 장치",
+    "width": 48,
+    "height": 61,
+    "opaque_pixels": 2190,
+    "file": "buildings/building_tech_7.png"
+  },
+  {
+    "category": "tech",
+    "level": 8,
+    "stage": "대연구원",
+    "feature": "높은 복층 실험실과 금속 장식띠",
+    "width": 48,
+    "height": 64,
+    "opaque_pixels": 2316,
+    "file": "buildings/building_tech_8.png"
+  },
+  {
+    "category": "trade",
+    "level": 1,
+    "stage": "작업대",
+    "feature": "꾸러미와 상자 탁자",
+    "width": 20,
+    "height": 14,
+    "opaque_pixels": 154,
+    "file": "buildings/building_trade_1.png"
+  },
+  {
+    "category": "trade",
+    "level": 2,
+    "stage": "오두막",
+    "feature": "차양이 달린 작은 교역소",
+    "width": 28,
+    "height": 22,
+    "opaque_pixels": 445,
+    "file": "buildings/building_trade_2.png"
+  },
+  {
+    "category": "trade",
+    "level": 3,
+    "stage": "공방",
+    "feature": "넓어진 상점과 두 상자",
+    "width": 38,
+    "height": 31,
+    "opaque_pixels": 862,
+    "file": "buildings/building_trade_3.png"
+  },
+  {
+    "category": "trade",
+    "level": 4,
+    "stage": "연구소",
+    "feature": "넓은 차양과 물자 꾸러미",
+    "width": 48,
+    "height": 40,
+    "opaque_pixels": 1565,
+    "file": "buildings/building_trade_4.png"
+  },
+  {
+    "category": "trade",
+    "level": 5,
+    "stage": "증축",
+    "feature": "높은 상점과 창고",
+    "width": 48,
+    "height": 46,
+    "opaque_pixels": 1596,
+    "file": "buildings/building_trade_5.png"
+  },
+  {
+    "category": "trade",
+    "level": 6,
+    "stage": "전문관",
+    "feature": "복층 창고와 추가 적재 공간",
+    "width": 48,
+    "height": 50,
+    "opaque_pixels": 1764,
+    "file": "buildings/building_trade_6.png"
+  },
+  {
+    "category": "trade",
+    "level": 7,
+    "stage": "연구원",
+    "feature": "지붕 하역 장치와 상자",
+    "width": 48,
+    "height": 55,
+    "opaque_pixels": 1986,
+    "file": "buildings/building_trade_7.png"
+  },
+  {
+    "category": "trade",
+    "level": 8,
+    "stage": "대연구원",
+    "feature": "상층 채광실과 대형 물류관",
+    "width": 48,
+    "height": 60,
+    "opaque_pixels": 2196,
+    "file": "buildings/building_trade_8.png"
+  },
+  {
+    "category": "mystic",
+    "level": 1,
+    "stage": "작업대",
+    "feature": "작은 야외 망원경",
+    "width": 16,
+    "height": 18,
+    "opaque_pixels": 111,
+    "file": "buildings/building_mystic_1.png"
+  },
+  {
+    "category": "mystic",
+    "level": 2,
+    "stage": "오두막",
+    "feature": "작은 돔의 첫 관측소",
+    "width": 24,
+    "height": 29,
+    "opaque_pixels": 461,
+    "file": "buildings/building_mystic_2.png"
+  },
+  {
+    "category": "mystic",
+    "level": 3,
+    "stage": "공방",
+    "feature": "확장 관측실과 창",
+    "width": 34,
+    "height": 40,
+    "opaque_pixels": 1009,
+    "file": "buildings/building_mystic_3.png"
+  },
+  {
+    "category": "mystic",
+    "level": 4,
+    "stage": "연구소",
+    "feature": "황동 망원경과 마법 유리",
+    "width": 48,
+    "height": 56,
+    "opaque_pixels": 1804,
+    "file": "buildings/building_mystic_4.png"
+  },
+  {
+    "category": "mystic",
+    "level": 5,
+    "stage": "증축",
+    "feature": "높은 관측실과 상층 창",
+    "width": 48,
+    "height": 58,
+    "opaque_pixels": 2200,
+    "file": "buildings/building_mystic_5.png"
+  },
+  {
+    "category": "mystic",
+    "level": 6,
+    "stage": "전문관",
+    "feature": "보조 망원경과 돔의 관측 틈",
+    "width": 48,
+    "height": 60,
+    "opaque_pixels": 2280,
+    "file": "buildings/building_mystic_6.png"
+  },
+  {
+    "category": "mystic",
+    "level": 7,
+    "stage": "연구원",
+    "feature": "빛나는 별자리 관측 창",
+    "width": 48,
+    "height": 62,
+    "opaque_pixels": 2361,
+    "file": "buildings/building_mystic_7.png"
+  },
+  {
+    "category": "mystic",
+    "level": 8,
+    "stage": "대연구원",
+    "feature": "보조 계기와 높은 대관측실",
+    "width": 48,
+    "height": 64,
+    "opaque_pixels": 2441,
+    "file": "buildings/building_mystic_8.png"
+  }
+]

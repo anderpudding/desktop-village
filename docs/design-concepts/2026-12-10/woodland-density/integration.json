@@ -1,0 +1,29 @@
+{
+  "coreTests": 291,
+  "appTests": 23,
+  "totalTests": 314,
+  "activePNGsValidated": 110,
+  "bundledPNGsMatched": 280,
+  "maximumBuildingOverlap": 2,
+  "flatBaselineVerified": true,
+  "directWallContactVerified": true,
+  "standaloneLampsRemoved": true,
+  "standaloneBenchesRemoved": true,
+  "groundRowsRemoved": {
+    "house": 2,
+    "research": 3,
+    "hall": 3
+  },
+  "codesignVerified": true,
+  "nativePreviewPID": 74614,
+  "nativePreviewVillageLevel": 8,
+  "nativePreviewResearchLevel": 8,
+  "nativePreviewOnScreenWindows": 1,
+  "galleryValidation": "local links and JavaScript syntax; browser buttons not tested",
+  "snapshots": {
+    "app-level1.png": "0d483eb032a24f3ab287adaca0de4ee74f8c1c5d778fe96880147542f5c703a6",
+    "app-level4.png": "3e14f8c0696c504b57dbb3db7e27c9aacc97f193d2dfe96887f26042bf8f09af",
+    "app-level8.png": "3da7416c133bda443d72e2e2a8751a18d809187e95a810cd7bbffe4cfa9e74a3",
+    "app-night.png": "a1878c6713518fc54175d48f0101199667072b72569d816f5f32b5b9b5aac835"
+  }
+}

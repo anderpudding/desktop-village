@@ -1,0 +1,20 @@
+{
+  "coreTests": 291,
+  "appTests": 19,
+  "totalTests": 310,
+  "newPNGsValidated": 110,
+  "bundledPNGsMatched": 280,
+  "codesignVerified": true,
+  "flatBaselineVerified": true,
+  "minimumHousesAtTestedWidths": 2,
+  "nativePreviewPID": 68415,
+  "nativePreviewOnScreenWindows": 1,
+  "snapshotSource": "build/DesktopVillage.app/Contents/MacOS/VillageApp",
+  "galleryValidation": "links and JavaScript syntax; browser buttons not verified",
+  "snapshots": {
+    "app-level1.png": "3a6c3187e064bfabe91caca9ca92ae8b39943bd23017ff2fa510abe1d01faa5c",
+    "app-sunset.png": "bc9ef695677aa92e227a09b73db24898fdb158faf1b45e62907a1cbd3e0bc1ea",
+    "app-night.png": "d4b1dca5c19083d029b79238adfe1bcd587689cc751d25a25b218c34b5af23d7",
+    "app-dawn.png": "959f7944ba7f37efd058807b5ad27cbabaa0f1fa37b39be13beca49c1eadd57b"
+  }
+}

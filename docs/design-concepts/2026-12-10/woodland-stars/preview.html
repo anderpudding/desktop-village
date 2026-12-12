@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서로 다른 박자의 별빛</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#182039;color:#efe1c9;font:17px/1.8 ui-sans-serif,system-ui,sans-serif}main{max-width:1340px;margin:auto;padding:58px 28px}h1{font:500 clamp(32px,5vw,58px)/1.3 ui-serif,Georgia,serif;margin:15px 0 24px}h2{font-size:24px;font-weight:500;margin:42px 0 14px}p{max-width:850px;color:#c4c8d2}small{letter-spacing:.12em;color:#b8b9c6}img{display:block;width:100%;image-rendering:pixelated}figure{margin:24px 0}figcaption{font-size:14px;color:#b3bbcd;margin-top:10px}button{font:inherit;padding:8px 18px;background:transparent;color:#e6d5b7;border:1px solid #9997a5;cursor:pointer;border-radius:3px}a{color:#e6d5b7;text-underline-offset:4px}.note{border-left:3px solid #9997a5;padding:6px 18px}.detail{height:500px;overflow-x:auto;overflow-y:hidden;background:#0d1435}.detail img{width:2560px;max-width:none}footer{border-top:1px solid #5c6177;margin-top:45px;padding-top:20px;font-size:14px}
+</style><main><small>ACTUAL APP / GENTLE STAR TWINKLE</small>
+<h1>별마다 조금씩 다른 밤의 박자.</h1>
+<p>작은 별 일부가 아주 천천히 빛을 달리합니다. 별자리와 달은 제자리에 두고, 서로 다른 주기의 작은 명암 변화만 더했습니다. 마을의 따뜻한 창문과 느리게 흐르는 구름도 함께 이어집니다.</p>
+<button id="toggle" type="button" aria-pressed="false">움직임 재생</button>
+<figure><img class="motion" src="start.png" alt="작은 별 일부가 서로 다른 주기로 은은하게 반짝이는 실제 앱의 밤 풍경"><figcaption>최종 앱 렌더러 · 1280×800 · 12초/48프레임. 실제 앱은 계속 이어지며 GIF만 처음으로 반복됩니다.</figcaption></figure>
+<h2>밤하늘 가까이에서</h2>
+<figure><div class="detail" tabindex="0" aria-label="가로로 이동할 수 있는 밤하늘 2배 확대"><img class="motion" src="start.png" alt="위치와 크기를 유지하며 명암만 천천히 달라지는 별들의 2배 확대"></div><figcaption>같은 앱 화면의 2배 확대입니다. 가로로 이동하며 다른 별도 볼 수 있습니다. 변화는 잠시 바라보면 느껴지는 정도입니다.</figcaption></figure>
+<p class="note">별마다 약 18~32초의 다른 주기를 사용합니다. 큰 별과 달 주변은 일정하게 유지하고, 작은 별의 명암 차이만 최대 10% 줄어들었다 돌아오도록 했습니다.</p>
+<footer><a href="README.md">디자인과 검증 기록</a> · <a href="integration.json">앱 연결 기록</a> · <a href="ambient.gif">12초 GIF</a> · <a href="day.png">낮 화면</a> · <a href="level1.png">초기 마을의 밤</a></footer>
+</main><script>
+const images=document.querySelectorAll('.motion'),button=document.getElementById('toggle');
+let playing=false;
+function play(value){playing=value;images.forEach(image=>{image.src=value?'ambient.gif':'start.png';});button.textContent=value?'움직임 멈추기':'움직임 재생';button.setAttribute('aria-pressed',String(value));}
+button.addEventListener('click',()=>play(!playing));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+play(!reduced.matches);
+reduced.addEventListener('change',event=>{if(event.matches)play(false);});
+</script></html>

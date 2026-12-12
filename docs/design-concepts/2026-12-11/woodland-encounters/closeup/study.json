@@ -1,0 +1,23 @@
+{
+  "encounterDuration" : 3.2125651068092287,
+  "frameDelayMs" : 100,
+  "frames" : 81,
+  "height" : 288,
+  "observedPoseIDs" : [
+    0,
+    7,
+    8,
+    9,
+    16,
+    17,
+    18
+  ],
+  "residentIDs" : [
+    1,
+    4
+  ],
+  "seconds" : 8.0999999999999996,
+  "seed" : 17,
+  "simulationDriven" : true,
+  "width" : 576
+}

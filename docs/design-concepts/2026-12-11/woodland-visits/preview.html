@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숲속 마을 · 집과 연구동에 다녀오기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae6dc;color:#343d36;font:16px/1.8 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:44px 24px 64px}h1{font-size:clamp(28px,4vw,42px);line-height:1.4;margin:8px 0 18px}h2{font-size:21px;margin-top:0}p{max-width:800px}.eyebrow{color:#66745e;font-size:12px;letter-spacing:.12em}section{margin:30px 0;padding:24px;border:1px solid #c8cebe;border-radius:12px;background:#f5f2eb}.media{background:#344338;overflow:auto;border-radius:6px}img{display:block;max-width:100%;height:auto;margin:auto;image-rendering:pixelated}.note,figcaption{color:#63705e;font-size:13px}figure{margin:18px 0}figcaption{margin-top:8px}details{margin:24px 0}summary{cursor:pointer;font-weight:600}a{color:#3d6657}.steps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.steps span{border:1px solid #b6c1ab;border-radius:20px;padding:3px 12px;font-size:14px}@media(max-width:700px){main{padding:28px 14px}section{padding:16px}}
+</style>
+<main><div class="eyebrow">WOODLAND RESEARCH VILLAGE · C STYLE</div>
+<h1>잠깐 집에, 잠깐 연구동에.</h1>
+<p>산책하던 주민이 문 앞에 멈춥니다. 몸을 돌려 문틀 뒤로 들어가고, 잠시 실내에 머문 뒤 다시 나와 걸음을 이어갑니다. 기존 마을의 높이와 수평 지면, 넓은 하늘을 그대로 유지했습니다.</p>
+<section><h2>집에 다녀오기</h2><div class="media"><img src="day/home.gif" width="576" height="384" alt="주민이 집의 문에 다가가 몸을 돌려 들어가고 잠시 머문 뒤 나오는 실제 마을 확대 기록"></div>
+<div class="steps"><span>문까지 걷기</span><span>잠시 멈추고 몸 돌리기</span><span>문틀 뒤로 들어가기</span><span>실내에 머물기</span><span>나와서 다시 걷기</span></div>
+<p>실내에 머무르는 6–10초도 기록에 포함했습니다. 주민을 따라 문이나 지면이 움직이지 않으며, 발은 같은 바닥 높이에 닿습니다.</p></section>
+<section><h2>연구동에도 잠깐</h2><div class="media"><img src="day/research.gif" width="576" height="384" alt="주민이 연구동의 실제 출입문으로 들어갔다 나오는 확대 기록"></div>
+<p>건물마다 실제 문 위치와 높이를 사용합니다. 다른 건물이나 식물에 가려진 입구는 사용하지 않고, 같은 문에 여러 주민이 몰리지 않도록 했습니다.</p>
+<p class="note">확대 GIF는 연출용 캐릭터를 따로 배치한 장면이 아니라, 실제 앱 화면의 일부를 정수 배율로 확대한 기록입니다. 주변 주민도 그대로 보입니다.</p></section>
+<section><h2>밤에도 조용하게</h2><div class="media"><img loading="lazy" src="night/home.gif" width="576" height="384" alt="기존 밤 조명 아래에서 집을 방문하는 주민"></div>
+<details><summary>밤의 연구동 방문 보기</summary><div class="media"><img loading="lazy" src="night/research.gif" width="576" height="384" alt="밤 연구동 출입 확대 기록"></div></details>
+<p>기존 옷 색과 밤 조명을 유지했습니다. 동작 줄이기를 켜면 출입 과정은 유지하면서 문 앞 자세 변화를 줄입니다.</p></section>
+<details><summary>전체 마을에서 보기</summary><figure><div class="media"><img loading="lazy" src="day/village.gif" width="1280" height="800" alt="건물을 방문하고 산책하며 인사하는 주민들과 하늘 중심의 낮 마을"></div><figcaption>낮 · 실제 앱의 56초 관찰 기록</figcaption></figure><figure><div class="media"><img loading="lazy" src="night/village.gif" width="1280" height="800" alt="차분한 밤 마을과 주민들의 건물 방문"></div><figcaption>밤 · 실제 앱의 56초 관찰 기록</figcaption></figure></details>
+<p>한 번에 최대 두 명만 방문하며, 최소 두 명은 밖에 남습니다. 문으로 가던 중 배달을 맡으면 바로 이동하고, 실내에 있는 주민은 물건을 집지 않습니다.</p>
+<p class="note">연속 시뮬레이션의 관찰 기록으로, GIF의 반복 경계는 무봉제 루프가 아닙니다. <a href="DECISIONS.md">설계</a> · <a href="validation.md">검증</a> · <a href="day/study.json">낮 기록</a> · <a href="night/study.json">밤 기록</a></p>
+</main></html>

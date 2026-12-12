@@ -1,0 +1,847 @@
+{
+  "activePNGs": 120,
+  "changedPNGs": 120,
+  "legacyPNGsUnchanged": 170,
+  "records": [
+    {
+      "file": "meadow/skyline/buildings/building_art_1.png",
+      "changedPixels": 9,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_2.png",
+      "changedPixels": 34,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_3.png",
+      "changedPixels": 33,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_4.png",
+      "changedPixels": 45,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_5.png",
+      "changedPixels": 54,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_6.png",
+      "changedPixels": 68,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_7.png",
+      "changedPixels": 79,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_art_8.png",
+      "changedPixels": 83,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_1.png",
+      "changedPixels": 10,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_2.png",
+      "changedPixels": 40,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_3.png",
+      "changedPixels": 73,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_4.png",
+      "changedPixels": 89,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_5.png",
+      "changedPixels": 112,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_6.png",
+      "changedPixels": 133,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_7.png",
+      "changedPixels": 150,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_history_8.png",
+      "changedPixels": 185,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_1.png",
+      "changedPixels": 12,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_2.png",
+      "changedPixels": 20,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_3.png",
+      "changedPixels": 28,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_4.png",
+      "changedPixels": 40,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_5.png",
+      "changedPixels": 59,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_6.png",
+      "changedPixels": 78,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_7.png",
+      "changedPixels": 109,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_music_8.png",
+      "changedPixels": 110,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_1.png",
+      "changedPixels": 6,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_2.png",
+      "changedPixels": 14,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_3.png",
+      "changedPixels": 27,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_4.png",
+      "changedPixels": 37,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_5.png",
+      "changedPixels": 47,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_6.png",
+      "changedPixels": 50,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_7.png",
+      "changedPixels": 72,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_mystic_8.png",
+      "changedPixels": 75,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_1.png",
+      "changedPixels": 3,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_2.png",
+      "changedPixels": 29,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_3.png",
+      "changedPixels": 53,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_4.png",
+      "changedPixels": 53,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_5.png",
+      "changedPixels": 68,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_6.png",
+      "changedPixels": 70,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_7.png",
+      "changedPixels": 91,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_tech_8.png",
+      "changedPixels": 116,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_1.png",
+      "changedPixels": 11,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_2.png",
+      "changedPixels": 27,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_3.png",
+      "changedPixels": 53,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_4.png",
+      "changedPixels": 62,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_5.png",
+      "changedPixels": 78,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_6.png",
+      "changedPixels": 110,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_7.png",
+      "changedPixels": 121,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/buildings/building_trade_8.png",
+      "changedPixels": 126,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_0_low.png",
+      "changedPixels": 44,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_0_tall.png",
+      "changedPixels": 91,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_1_low.png",
+      "changedPixels": 93,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_1_tall.png",
+      "changedPixels": 148,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_2_low.png",
+      "changedPixels": 64,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_2_tall.png",
+      "changedPixels": 113,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_3_low.png",
+      "changedPixels": 69,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_3_tall.png",
+      "changedPixels": 97,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_4_low.png",
+      "changedPixels": 48,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_4_tall.png",
+      "changedPixels": 85,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_5_low.png",
+      "changedPixels": 115,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_5_tall.png",
+      "changedPixels": 173,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_6_low.png",
+      "changedPixels": 61,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_6_tall.png",
+      "changedPixels": 90,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_7_low.png",
+      "changedPixels": 87,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/houses/house_7_tall.png",
+      "changedPixels": 131,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_art_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_history_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_music_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_mystic_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_neutral_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_tech_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_1.png",
+      "changedPixels": 155,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_2.png",
+      "changedPixels": 242,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_3.png",
+      "changedPixels": 396,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_4.png",
+      "changedPixels": 479,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_5.png",
+      "changedPixels": 510,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_6.png",
+      "changedPixels": 557,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_7.png",
+      "changedPixels": 640,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    },
+    {
+      "file": "meadow/skyline/landmarks/landmark_base_trade_8.png",
+      "changedPixels": 645,
+      "dimensionsPreserved": true,
+      "alphaMaskPreserved": true,
+      "emissivePixelsPreserved": true
+    }
+  ]
+}

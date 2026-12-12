@@ -1,0 +1,23 @@
+{
+  "coreTests": 291,
+  "appTests": 21,
+  "totalTests": 312,
+  "newPNGsValidated": 110,
+  "bundledPNGsMatched": 280,
+  "researchSilhouettesPreserved": 48,
+  "maximumBuildingsAtSameX": 2,
+  "minimumHouseExposedFraction": 0.66,
+  "flatBaselineVerified": true,
+  "deliveryAddressesUnchanged": true,
+  "codesignVerified": true,
+  "livePreviewPID": 73006,
+  "livePreviewOnScreenWindows": 1,
+  "galleryValidation": "links and JavaScript syntax; browser interaction not tested",
+  "snapshots": {
+    "app-sunset.png": "c6966a6e1af2b6b00a997144a92e6471aac9b2a4e39065172e64ddeaece3b3c8",
+    "app-day.png": "86d3d43bc17bce910b5cb4f247e2d2e5f12c168528475e0cc282e63960317076",
+    "app-dawn.png": "01f28bde2858107b2eba32e0bbc5441f03b3f2166a3ac3841815fd6d291d3077",
+    "app-night.png": "c7fe19a29ef443d5af58ba7f481097a0760487a81748f77ccf11e33e915312f9",
+    "app-level1.png": "b8309a6cd478f83b78df3ae41486aa5fdc6045248c346abd5c627a2a47c142ec"
+  }
+}

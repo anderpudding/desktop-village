@@ -1,0 +1,63 @@
+{
+  "coreTests": 292,
+  "appTests": 50,
+  "totalTests": 342,
+  "nightOnly": true,
+  "starContrastRange": [
+    0.9,
+    1.0
+  ],
+  "periodRangeSeconds": [
+    18,
+    32
+  ],
+  "cachedLevelsPerStar": 9,
+  "maximumTwinklingStars": 64,
+  "cachedStarDimensions": [
+    1,
+    1
+  ],
+  "originalCoordinatesAndStarCountPreserved": true,
+  "starPhasesAndPeriodsDiffer": true,
+  "anchorStarsAndMoonHaloStaySteady": true,
+  "cloudOcclusionVerified": true,
+  "onlyOriginalStarPixelsChange": true,
+  "cachedImagesReused": true,
+  "newTimers": 0,
+  "maximumAmbientUpdatesPerSecond": 4,
+  "existingReduceMotionAndHiddenDisplayPolicyPreserved": true,
+  "wallpaperMatchesCurrentAmbientFrame": true,
+  "wallpaperTestExcludesIntentionallyOmittedTransientRelicGlints": true,
+  "bundledPNGsMatched": 290,
+  "newAppAssetPNGs": 0,
+  "codesignVerified": true,
+  "previewPID": 89035,
+  "previewSky": "night",
+  "previewOnScreenWindows": 1,
+  "sample": {
+    "distinctDecodedFrames": 48,
+    "frameDelayMs": 250,
+    "frames": 48,
+    "height": 800,
+    "seconds": 12,
+    "skyChanged": true,
+    "soilStripUnchanged": true,
+    "width": 1280,
+    "renderer": "final packaged native VillageView; Reduce Motion overridden only during export",
+    "gifLoops": true
+  },
+  "nativeStarPixels": {
+    "changedBrightUpperSkyPixels": 108,
+    "maximumBrightPixelChannelDelta": 20,
+    "steadyBrightUpperSkyPixels": 368
+  },
+  "galleryValidation": "local paths and JavaScript syntax; browser controls not exercised",
+  "knownBuildWarning": "Existing ResearchArtStudy non-Sendable capture in development art-cycle timer, AppDelegate.swift:217",
+  "artifacts": {
+    "ambient.gif": "8e12236f94daeaf848d3852ea130448a2a00042d7c906828bf95f7c751bd627b",
+    "day.png": "15bec0453d70152822d66f2fe32586037d98af12350697c44bf5b8a39195f7bf",
+    "end.png": "f2e3b46e179cf8cda31e5ce40d50120f1c34226446fcd88ebe27f10c6d74ab71",
+    "level1.png": "0714b7fba643fad019a81e58cc8c9521e9a7117062522f2ce1d7da42feff154b",
+    "start.png": "0d39cf810fe807e5c7764bf543f29d8f04a8e838b27237e2f0af549082b07e83"
+  }
+}

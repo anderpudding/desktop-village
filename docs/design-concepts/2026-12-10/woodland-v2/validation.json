@@ -1,0 +1,386 @@
+[
+  {
+    "category": "art",
+    "level": 1,
+    "width": 16,
+    "height": 13,
+    "colors": 8,
+    "opaque": 107
+  },
+  {
+    "category": "art",
+    "level": 2,
+    "width": 24,
+    "height": 20,
+    "colors": 17,
+    "opaque": 344
+  },
+  {
+    "category": "art",
+    "level": 3,
+    "width": 30,
+    "height": 24,
+    "colors": 17,
+    "opaque": 533
+  },
+  {
+    "category": "art",
+    "level": 4,
+    "width": 36,
+    "height": 30,
+    "colors": 17,
+    "opaque": 825
+  },
+  {
+    "category": "art",
+    "level": 5,
+    "width": 40,
+    "height": 35,
+    "colors": 17,
+    "opaque": 1085
+  },
+  {
+    "category": "art",
+    "level": 6,
+    "width": 44,
+    "height": 38,
+    "colors": 17,
+    "opaque": 1316
+  },
+  {
+    "category": "art",
+    "level": 7,
+    "width": 46,
+    "height": 41,
+    "colors": 17,
+    "opaque": 1493
+  },
+  {
+    "category": "art",
+    "level": 8,
+    "width": 48,
+    "height": 44,
+    "colors": 17,
+    "opaque": 1685
+  },
+  {
+    "category": "history",
+    "level": 1,
+    "width": 16,
+    "height": 13,
+    "colors": 4,
+    "opaque": 124
+  },
+  {
+    "category": "history",
+    "level": 2,
+    "width": 23,
+    "height": 19,
+    "colors": 14,
+    "opaque": 336
+  },
+  {
+    "category": "history",
+    "level": 3,
+    "width": 29,
+    "height": 24,
+    "colors": 14,
+    "opaque": 537
+  },
+  {
+    "category": "history",
+    "level": 4,
+    "width": 35,
+    "height": 29,
+    "colors": 14,
+    "opaque": 802
+  },
+  {
+    "category": "history",
+    "level": 5,
+    "width": 39,
+    "height": 33,
+    "colors": 17,
+    "opaque": 1039
+  },
+  {
+    "category": "history",
+    "level": 6,
+    "width": 43,
+    "height": 37,
+    "colors": 17,
+    "opaque": 1278
+  },
+  {
+    "category": "history",
+    "level": 7,
+    "width": 45,
+    "height": 41,
+    "colors": 17,
+    "opaque": 1443
+  },
+  {
+    "category": "history",
+    "level": 8,
+    "width": 47,
+    "height": 45,
+    "colors": 17,
+    "opaque": 1645
+  },
+  {
+    "category": "music",
+    "level": 1,
+    "width": 15,
+    "height": 13,
+    "colors": 11,
+    "opaque": 142
+  },
+  {
+    "category": "music",
+    "level": 2,
+    "width": 21,
+    "height": 19,
+    "colors": 13,
+    "opaque": 285
+  },
+  {
+    "category": "music",
+    "level": 3,
+    "width": 27,
+    "height": 24,
+    "colors": 13,
+    "opaque": 465
+  },
+  {
+    "category": "music",
+    "level": 4,
+    "width": 34,
+    "height": 29,
+    "colors": 13,
+    "opaque": 706
+  },
+  {
+    "category": "music",
+    "level": 5,
+    "width": 38,
+    "height": 32,
+    "colors": 13,
+    "opaque": 892
+  },
+  {
+    "category": "music",
+    "level": 6,
+    "width": 42,
+    "height": 35,
+    "colors": 13,
+    "opaque": 1129
+  },
+  {
+    "category": "music",
+    "level": 7,
+    "width": 46,
+    "height": 37,
+    "colors": 13,
+    "opaque": 1320
+  },
+  {
+    "category": "music",
+    "level": 8,
+    "width": 48,
+    "height": 39,
+    "colors": 13,
+    "opaque": 1464
+  },
+  {
+    "category": "tech",
+    "level": 1,
+    "width": 19,
+    "height": 14,
+    "colors": 7,
+    "opaque": 131
+  },
+  {
+    "category": "tech",
+    "level": 2,
+    "width": 25,
+    "height": 21,
+    "colors": 15,
+    "opaque": 334
+  },
+  {
+    "category": "tech",
+    "level": 3,
+    "width": 31,
+    "height": 26,
+    "colors": 15,
+    "opaque": 546
+  },
+  {
+    "category": "tech",
+    "level": 4,
+    "width": 37,
+    "height": 31,
+    "colors": 17,
+    "opaque": 812
+  },
+  {
+    "category": "tech",
+    "level": 5,
+    "width": 41,
+    "height": 34,
+    "colors": 17,
+    "opaque": 1059
+  },
+  {
+    "category": "tech",
+    "level": 6,
+    "width": 44,
+    "height": 37,
+    "colors": 17,
+    "opaque": 1222
+  },
+  {
+    "category": "tech",
+    "level": 7,
+    "width": 46,
+    "height": 40,
+    "colors": 16,
+    "opaque": 1389
+  },
+  {
+    "category": "tech",
+    "level": 8,
+    "width": 48,
+    "height": 43,
+    "colors": 16,
+    "opaque": 1550
+  },
+  {
+    "category": "trade",
+    "level": 1,
+    "width": 18,
+    "height": 13,
+    "colors": 6,
+    "opaque": 158
+  },
+  {
+    "category": "trade",
+    "level": 2,
+    "width": 26,
+    "height": 17,
+    "colors": 13,
+    "opaque": 327
+  },
+  {
+    "category": "trade",
+    "level": 3,
+    "width": 32,
+    "height": 21,
+    "colors": 15,
+    "opaque": 514
+  },
+  {
+    "category": "trade",
+    "level": 4,
+    "width": 38,
+    "height": 25,
+    "colors": 15,
+    "opaque": 730
+  },
+  {
+    "category": "trade",
+    "level": 5,
+    "width": 42,
+    "height": 28,
+    "colors": 17,
+    "opaque": 902
+  },
+  {
+    "category": "trade",
+    "level": 6,
+    "width": 44,
+    "height": 31,
+    "colors": 17,
+    "opaque": 1046
+  },
+  {
+    "category": "trade",
+    "level": 7,
+    "width": 46,
+    "height": 33,
+    "colors": 17,
+    "opaque": 1158
+  },
+  {
+    "category": "trade",
+    "level": 8,
+    "width": 48,
+    "height": 35,
+    "colors": 17,
+    "opaque": 1283
+  },
+  {
+    "category": "mystic",
+    "level": 1,
+    "width": 17,
+    "height": 17,
+    "colors": 13,
+    "opaque": 210
+  },
+  {
+    "category": "mystic",
+    "level": 2,
+    "width": 23,
+    "height": 24,
+    "colors": 13,
+    "opaque": 392
+  },
+  {
+    "category": "mystic",
+    "level": 3,
+    "width": 30,
+    "height": 31,
+    "colors": 13,
+    "opaque": 607
+  },
+  {
+    "category": "mystic",
+    "level": 4,
+    "width": 36,
+    "height": 37,
+    "colors": 14,
+    "opaque": 886
+  },
+  {
+    "category": "mystic",
+    "level": 5,
+    "width": 40,
+    "height": 42,
+    "colors": 14,
+    "opaque": 1091
+  },
+  {
+    "category": "mystic",
+    "level": 6,
+    "width": 44,
+    "height": 47,
+    "colors": 14,
+    "opaque": 1357
+  },
+  {
+    "category": "mystic",
+    "level": 7,
+    "width": 46,
+    "height": 51,
+    "colors": 14,
+    "opaque": 1507
+  },
+  {
+    "category": "mystic",
+    "level": 8,
+    "width": 48,
+    "height": 55,
+    "colors": 14,
+    "opaque": 1667
+  }
+]

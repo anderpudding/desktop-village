@@ -1,0 +1,41 @@
+{
+  "coreTests": 291,
+  "appTests": 29,
+  "totalTests": 320,
+  "backgroundTreeSpecies": 5,
+  "maximumTreeHeightLogicalPx": 44,
+  "maximumTownEdgeTreeHeightLogicalPx": 18,
+  "maximumTransitionPlantHeightLogicalPx": 7,
+  "flatBaselineVerified": true,
+  "transitionPlantsAvoidActualBuildingPlots": true,
+  "sameScaleDistinctSilhouettes": 5,
+  "checkedLogicalWidths": [
+    427,
+    640,
+    1200
+  ],
+  "checkedTownStages": [
+    1,
+    4,
+    8
+  ],
+  "houseFamilies": 8,
+  "distinctHousePNGs": 16,
+  "maximumBuildingsAtSameX": 2,
+  "skyRendererChanged": false,
+  "framingAndHousingDensityChanged": false,
+  "newPNGsAddedToApp": 0,
+  "bundledPNGsMatched": 290,
+  "codesignVerified": true,
+  "nativePreviewPID": 79118,
+  "nativePreviewOnScreenWindows": 1,
+  "galleryValidation": "local links and JavaScript syntax; browser button interaction not tested",
+  "snapshots": {
+    "app-day.png": "4d5c6d2e2753080ca7fd2880a6c12a0c766c2acd2bacd42b271a9b3590cfb792",
+    "app-level1.png": "36da3aba0bd985f26dc07653f6dd34181654a00153c3da8b7ed76c79ee58b2c7",
+    "app-level8.png": "8b5624baa306e54dbf5ef37151b708f30e7bf00187220136553edd9d00a1834d",
+    "app-night.png": "20f938fe33d5c3a977d463c0de8094719edc6593c865781e7ef521ccd27d5454",
+    "before.png": "ab3f2e88f59d2fa88e3d99c3c4ed4d7b453c52fff064ca2961a9ec8110878055",
+    "trees-4x.png": "33be67df09b2a1f7b66f660344a4380f534a399c4cb05f9d19d0c4b0161e161e"
+  }
+}

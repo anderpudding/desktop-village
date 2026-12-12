@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-10",
+  "tests": {
+    "core": 291,
+    "art": 10,
+    "total": 301,
+    "result": "passed"
+  },
+  "packaged_png_count": 10,
+  "packaged_png_bytes_match": true,
+  "original_starter_pngs_unchanged": true,
+  "app_snapshot": "in-app/bundled-sunset.png",
+  "demo": "All six research appearances at level 4; scores and saved progression unchanged",
+  "live_preview": {
+    "running": true,
+    "on_screen_windows": 1,
+    "verified_with": "native macOS NSRunningApplication and CGWindowList API after startup"
+  },
+  "codesign_verify": "passed"
+}

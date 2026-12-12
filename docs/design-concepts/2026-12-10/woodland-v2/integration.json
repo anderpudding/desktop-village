@@ -1,0 +1,30 @@
+{
+  "coreTests": 291,
+  "appTests": 18,
+  "totalTests": 309,
+  "pngFilesValidated": 110,
+  "packagedPNGsMatched": 170,
+  "codesignVerified": true,
+  "snapshotSource": "build/DesktopVillage.app/Contents/MacOS/VillageApp",
+  "snapshots": [
+    {
+      "file": "app-level1.png",
+      "sha256": "fe7302ba566385af5be7cfe64ed60c2bd302648c633e7baec26d53c042d54064"
+    },
+    {
+      "file": "app-level4.png",
+      "sha256": "04e777d959c8348703f6cd1875e4607abb001c7f7492e3c05d58cb7faccedde4"
+    },
+    {
+      "file": "app-level8.png",
+      "sha256": "93e2f41f0cfcd78feec9fc3dedda38b5221537f34e5da17765ef7d657a6f3e6b"
+    },
+    {
+      "file": "app-night.png",
+      "sha256": "a783cd9ab013e5afc520a49949041d7a18acd530c097c4727f9e7477c792297d"
+    }
+  ],
+  "galleryValidation": "local links, all 48 dynamic sprite paths and node --check passed; browser interaction not tested",
+  "buildFlavor": "development arm64 ad-hoc",
+  "livePreview": "4-stage demo village; research art cycles every 5 seconds; temporary save and dummy Trash"
+}

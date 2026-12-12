@@ -1,0 +1,170 @@
+[
+  {
+    "width": 427,
+    "level": 1,
+    "houses": 3,
+    "occupied": 191,
+    "coverage": 0.44731
+  },
+  {
+    "width": 427,
+    "level": 2,
+    "houses": 4,
+    "occupied": 262,
+    "coverage": 0.61358
+  },
+  {
+    "width": 427,
+    "level": 3,
+    "houses": 4,
+    "occupied": 293,
+    "coverage": 0.68618
+  },
+  {
+    "width": 427,
+    "level": 4,
+    "houses": 4,
+    "occupied": 320,
+    "coverage": 0.74941
+  },
+  {
+    "width": 427,
+    "level": 5,
+    "houses": 4,
+    "occupied": 343,
+    "coverage": 0.80328
+  },
+  {
+    "width": 427,
+    "level": 6,
+    "houses": 4,
+    "occupied": 364,
+    "coverage": 0.85246
+  },
+  {
+    "width": 427,
+    "level": 7,
+    "houses": 4,
+    "occupied": 384,
+    "coverage": 0.8993
+  },
+  {
+    "width": 427,
+    "level": 8,
+    "houses": 4,
+    "occupied": 402,
+    "coverage": 0.94145
+  },
+  {
+    "width": 640,
+    "level": 1,
+    "houses": 3,
+    "occupied": 191,
+    "coverage": 0.29844
+  },
+  {
+    "width": 640,
+    "level": 2,
+    "houses": 5,
+    "occupied": 282,
+    "coverage": 0.44062
+  },
+  {
+    "width": 640,
+    "level": 3,
+    "houses": 8,
+    "occupied": 385,
+    "coverage": 0.60156
+  },
+  {
+    "width": 640,
+    "level": 4,
+    "houses": 12,
+    "occupied": 505,
+    "coverage": 0.78906
+  },
+  {
+    "width": 640,
+    "level": 5,
+    "houses": 12,
+    "occupied": 532,
+    "coverage": 0.83125
+  },
+  {
+    "width": 640,
+    "level": 6,
+    "houses": 12,
+    "occupied": 557,
+    "coverage": 0.87031
+  },
+  {
+    "width": 640,
+    "level": 7,
+    "houses": 12,
+    "occupied": 581,
+    "coverage": 0.90781
+  },
+  {
+    "width": 640,
+    "level": 8,
+    "houses": 12,
+    "occupied": 603,
+    "coverage": 0.94219
+  },
+  {
+    "width": 1200,
+    "level": 1,
+    "houses": 3,
+    "occupied": 191,
+    "coverage": 0.15917
+  },
+  {
+    "width": 1200,
+    "level": 2,
+    "houses": 5,
+    "occupied": 282,
+    "coverage": 0.235
+  },
+  {
+    "width": 1200,
+    "level": 3,
+    "houses": 8,
+    "occupied": 385,
+    "coverage": 0.32083
+  },
+  {
+    "width": 1200,
+    "level": 4,
+    "houses": 12,
+    "occupied": 505,
+    "coverage": 0.42083
+  },
+  {
+    "width": 1200,
+    "level": 5,
+    "houses": 18,
+    "occupied": 671,
+    "coverage": 0.55917
+  },
+  {
+    "width": 1200,
+    "level": 6,
+    "houses": 24,
+    "occupied": 843,
+    "coverage": 0.7025
+  },
+  {
+    "width": 1200,
+    "level": 7,
+    "houses": 32,
+    "occupied": 1065,
+    "coverage": 0.8875
+  },
+  {
+    "width": 1200,
+    "level": 8,
+    "houses": 32,
+    "occupied": 1097,
+    "coverage": 0.91417
+  }
+]

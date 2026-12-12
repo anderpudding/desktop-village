@@ -1,0 +1,182 @@
+[
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_4.png",
+    "size": [
+      44,
+      46
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      44,
+      46
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 25,
+    "emissive_pixels": {
+      "4cb4e8": 38,
+      "ffd166": 30,
+      "3fc79a": 23,
+      "b06fe0": 28,
+      "ff6b6b": 9,
+      "ffd76a": 3
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "13aee1ce7eca780b1967376dfd567abd42a9c2478b6da5ea0325eb355d376f63"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_4.png",
+    "size": [
+      46,
+      42
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      46,
+      42
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 18,
+    "emissive_pixels": {
+      "ffd76a": 8
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "ea7384fd9b80f9307094d5a251da22ab6b6af1eb9a6fc6a4d7f6e703916b63f3"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_4.png",
+    "size": [
+      38,
+      60
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      38,
+      60
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd76a": 20
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "923303a9b172d765ab4d7dea1010ad6393a435cdb1abc7fcfd10bc9e717c3da2"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_4.png",
+    "size": [
+      48,
+      49
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      49
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "5ef2d6": 59
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "6d8de77e88ae4168a3dfee63c2185f9f7fd77a52bfb8142a74d423d904547623"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_4.png",
+    "size": [
+      48,
+      40
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      40
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd76a": 24
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "a2b100eb95564c5966e9e67319d4888632bd0b797ea81d68f8fa303ec0820827"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_4.png",
+    "size": [
+      48,
+      56
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      56
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 24,
+    "emissive_pixels": {
+      "ff78f0": 5,
+      "ffd76a": 36
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b7791ed566c599ed941b63bc69cfc57371a8063140901a284d9d611ceb325e38"
+  }
+]

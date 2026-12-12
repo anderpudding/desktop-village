@@ -1,0 +1,1643 @@
+[
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_1.png",
+    "size": [
+      16,
+      16
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      16,
+      16
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 7,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "59ba79e73e1cdc9f2de1f450ab3ed8628bd4413929933ed68eb110193af47e67"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_2.png",
+    "size": [
+      24,
+      26
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      24,
+      26
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {
+      "ffd76a": 15
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "7915563390e0f43d0461ad9a88d9c3aa037f85baf04e6982e3e47d26991e626b"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_3.png",
+    "size": [
+      32,
+      36
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      32,
+      36
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd166": 7,
+      "3fc79a": 8,
+      "4cb4e8": 6,
+      "b06fe0": 4
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "ebb6d31be7e383c1eeecf1099a3f31afea3c22da4309dbbe5df3a8660c893f99"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_4.png",
+    "size": [
+      44,
+      46
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      44,
+      46
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 25,
+    "emissive_pixels": {
+      "ffd166": 30,
+      "3fc79a": 23,
+      "ff6b6b": 9,
+      "4cb4e8": 38,
+      "b06fe0": 28,
+      "ffd76a": 3
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "13aee1ce7eca780b1967376dfd567abd42a9c2478b6da5ea0325eb355d376f63"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_5.png",
+    "size": [
+      44,
+      52
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      44,
+      52
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 23,
+    "emissive_pixels": {
+      "ffd166": 58,
+      "3fc79a": 64,
+      "ff6b6b": 17,
+      "4cb4e8": 37,
+      "b06fe0": 48,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "dfb05fcb86b9b37f9a9de2a6749895edad1035a749f505fb6d3bc79818e5f0cd"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_6.png",
+    "size": [
+      46,
+      56
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      46,
+      56
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 23,
+    "emissive_pixels": {
+      "ffd166": 72,
+      "3fc79a": 76,
+      "ff6b6b": 19,
+      "4cb4e8": 49,
+      "b06fe0": 53,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "a715082779f5e1077458cd7f1dfb98483b2744da66fffa9455e9a8118d6e00fd"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_7.png",
+    "size": [
+      48,
+      60
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      60
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 24,
+    "emissive_pixels": {
+      "ffd166": 72,
+      "3fc79a": 76,
+      "ff6b6b": 19,
+      "4cb4e8": 49,
+      "b06fe0": 53,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "3b3f2c7744b5ef18d2d2ca32447c96a8ff0f984133e4e04d7094b70e49a2cf5f"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_art_8.png",
+    "size": [
+      48,
+      64
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      64
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 25,
+    "emissive_pixels": {
+      "ffd166": 72,
+      "3fc79a": 76,
+      "ff6b6b": 19,
+      "4cb4e8": 49,
+      "b06fe0": 53,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "8a81e17cb5aa239958e10d5ea72fc55221895bc80e60e77199229918c9034f89"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_1.png",
+    "size": [
+      18,
+      15
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      18,
+      15
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 5,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "1c6149a874ae85c45a8d942f9ff9d57c8fa737cffb3c838e0452465434403717"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_2.png",
+    "size": [
+      26,
+      23
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      26,
+      23
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 13,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "7302c76e7a8691f624ea9a41732775cbf8fb7e6269a4e159602e56e921d99706"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_3.png",
+    "size": [
+      34,
+      31
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      34,
+      31
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 14,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "8958a9500db196f9e903b609d1f89345b723fce8ef72634bbad2e00896b9fe15"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_4.png",
+    "size": [
+      46,
+      42
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      46,
+      42
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 18,
+    "emissive_pixels": {
+      "ffd76a": 8
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "ea7384fd9b80f9307094d5a251da22ab6b6af1eb9a6fc6a4d7f6e703916b63f3"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_5.png",
+    "size": [
+      46,
+      48
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      46,
+      48
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "0a93fd4ea723798059bc06640f9df9488c3e6326d630c45807c4bf031b3039fa"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_6.png",
+    "size": [
+      48,
+      53
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      53
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "89908c6da7906a99f0993299bcfdf76d4f2a2bf1201526212833b7f9e1a5ed00"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_7.png",
+    "size": [
+      48,
+      58
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      58
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 18,
+    "emissive_pixels": {
+      "ffd76a": 30
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "91d7b03f7ddc91873b61dc30666148c3d50fba8b5be5076a0b97300ec119288a"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_history_8.png",
+    "size": [
+      48,
+      62
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      62
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 18,
+    "emissive_pixels": {
+      "ffd76a": 30
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b6e7cdb3df0e427a719d5ed2732a41ee38241c287cf996e46f9b67d502dba60a"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_1.png",
+    "size": [
+      14,
+      18
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      14,
+      18
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 9,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "dd0e4aa0844dfd02646fa269e4f8c698207f64d5c0e725a5fa9aa1a538263653"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_2.png",
+    "size": [
+      20,
+      28
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      20,
+      28
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 29
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "ada65729fe060acc9108acdc8c9737af0e8338a1f1c57d3f2dcedf34cd23e74c"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_3.png",
+    "size": [
+      28,
+      40
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      28,
+      40
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 29
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b8a971e353548f517ac15a1be7f9e82d11a27a6495f0e94d0e3ef6336fe5e1d5"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_4.png",
+    "size": [
+      38,
+      60
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      38,
+      60
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd76a": 20
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "923303a9b172d765ab4d7dea1010ad6393a435cdb1abc7fcfd10bc9e717c3da2"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_5.png",
+    "size": [
+      40,
+      60
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      40,
+      60
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 29
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "015c8e0421da014505775b2a7869c1988b8deffc0958c325276938bdfbb41239"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_6.png",
+    "size": [
+      44,
+      62
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      44,
+      62
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 29
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "155d4192cd7e1f89049fc15e8c000e53b04a80f796f2ede94f7dae6ded8e161b"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_7.png",
+    "size": [
+      46,
+      63
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      46,
+      63
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 23
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "2efb66c80ef404a06d02bb9fe4d61de2e9c5586a39b7f5bc72ff17b3d495e977"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_music_8.png",
+    "size": [
+      48,
+      64
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      64
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 23
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "53f3120481ad9aaa3c6c441df7ad63ae4ef17bc81832431bee2e217bc402ad8c"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_1.png",
+    "size": [
+      18,
+      18
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      18,
+      18
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 6,
+    "emissive_pixels": {
+      "5ef2d6": 2
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "e12184192f44b9ea7284d52b7afe3bbfebf225c1b7cf78d9fc5a3dc07f7875f2"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_2.png",
+    "size": [
+      26,
+      27
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      26,
+      27
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 15,
+    "emissive_pixels": {
+      "5ef2d6": 24
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "8ab9507517fac4e99412ec676de50f8663f47bd72f9b9e4ede4f3500be960cea"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_3.png",
+    "size": [
+      36,
+      38
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      36,
+      38
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {
+      "5ef2d6": 24
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "90489d5c344e7d9a70d91c51e01e6f6cbdee26229d385db039d96ca7bc2ae7f6"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_4.png",
+    "size": [
+      48,
+      49
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      49
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "5ef2d6": 59
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "6d8de77e88ae4168a3dfee63c2185f9f7fd77a52bfb8142a74d423d904547623"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_5.png",
+    "size": [
+      48,
+      53
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      53
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "5ef2d6": 96,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "a716e6a607af94ce76b7fa28ea0c091d97bca211b5031c9da1fb99e5ffaddec5"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_6.png",
+    "size": [
+      48,
+      57
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      57
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "5ef2d6": 136,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "616ef497322d99889ae08441e02e24abd0dae5e0c41b3ee3eff2f06a1013d59a"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_7.png",
+    "size": [
+      48,
+      61
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      61
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "5ef2d6": 136,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "6cb4f8ae66719d4b387e9b1e2dd6a44e7c784da7b2566bade83c7ca6e0a0416a"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_tech_8.png",
+    "size": [
+      48,
+      64
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      64
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "5ef2d6": 136,
+      "ffd76a": 16
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "c1bd153607b6661d64ac9e32665298cdde54fe0897cb7e1b732622cf55b04bc4"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_1.png",
+    "size": [
+      20,
+      14
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      20,
+      14
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 5,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "87aeaea2438473fb3d767be85d384bb71cd7350751d02055bf0a5c56b4f6ccf6"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_2.png",
+    "size": [
+      28,
+      22
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      28,
+      22
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "d49b22acbda951a5ced5bdc6ddd57b4cea657468a4372c7db2192d390983b404"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_3.png",
+    "size": [
+      38,
+      31
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      38,
+      31
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 16,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "d078093c8534820627cea034f8363310857961810744322d1892deec07e314b3"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_4.png",
+    "size": [
+      48,
+      40
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      40
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd76a": 24
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "a2b100eb95564c5966e9e67319d4888632bd0b797ea81d68f8fa303ec0820827"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_5.png",
+    "size": [
+      48,
+      46
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      46
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd76a": 76
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "14cec41b404f3d3c4782f3caffa512ff47c12b8a727644155d28c0c785fb947a"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_6.png",
+    "size": [
+      48,
+      50
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      50
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 19,
+    "emissive_pixels": {
+      "ffd76a": 76
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "10f5d533896cc44d62dacf1306aed680724438d5c0b8dd2b1acbed151014bf32"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_7.png",
+    "size": [
+      48,
+      55
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      55
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 76
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "982fcef69e222349bd955e17ea359445af3519cc4b65b7c878401798c2409426"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_trade_8.png",
+    "size": [
+      48,
+      60
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      60
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 112
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "ebc33c079bfc89d93400c55931e01fdec43be749e941d2005480b6344914048f"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_1.png",
+    "size": [
+      16,
+      18
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      16,
+      18
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 6,
+    "emissive_pixels": {},
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "636739b3b4278898fbdc7bafa24fa3ff857cba79fb50e90205e69cabf8310a5d"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_2.png",
+    "size": [
+      24,
+      29
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      24,
+      29
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ff78f0": 6,
+      "ffd76a": 40
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "d5840e65093fbee8a776adefd7c98c84f4166eac87387eb51308465986143bc1"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_3.png",
+    "size": [
+      34,
+      40
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      34,
+      40
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ff78f0": 6,
+      "ffd76a": 53
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "62cb4afa2f89d9eef26dda3ddc9a67da5ff23d5e5d4279453183261ab932d10a"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_4.png",
+    "size": [
+      48,
+      56
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      56
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 24,
+    "emissive_pixels": {
+      "ff78f0": 5,
+      "ffd76a": 36
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b7791ed566c599ed941b63bc69cfc57371a8063140901a284d9d611ceb325e38"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_5.png",
+    "size": [
+      48,
+      58
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      58
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ff78f0": 7,
+      "ffd76a": 89
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "2d360af4a13df110edc889b5a49f763b0ebfa8394819ca6d6f5ce63ab9def6ad"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_6.png",
+    "size": [
+      48,
+      60
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      60
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ff78f0": 7,
+      "ffd76a": 89
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "4d8dc8541ce873ec802c1e3a5b53e0941b4776ddbba1ab43ad973e89fa46434f"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_7.png",
+    "size": [
+      48,
+      62
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      62
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ff78f0": 16,
+      "ffd76a": 105
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "23d855ee0b181928468eb8f8af7d708c17af52cfa15107375d4e3fbf54ac3ea4"
+  },
+  {
+    "file": "Resources/Art/meadow/buildings/building_mystic_8.png",
+    "size": [
+      48,
+      64
+    ],
+    "maximum": [
+      48,
+      64
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      48,
+      64
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ff78f0": 18,
+      "ffd76a": 105
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "703963824a6d6ed3576f240faf970d2d717b52eb573c5e59b1df67f2153c9d27"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_1.png",
+    "size": [
+      50,
+      42
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      50,
+      42
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 17,
+    "emissive_pixels": {
+      "ffd76a": 96
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "b32ffbd5d47de0481a08c931996d0b43a119f9f3a2b0fd0ea5a9aa641af61225"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_2.png",
+    "size": [
+      62,
+      56
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      62,
+      56
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 18,
+    "emissive_pixels": {
+      "ffd76a": 101
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "94311754e4f4adc914168ba08a6d7b3147efb626f93b12ad4d9cf7e3961fbb6c"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_3.png",
+    "size": [
+      78,
+      72
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      78,
+      72
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 302
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "fd34810deb27714a8e825c5a0767fb5a92c6bd2962f88b6c273f75c35c7c0563"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_4.png",
+    "size": [
+      90,
+      90
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      90,
+      90
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 355
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "ec388a168facea798565eb82f9bcd0be14e27e8191a7fd78fa69bcb5846256de"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_5.png",
+    "size": [
+      104,
+      106
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      104,
+      106
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 533
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "fa3a2f99a1f38236eae3f03cda8cc868056a71fe21d1b2902c38f75fee790a58"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_6.png",
+    "size": [
+      106,
+      108
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      106,
+      108
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 495
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "6f4968417cbe5ccfa30c37eab1c2dcfdc131c5fe0e9d127701d76c2811adb63b"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_7.png",
+    "size": [
+      108,
+      110
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      108,
+      110
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 511
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "44639d28ff32a7d34a16359870b908c1caba2f11c78e2ab1288c88f6772a8cc9"
+  },
+  {
+    "file": "Resources/Art/meadow/landmarks/landmark_base_neutral_8.png",
+    "size": [
+      110,
+      112
+    ],
+    "maximum": [
+      110,
+      112
+    ],
+    "opaque_bounds": [
+      0,
+      0,
+      110,
+      112
+    ],
+    "alpha": [
+      0,
+      255
+    ],
+    "colors": 20,
+    "emissive_pixels": {
+      "ffd76a": 521
+    },
+    "origin": "bottom-center",
+    "sRGB": true,
+    "png_round_trip": "pass",
+    "sha256": "98781429c2dc53b893c874b8dfb364395c45079dc0d9745c300c62dba1025134"
+  }
+]

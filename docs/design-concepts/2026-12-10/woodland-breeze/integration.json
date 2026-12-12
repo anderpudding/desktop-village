@@ -1,0 +1,52 @@
+{
+  "coreTests": 292,
+  "appTests": 34,
+  "totalTests": 326,
+  "cloudSpeedsLogicalPixelsPerSecond": [
+    0.12,
+    0.32,
+    0.2
+  ],
+  "cloudLayers": 3,
+  "cloudTilesWrap": true,
+  "maximumTreeCrownDisplacementLogicalPx": 1,
+  "treeWindPoses": 5,
+  "maximumAmbientUpdatesPerSecond": 4,
+  "fixedTrunkFraction": 0.333,
+  "treePeriodSeconds": [
+    10,
+    13
+  ],
+  "cachedRasterReuseVerified": true,
+  "groundAndBuildingsStayFixed": true,
+  "reducedMotionFreezesAmbientTime": true,
+  "wallpaperUsesCurrentAmbientFrame": true,
+  "animatedSkyOnlyScreensVerified": true,
+  "hiddenAndSleepingDisplayPolicyVerified": true,
+  "newAppAssetPNGs": 0,
+  "bundledPNGsMatched": 290,
+  "codesignVerified": true,
+  "previewPID": 84303,
+  "previewOnScreenWindows": 1,
+  "sample": {
+    "distinctDecodedFrames": 47,
+    "frameDelayMs": 250,
+    "frames": 48,
+    "height": 800,
+    "seconds": 12,
+    "skyChanged": true,
+    "soilStripUnchanged": true,
+    "width": 1280,
+    "renderer": "packaged native VillageView; system Reduce Motion overridden only for export",
+    "gifLoops": true
+  },
+  "galleryValidation": "local paths and JavaScript syntax; browser controls not exercised",
+  "knownBuildWarning": "Existing ResearchArtStudy non-Sendable capture in development art-cycle timer, AppDelegate.swift:217",
+  "artifacts": {
+    "ambient.gif": "a3406152ec42678de407142d863dfcacd38af5860ca66e2a23496e09e8712362",
+    "end.png": "eb3529326ed84924bcde8e0ef7565c9e1f8711b2d275b550ad0d2ad275c640b3",
+    "level1.png": "196cb337feb1ed5c05c789185b1e0bb9e3518ffb2cbe1ca59daa435025a6ceff",
+    "night.png": "5ff32aadc692d4059542c11b0904873d98c2352947bc5e47d64098d079121cb4",
+    "start.png": "d71ab35f441508136b70446275071e1445861eba83fb7396cf90ac27d2df368d"
+  }
+}

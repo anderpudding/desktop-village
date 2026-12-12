@@ -1,0 +1,386 @@
+[
+  {
+    "category": "art",
+    "level": 1,
+    "surfaceSilhouette": "2852199e8c5a7fe1245afd48ee7ae2fce4bfe66af297f5ce21eaccab88262e5c",
+    "removedGroundRows": 3,
+    "previousPNG": "43ab5e5730cfd54dc2a4ccff0b6b79475ade5482925c16b9ec7da7f055f5fa98",
+    "detailedPNG": "3fe5eed9b0b7c76fd90d44b473896eb4147e29fa705d193ab766ed574820fcb7"
+  },
+  {
+    "category": "art",
+    "level": 2,
+    "surfaceSilhouette": "403d128235fd350a79c69224c40977c6ef345e299eb5284d98bf78f9bfd7691d",
+    "removedGroundRows": 3,
+    "previousPNG": "71b5fe645b6b5cfab7dd619f9284c192b55ba02e6cb3c1738eb2b7ffbdc33b2e",
+    "detailedPNG": "d0b65a0f94c0070c91b47688ad9c4cd60cdfc64e7305ba608fd54424d9c33eb4"
+  },
+  {
+    "category": "art",
+    "level": 3,
+    "surfaceSilhouette": "49b312972c10b7a9146ebac30adfa47ac4e35f8fb08d432bb2e029d086bcb5d8",
+    "removedGroundRows": 3,
+    "previousPNG": "b099d1e7c91a97a6bec02d6f3c57aa70bf3e83d9cbe0aa97239e5cb309e7e748",
+    "detailedPNG": "e113d6cc95f51e27bcd3ffc7901467d50bcd44b1a2cdbed5137ccdac187da0cc"
+  },
+  {
+    "category": "art",
+    "level": 4,
+    "surfaceSilhouette": "7f2902fd58bcb072c7ddfe891fea0bd447271a8ac31245b7b24d7ea44d93a5c9",
+    "removedGroundRows": 3,
+    "previousPNG": "1b788a5343336a146282cd7ffe5d27f155ef1e3c028f21038872285c60787096",
+    "detailedPNG": "e8f5aeeba3fd921215cf91f045c30b67a64474b59b3a0c6e79bf969aa9429b9f"
+  },
+  {
+    "category": "art",
+    "level": 5,
+    "surfaceSilhouette": "000f96ecdd8d1576c178dd5184dc67f7c32f779a227a07ee9ea32b5bcd35d573",
+    "removedGroundRows": 3,
+    "previousPNG": "95fb5d3bcb727d3ab6718574148e6f56ef3d15ace3a28f0e489958f0c8a89b93",
+    "detailedPNG": "0fea07a5ff1d8e66e3b8da1448163b17f22c701021acdf4f900603a3122b3c9c"
+  },
+  {
+    "category": "art",
+    "level": 6,
+    "surfaceSilhouette": "78585ed98f265bc001d8d20a33741ed592041bf9039124cc8bffd6d597650fac",
+    "removedGroundRows": 3,
+    "previousPNG": "a088dbaec4cbf4cd325cdf980a230533ef059b2819de972d7c3d8213c60286f2",
+    "detailedPNG": "5eda654d5693327e19cb893169e6fb8fd1d2b1a4ac743532dae7b9c8c6d7e579"
+  },
+  {
+    "category": "art",
+    "level": 7,
+    "surfaceSilhouette": "8e5eaa9ea0af74a740ae0b134e72c1072d5bc360778858b78be10ec1ce8a4db9",
+    "removedGroundRows": 3,
+    "previousPNG": "1134804deb29e7f15e94a2d23e8c8621bfad566effcc669e2134ff78ee7494e7",
+    "detailedPNG": "c2384cdcdf08772f88a6b2016c6527c0ebc142a9911081e5653d40ed4d73b372"
+  },
+  {
+    "category": "art",
+    "level": 8,
+    "surfaceSilhouette": "ef70989d1cc4d36bee543520232e28b49f4b31e7835cdc288745a846a31d7842",
+    "removedGroundRows": 3,
+    "previousPNG": "08a10b318e25b9b6ae3208b99f2bfa6874da724ade9f2e0d8d0c78929ec5a48f",
+    "detailedPNG": "843ea6c6cb6e47be60c0192f5b6e5b72a9200cf976e9492cadce14799985adc6"
+  },
+  {
+    "category": "history",
+    "level": 1,
+    "surfaceSilhouette": "8b5f214507f8ca34deaf0ea4746df12a028707b8bfbf48b34809141d3074b7f6",
+    "removedGroundRows": 3,
+    "previousPNG": "4e00929d1b708d9b6b7c2be44bcea5067d4892d08611e63a0cfcc18aa2f3d32e",
+    "detailedPNG": "b5afa031e489a712eb0a7d3f592ae7347dd71fdc954fc2234b1d149fd9169cdf"
+  },
+  {
+    "category": "history",
+    "level": 2,
+    "surfaceSilhouette": "f37f07cc7a63d165f6ab10549272d8a444753b9b02d424ce3683776d53550cb5",
+    "removedGroundRows": 3,
+    "previousPNG": "dd048ce2cd9e62bb921b87aafa1f838f6c6dcf16d2b238fe47265461ebd652d2",
+    "detailedPNG": "5eb58d9ed3e40323645b6badf30945098a111cc62c40da95768b6abc3ed16037"
+  },
+  {
+    "category": "history",
+    "level": 3,
+    "surfaceSilhouette": "5c683ae12bc67c0c072a847a6fb57d4fd012399ed0f3d07728f4e3e876ed20f2",
+    "removedGroundRows": 3,
+    "previousPNG": "85b572fd4cac37c7fd62211cf0dee5317bd6e7ebf58c50aee0998814404af75a",
+    "detailedPNG": "af52f40c4e0f2ed146e96b29070ea7df3b37a88ad3c2426dddcf29a08941f9ff"
+  },
+  {
+    "category": "history",
+    "level": 4,
+    "surfaceSilhouette": "ed1ec0dac463de7157197a3149798380eaaeb5b21091c2894ac6c53122a3112c",
+    "removedGroundRows": 3,
+    "previousPNG": "8f72f429d7a1f3a8dc8447d17eeec163d28bd7c9c2387ae811dbc11370768270",
+    "detailedPNG": "4f7a9f5adb5c2f53d3115f3a6f7830cf1f70af53d410018b37240415006ed1da"
+  },
+  {
+    "category": "history",
+    "level": 5,
+    "surfaceSilhouette": "361b77a02d1e64e8519a9b68037d3f20fa45de24317d13b8f6db1daae63be0ee",
+    "removedGroundRows": 3,
+    "previousPNG": "d03031bae80140ca535bd4f7712eed56fbab9d1b6f29af50c84e39289612f399",
+    "detailedPNG": "e8163b2fba9724b0d387a3d796b71c401466f1539d255095c73ca14e98664cac"
+  },
+  {
+    "category": "history",
+    "level": 6,
+    "surfaceSilhouette": "4a7518888a50a2b25d4f9f229526a79c829bc114b307cae84d6237282eb5aa35",
+    "removedGroundRows": 3,
+    "previousPNG": "c25d5dbc767d3363eca48013fd6e05c5b147082770affae0e754dc6611e2d8bd",
+    "detailedPNG": "b84c55ee8a744badc0ddf563031ecb4b3c05bd4c3d6b34efc89c13f2a87771aa"
+  },
+  {
+    "category": "history",
+    "level": 7,
+    "surfaceSilhouette": "a83ec6d7cbefd431527220671b8a1ed4b9f46b814b4f349ec892a13bcb8442ec",
+    "removedGroundRows": 3,
+    "previousPNG": "e348ca6a2fde6d68e1b9ab3649aee6ad7f03ffce4b1bec7ccdd1314f7035a4df",
+    "detailedPNG": "383a8015eea6f2f0bd34261a925c766c88a50ef868501ddbd369b58e11eb4a7d"
+  },
+  {
+    "category": "history",
+    "level": 8,
+    "surfaceSilhouette": "6023f7824598f516c645d27518cd156ac7df42b28373582fb0e0d2837c69c493",
+    "removedGroundRows": 3,
+    "previousPNG": "5b99bdf9429460ee55d27fb006442d70930e292ab74f1db0f21c110098db0887",
+    "detailedPNG": "c063ce842e278f809844ae77e194fafe5c4c2adb978954bf9d61870ef51d8c09"
+  },
+  {
+    "category": "music",
+    "level": 1,
+    "surfaceSilhouette": "41dcfdf2ee64d4f1f5e29549d6a7fd3458b43844cd10bc7ed80bf7726c57881e",
+    "removedGroundRows": 3,
+    "previousPNG": "6af0aed493acb61df5fbee3388fa22f3179c604553b6769b63ed0383d7fca7d5",
+    "detailedPNG": "0def7e0c885bb0451acf5ae5416965385bb2e6b0bbc6a657bb2e821667b21cc3"
+  },
+  {
+    "category": "music",
+    "level": 2,
+    "surfaceSilhouette": "29a5334a58049dc7cd69709f570c4efd54f8d41029f7094229198d2afd506aa6",
+    "removedGroundRows": 3,
+    "previousPNG": "686084c848e40390702f49f2f6d02eb76cac638227b1577ca43b495005c68b75",
+    "detailedPNG": "a8ec94d5ce24ae0e640032413851540b19d86dbb34738c237d9a5505cf929347"
+  },
+  {
+    "category": "music",
+    "level": 3,
+    "surfaceSilhouette": "077dcb707ca4721619946912da5a3a9f79d57770e6675470150c96a8490e5429",
+    "removedGroundRows": 3,
+    "previousPNG": "116847ec2d04031a89351a48ba42fa0eadd375b43d8a3d4e41f170105d9a06c9",
+    "detailedPNG": "8f9cec5833a0163cb56a393d868a4ab8c04f7d94d75b3e9293f4c0a8eb820cfc"
+  },
+  {
+    "category": "music",
+    "level": 4,
+    "surfaceSilhouette": "79f384468114f0c1969905dbb9942321b872b618f42e1ce47443b1cec9803a3c",
+    "removedGroundRows": 3,
+    "previousPNG": "2bc29f4ec0b649b144b2214e746374f492dfc35ef8e28e20a261c6a207826854",
+    "detailedPNG": "326520651c1db1bf5394c579205af1804b62bf179f450be9938e2313029ed9fc"
+  },
+  {
+    "category": "music",
+    "level": 5,
+    "surfaceSilhouette": "dccf43f72a57f934cc880cd8636cdb782d3dd3b7c1f4cd9c9ea4e993635721d4",
+    "removedGroundRows": 3,
+    "previousPNG": "f60b6b56b7351a494a5d4b3a8d66342939bb21a0ff02c325c51d41ae4ad30333",
+    "detailedPNG": "ce2c2070a8db93efb453cc37cbe304daeb6f2181e11f1df017d6651aa6148b32"
+  },
+  {
+    "category": "music",
+    "level": 6,
+    "surfaceSilhouette": "50379cfd85d953f0be99729f30a88bce39e97e3ef1285f0d6e1ed9bf4631e2a3",
+    "removedGroundRows": 3,
+    "previousPNG": "6ad731919e5f117f51a43dcd224a383a27399ed128c953a6e02a5b7826e8b229",
+    "detailedPNG": "26aeefa500f1fcdf12e5b699f589bea2c6277666fb503a1d2b43a1b68ef851d9"
+  },
+  {
+    "category": "music",
+    "level": 7,
+    "surfaceSilhouette": "a936ed9ab55722722f46febc7c81546dc54cd5b61c67fe8e0828422f9c96fe37",
+    "removedGroundRows": 3,
+    "previousPNG": "a0b3b27b5a3fedc3efb1cb5d9d3f632bd4a303b8aab39bf451f664b128e909c1",
+    "detailedPNG": "1adfb4ab4c1dcb7b19a7de31df6fd96d8ca57425fdb41533830a2e1194be6f36"
+  },
+  {
+    "category": "music",
+    "level": 8,
+    "surfaceSilhouette": "4d1c24c5c32849f6d7d7f1e874f1195cd57a8d61564dc574ea31c240d0e7118f",
+    "removedGroundRows": 3,
+    "previousPNG": "4882603eb9b31018007240dd4fe5deab3855f1a61f036bea639e450d51cfdb87",
+    "detailedPNG": "5fa5f56d0fac42e6c63daca2a6f70533fbdd72c88fc31ac29cf88f0f6d0d6524"
+  },
+  {
+    "category": "tech",
+    "level": 1,
+    "surfaceSilhouette": "c5c8ea819389ddd9266919862cd1427eae4eb3a924ed422efbdde7bce7e4f2bf",
+    "removedGroundRows": 3,
+    "previousPNG": "55e028ac550891471f590cbde302b0769ceae03146c74558cd23e3f13227ead2",
+    "detailedPNG": "2a6d4707714e790bd720934acd5215ece49d313b3b59edba6384bbbba246df67"
+  },
+  {
+    "category": "tech",
+    "level": 2,
+    "surfaceSilhouette": "9f8d72937684696fe3618b280841542163334e7cc85f6278b745875f6ffb388d",
+    "removedGroundRows": 3,
+    "previousPNG": "b3fcf83076085140d9ad82f32691a23abddb642b998dcd0ad7ef87e14c98e378",
+    "detailedPNG": "1b79c6fe55c16eb17c349b3e18cb9781776965f4c8935c15a50daf551fdcdffe"
+  },
+  {
+    "category": "tech",
+    "level": 3,
+    "surfaceSilhouette": "ad403e711fdd6649476e2e7edfdf95183f47aa00d6b46f24256abc0c22626ead",
+    "removedGroundRows": 3,
+    "previousPNG": "9a2a0c79ebb372cc75d140848cea77df83d71815b9e6da4bdafd4d82d52b1393",
+    "detailedPNG": "34e9e5db57bf7387513883277930edf8cff14b99370f54ecfd4dc4c312f3fd78"
+  },
+  {
+    "category": "tech",
+    "level": 4,
+    "surfaceSilhouette": "cd122aa342bea688f584ac7b06a7106dd8db4a37c4c97119e30210a09ba486e2",
+    "removedGroundRows": 3,
+    "previousPNG": "a64457567c4f694d02d46112ba0400ffd918254377a10cec3d6fc30edec6121d",
+    "detailedPNG": "71a300ac3bdf24e0bd9496a9c1a4085d2017dd63e61788695bbfad4e0b51aacf"
+  },
+  {
+    "category": "tech",
+    "level": 5,
+    "surfaceSilhouette": "561cbea19e85d140df98aad6b1b34fd89768ddc855f1afd4ced83a9079209130",
+    "removedGroundRows": 3,
+    "previousPNG": "1ef2b29850432b047332f29e9d765466c95debc6c5b6e51eb4a3cb4882489ce0",
+    "detailedPNG": "9e166d7b8d3582edac8322e66d2f90e741d36cf61bcb1f360e03bc432bbba17d"
+  },
+  {
+    "category": "tech",
+    "level": 6,
+    "surfaceSilhouette": "1804923a1d08e35df9a1f096469676db367f767fee37e35d96c6af8861597b3b",
+    "removedGroundRows": 3,
+    "previousPNG": "3e5e13d8d50e716549c90da53db6df8c197ee20f14592bf91a1c84de07bb2f40",
+    "detailedPNG": "cf5431398a6acca9c6e092121134fc5f308ffeb2697eb41b84ae309a582889c3"
+  },
+  {
+    "category": "tech",
+    "level": 7,
+    "surfaceSilhouette": "ff4b4edac5ed7082ee89ae2fbee20951b2316e6eef78f12ddd4a3646cc599b4f",
+    "removedGroundRows": 3,
+    "previousPNG": "08be326d24bd1beb1debb53a4110fde1781d32df652d63122af3338a50681818",
+    "detailedPNG": "533ccdfed7c2a9897eb513b4161ba0367f2c95a16828391b94dceefb74966a07"
+  },
+  {
+    "category": "tech",
+    "level": 8,
+    "surfaceSilhouette": "bbcd86ea4cf6f7355d56621bceb886c2f18e4c53283d3bab471e67e914911026",
+    "removedGroundRows": 3,
+    "previousPNG": "1fa7e1c88b99bbcb29827c464a0e93898da47581603bcabcecf0ab3f571889cc",
+    "detailedPNG": "d969755204e93e59bcc0b808f7543cccbed43e8216829489e5810c17f6e05fcd"
+  },
+  {
+    "category": "trade",
+    "level": 1,
+    "surfaceSilhouette": "01b4009ea1ffe63f63501c7aa11e585f2d9d7d20b8ff58c40ae246f79c73c3ec",
+    "removedGroundRows": 3,
+    "previousPNG": "63f7683ab172e2e366c7a0a10802f7d889d71791d87dd7791498f3852a9369f8",
+    "detailedPNG": "e2fa95d123f1fcee353aba867349149e0c18c9aff2a3f210e78fe17b5dc4cfcc"
+  },
+  {
+    "category": "trade",
+    "level": 2,
+    "surfaceSilhouette": "b6d95e7a7f031fb267b6f7a2b48617899bdab32cae9e67192b7eff8594033b63",
+    "removedGroundRows": 3,
+    "previousPNG": "91c46f4612d03a09a4b627cda31663b52031c79aad58ca3d1b4c2fa87b96632a",
+    "detailedPNG": "9a91814f18a076422097b2cae78de534565b87a0b938c06f437facf4f0249236"
+  },
+  {
+    "category": "trade",
+    "level": 3,
+    "surfaceSilhouette": "311d2f0226fd094df3964cbcb4cc7f1cccdf1449ab596dd5d69409ffd6582149",
+    "removedGroundRows": 3,
+    "previousPNG": "5c3964f0631a2b86c928b1fc6a965ec022d8bd911dfacd230fabe0257df9c418",
+    "detailedPNG": "d97a703762501bcf5da49901253f31384454179778bfc6921f68ad430d9f7933"
+  },
+  {
+    "category": "trade",
+    "level": 4,
+    "surfaceSilhouette": "a4b724913f1fab94a8f1fad08158848194ad82ad4a91222e1c675b4a2c9b1457",
+    "removedGroundRows": 3,
+    "previousPNG": "02f28608eade5280bf13e30d9a66f06c361bab70ad7c9dfc65d5cc1a59952156",
+    "detailedPNG": "2871563ade12a5f99205010c0d0d7c6c3a9a6661bd3f75b535b568c60c0575de"
+  },
+  {
+    "category": "trade",
+    "level": 5,
+    "surfaceSilhouette": "85cae84d17d89260d14c16a58b17c741b1e18d524baf01127b19686dcff08152",
+    "removedGroundRows": 3,
+    "previousPNG": "5afb31cd3eb48a124919e7bcb24938f4eab53af8e1909cb677f9c44478c988c9",
+    "detailedPNG": "d7659204e990a1d72cc7299f85b05d1e783b081810148a8c9a9694f60c1b33dc"
+  },
+  {
+    "category": "trade",
+    "level": 6,
+    "surfaceSilhouette": "83979614b9a545a5981eb6a66a2a95fedc7f29db283e88a7bea9ee0681c45cf6",
+    "removedGroundRows": 3,
+    "previousPNG": "a9d8c4557563a5cea2d611bc61fd2b94d7f2a54cdf63a93d6286d022f08e04f9",
+    "detailedPNG": "c3719e7e523f8d53069dd7c2439d656f18016dcbc55ea1664636177f685b8556"
+  },
+  {
+    "category": "trade",
+    "level": 7,
+    "surfaceSilhouette": "e400c84f92ef7a71b098676857432fa9c31e54218d2751c64f7483241bdf6024",
+    "removedGroundRows": 3,
+    "previousPNG": "cce28568f5a4fa0418ef53a27cf0852d94ad11db8699db12990ebbe6e05375ee",
+    "detailedPNG": "2d1f7b3bd03a458e187ecb934318885a51f84b6c23409c65b85cc383276dadcb"
+  },
+  {
+    "category": "trade",
+    "level": 8,
+    "surfaceSilhouette": "84ffab7e48b60a800a213ae8ebcdf1caf01581f2938f314301c9f55a5641ab48",
+    "removedGroundRows": 3,
+    "previousPNG": "47838e497f53c35d862ca28ab482bde140e2fa5120841638378890a4b5ec133e",
+    "detailedPNG": "ad47918379707069e73d6ce1b6b69ef755bb848bb7926f4fd2355ce23ee3c013"
+  },
+  {
+    "category": "mystic",
+    "level": 1,
+    "surfaceSilhouette": "707a15ee540156829bed648cdbaae573cfcea45c1fbb3f07eb635ee6518f907f",
+    "removedGroundRows": 3,
+    "previousPNG": "c61aa9311a6fca7a847f13f0835d4b973a2136d0da9a8754c82b68cb023c4963",
+    "detailedPNG": "1f58ed4bc5f5d0c7076f499c8ab8a5f55678f6749e54852f8f2d963f3fcf004b"
+  },
+  {
+    "category": "mystic",
+    "level": 2,
+    "surfaceSilhouette": "373a9891abb92242860ee31c3e41424448a0b5f3ca3f576fec74ece1244a89b6",
+    "removedGroundRows": 3,
+    "previousPNG": "bdb3dce06b4f1a70c4f8c46e58525c5d9616465b03bc03afbf6b97d12bf46e6f",
+    "detailedPNG": "36494c06d18ec333eece2168497290a1789f0cbb682badf89c4fb871599009e6"
+  },
+  {
+    "category": "mystic",
+    "level": 3,
+    "surfaceSilhouette": "e12a51e824298ad269becac7e5e0c041dbf7cce91c796a1496096c37999e6653",
+    "removedGroundRows": 3,
+    "previousPNG": "38e61ade81ad3161f7f3e9e1120c823b8e5f49d35cde01312feae306f770689c",
+    "detailedPNG": "c346d0a90c26ca28879bbcb01602c8064e3270fb1968f3470cca482de43e4773"
+  },
+  {
+    "category": "mystic",
+    "level": 4,
+    "surfaceSilhouette": "b212951e6a0fc2a21dbc8583c40297a20d1ed8b7dee4e5e91db41c50d8618879",
+    "removedGroundRows": 3,
+    "previousPNG": "ddd5cc20f38937389582fcb48545c6773674f06bf2a11a8c51781038460da9ca",
+    "detailedPNG": "c27c8a01e186a3c631b0e754c9eaa7a47b0bc39bc2a79e77a09ae1e919304d4e"
+  },
+  {
+    "category": "mystic",
+    "level": 5,
+    "surfaceSilhouette": "cf621a6584a2bd3ba800ecdc54fc02d08ee1408c55dcfdcf72299c2b4796d9d1",
+    "removedGroundRows": 3,
+    "previousPNG": "2d2bf51e4f1e58802054228c1b0153688315d22dfe64bab99eddfd8480b46a9d",
+    "detailedPNG": "e18e7aff0cb8c744931951b1125d86390111fc0b84ce2c4c06c39487708119dc"
+  },
+  {
+    "category": "mystic",
+    "level": 6,
+    "surfaceSilhouette": "86eded9ed439aa3c437d9ec1ed305dceef6ab5a0de22d1ccbd3ef4e07254c317",
+    "removedGroundRows": 3,
+    "previousPNG": "2b34514074361ba3e9d49f53fa23be6fd49c3206956e1007766dfa059b3035e0",
+    "detailedPNG": "5086fec445a47d5ae95a8f5d9793ca5e34ea4b5bf2723c86dfcfac1e261e4024"
+  },
+  {
+    "category": "mystic",
+    "level": 7,
+    "surfaceSilhouette": "b41c8e0b03438e85fba60819c318633a3075317706eefbe1078741acd21e6a07",
+    "removedGroundRows": 3,
+    "previousPNG": "732c9094a0f2e1afc1b8b8c96e953b98383827979e7b6cf03d429cde9a6b560d",
+    "detailedPNG": "168bfa5422153ecade580fd9da530a689d31eafe30d7bd9e208fec6a02e25a93"
+  },
+  {
+    "category": "mystic",
+    "level": 8,
+    "surfaceSilhouette": "6f1ebe71090a3d1db1212e05b50e3c3517153a6400554ce4a2d6b2a264fb99a1",
+    "removedGroundRows": 3,
+    "previousPNG": "ae3dcee3ba82522a78d7d3407efb1ac669233a16552b77da380f1f7b6f1e84f9",
+    "detailedPNG": "4ab8369965895b35901541cf603f7b20744f2da672f5932303b5be3c38c01ebd"
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "variant": 0,
+    "tall": false,
+    "name": "woodland cottage",
+    "width": 24,
+    "height": 18
+  },
+  {
+    "variant": 0,
+    "tall": true,
+    "name": "woodland cottage",
+    "width": 24,
+    "height": 29
+  },
+  {
+    "variant": 1,
+    "tall": false,
+    "name": "steep attic house",
+    "width": 26,
+    "height": 24
+  },
+  {
+    "variant": 1,
+    "tall": true,
+    "name": "steep attic house",
+    "width": 26,
+    "height": 36
+  },
+  {
+    "variant": 2,
+    "tall": false,
+    "name": "long-roof house",
+    "width": 28,
+    "height": 20
+  },
+  {
+    "variant": 2,
+    "tall": true,
+    "name": "long-roof house",
+    "width": 28,
+    "height": 30
+  },
+  {
+    "variant": 3,
+    "tall": false,
+    "name": "saltbox house",
+    "width": 30,
+    "height": 24
+  },
+  {
+    "variant": 3,
+    "tall": true,
+    "name": "saltbox house",
+    "width": 30,
+    "height": 34
+  },
+  {
+    "variant": 4,
+    "tall": false,
+    "name": "stone cottage",
+    "width": 24,
+    "height": 23
+  },
+  {
+    "variant": 4,
+    "tall": true,
+    "name": "stone cottage",
+    "width": 24,
+    "height": 33
+  },
+  {
+    "variant": 5,
+    "tall": false,
+    "name": "twin-gable house",
+    "width": 32,
+    "height": 24
+  },
+  {
+    "variant": 5,
+    "tall": true,
+    "name": "twin-gable house",
+    "width": 32,
+    "height": 36
+  },
+  {
+    "variant": 6,
+    "tall": false,
+    "name": "log dwelling",
+    "width": 28,
+    "height": 21
+  },
+  {
+    "variant": 6,
+    "tall": true,
+    "name": "log dwelling",
+    "width": 28,
+    "height": 31
+  },
+  {
+    "variant": 7,
+    "tall": false,
+    "name": "mansard house",
+    "width": 26,
+    "height": 25
+  },
+  {
+    "variant": 7,
+    "tall": true,
+    "name": "mansard house",
+    "width": 26,
+    "height": 37
+  }
+]

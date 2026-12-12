@@ -1,0 +1,22 @@
+{
+  "coreTests": 291,
+  "appTests": 26,
+  "totalTests": 317,
+  "activePNGsValidated": 120,
+  "bundledPNGsMatched": 290,
+  "houseFamilies": 8,
+  "distinctHousePNGs": 16,
+  "maximumBuildingsAtSameX": 2,
+  "flatBaselineVerified": true,
+  "grovesOutsideTownVerified": true,
+  "codesignVerified": true,
+  "nativePreviewPID": 76504,
+  "nativePreviewOnScreenWindows": 1,
+  "galleryValidation": "local links and JavaScript syntax; browser button interaction not tested",
+  "snapshots": {
+    "app-level8.png": "ab3f2e88f59d2fa88e3d99c3c4ed4d7b453c52fff064ca2961a9ec8110878055",
+    "app-day.png": "c1976d84df5f739ccc6d762176351693bf46f73ebbf3e93790dee688a287aa06",
+    "app-night.png": "369cd7295241750e5de0a796c530dd71a942402ab332296f05f0c585d7bf1e92",
+    "app-level1.png": "0aaec147cbd7df6c22fc87a31bcc9ca6f694e820c632c0604fa69bf424ae9f3a"
+  }
+}

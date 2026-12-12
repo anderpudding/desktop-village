@@ -1,0 +1,34 @@
+{
+  "frames" : 224,
+  "home" : {
+    "complete" : true,
+    "doorX" : 242,
+    "entranceID" : 5,
+    "frames" : 57,
+    "phases" : [
+      "approaching",
+      "entering",
+      "exiting",
+      "inside",
+      "leaving"
+    ],
+    "residentID" : 12
+  },
+  "research" : {
+    "complete" : true,
+    "doorX" : 140,
+    "entranceID" : 2,
+    "frames" : 53,
+    "phases" : [
+      "approaching",
+      "entering",
+      "exiting",
+      "inside",
+      "leaving"
+    ],
+    "residentID" : 1
+  },
+  "seconds" : 56,
+  "seed" : 17,
+  "sky" : "night"
+}

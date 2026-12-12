@@ -1,0 +1,59 @@
+{
+  "home" : {
+    "distinctDecodedFrames" : 136,
+    "frameDelayMs" : 250,
+    "frames" : 146,
+    "height" : 384,
+    "seconds" : 36.5,
+    "width" : 576
+  },
+  "home-fall" : {
+    "distinctDecodedFrames" : 27,
+    "frameDelayMs" : 250,
+    "frames" : 27,
+    "height" : 384,
+    "seconds" : 6.75,
+    "width" : 576
+  },
+  "home-rise" : {
+    "distinctDecodedFrames" : 28,
+    "frameDelayMs" : 250,
+    "frames" : 28,
+    "height" : 384,
+    "seconds" : 7,
+    "width" : 576
+  },
+  "research" : {
+    "distinctDecodedFrames" : 58,
+    "frameDelayMs" : 250,
+    "frames" : 63,
+    "height" : 384,
+    "seconds" : 15.75,
+    "width" : 576
+  },
+  "research-fall" : {
+    "distinctDecodedFrames" : 27,
+    "frameDelayMs" : 250,
+    "frames" : 27,
+    "height" : 384,
+    "seconds" : 6.75,
+    "width" : 576
+  },
+  "research-rise" : {
+    "distinctDecodedFrames" : 23,
+    "frameDelayMs" : 250,
+    "frames" : 28,
+    "height" : 384,
+    "seconds" : 7,
+    "width" : 576
+  },
+  "soilStripUnchanged" : true,
+  "village" : {
+    "distinctDecodedFrames" : 96,
+    "frameDelayMs" : 250,
+    "frames" : 96,
+    "height" : 800,
+    "seconds" : 24,
+    "width" : 1280
+  }
+}

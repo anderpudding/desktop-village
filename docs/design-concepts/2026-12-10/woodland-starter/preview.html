@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숲속 연구 마을 · 첫 스프라이트</title>
+<style>
+:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,sans-serif;background:#171f23;color:#ead0a4}*{box-sizing:border-box}body{margin:0}main{max-width:1280px;margin:auto;padding:40px 28px}h1{font-family:ui-serif,Georgia,serif;font-size:36px;font-weight:500;margin:12px 0}p{color:#abb6ad;line-height:1.7}.eyebrow{font-size:12px;letter-spacing:3px;color:#adb96b}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}button{font:inherit;border:1px solid #536a46;border-radius:6px;padding:9px 16px;background:#25332e;color:#ead0a4;cursor:pointer}button[aria-pressed=true]{background:#adb96b;color:#171f23}.viewport{overflow:auto;border:1px solid #344c40;border-radius:12px}.stage{min-width:600px;min-height:510px;background-color:#273638;background-image:linear-gradient(45deg,#304043 25%,transparent 25%),linear-gradient(-45deg,#304043 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#304043 75%),linear-gradient(-45deg,transparent 75%,#304043 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;display:flex;gap:40px;align-items:flex-end;padding:36px;width:max-content;min-width:100%}.stage.light{background:#d5c7ae}.stage.dark{background:#202334}.item{flex:none;display:flex;flex-direction:column;align-items:center;gap:20px}.item img{image-rendering:pixelated;image-rendering:crisp-edges;display:block;max-width:none}.caption{color:#d7dbcc;text-align:center;font-size:13px;line-height:1.8;background:#202b29;padding:8px 12px;border-radius:4px;min-width:90px}.caption small{font-variant-numeric:tabular-nums;color:#adb96b}.scene{max-width:100%;image-rendering:pixelated;display:block;margin:28px 0;border-radius:8px}.note{font-size:13px}a{color:#adb96b}footer{margin-top:36px;border-top:1px solid #344c40;padding-top:20px}
+</style>
+<main>
+<div class="eyebrow">DESKTOP VILLAGE / WOODLAND</div>
+<h1>작은 픽셀로 옮긴 숲속 연구 마을</h1>
+<p>4단계 회관과 신비 연구동, 집 한 채, 주민 한 명. 같은 배율에서 실루엣과 상대 크기를 비교하세요.</p>
+<nav aria-label="픽셀 배율"><button data-scale="1" aria-pressed="false">1배</button><button data-scale="3" aria-pressed="false">3배</button><button data-scale="4" aria-pressed="true">4배</button><button data-scale="8" aria-pressed="false">8배</button></nav>
+<nav aria-label="검수 배경"><button data-bg="" aria-pressed="true">투명도 확인</button><button data-bg="light" aria-pressed="false">밝은 배경</button><button data-bg="dark" aria-pressed="false">어두운 배경</button><button id="motion" aria-pressed="true">걷기 켜짐</button></nav>
+<div class="viewport"><div class="stage" id="stage">
+<div class="item"><img width="408" height="416" data-w="102" data-h="104" src="../../../../Resources/Art/meadow/landmarks/landmark_base_mystic_4.png" alt="이끼 지붕과 유리 등탑이 있는 목조 회관"><div class="caption">대표 건물<small><br>102 × 104 px</small></div></div>
+<div class="item"><img width="192" height="224" data-w="48" data-h="56" src="../../../../Resources/Art/meadow/buildings/building_mystic_4.png" alt="자두색 돔과 망원경이 있는 신비 연구동"><div class="caption">신비 연구동<small><br>48 × 56 px</small></div></div>
+<div class="item"><img width="56" height="88" data-w="14" data-h="22" src="../../../../Resources/Art/meadow/houses/house_0_tall.png" alt="작은 이끼 지붕 집"><div class="caption">집<small><br>14 × 22 px</small></div></div>
+<div class="item"><img id="person" width="20" height="36" data-w="5" data-h="9" src="../../../../Resources/Art/meadow/actors/villager_0_0.png" alt="이끼색 모자와 목도리를 한 오른쪽을 보는 주민"><div class="caption">주민<small><br>5 × 9 px / 2 frames</small></div></div>
+</div></div>
+<p class="note">배경을 바꿔도 스프라이트 색은 그대로예요. 이 버튼은 앱의 낮밤 조명을 흉내 내지 않습니다. 확대는 정수 배율이며, 주민의 걷기는 200ms 간격으로 두 PNG를 교대합니다.</p>
+<img class="scene" src="baseline-3x.png" alt="전체를 동일한 3배로 배치한 크기 비교">
+<footer><a href="README.md">제작 설명</a> · <a href="validation.json">검증 결과</a> · <a href="palette.json">팔레트</a> · <a href="in-app/sunset.png">실제 마을 화면</a><p class="note">원본은 투명 sRGB PNG입니다. 새 아트는 앱에 연결했으며 아직 없는 단계와 변형은 임시 아트를 사용합니다.</p></footer>
+</main>
+<script>
+const sprites=[...document.querySelectorAll('[data-w]')];
+document.querySelectorAll('[data-scale]').forEach(button=>button.onclick=()=>{const scale=Number(button.dataset.scale);sprites.forEach(img=>{img.width=Number(img.dataset.w)*scale;img.height=Number(img.dataset.h)*scale});document.querySelectorAll('[data-scale]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))});
+document.querySelectorAll('[data-bg]').forEach(button=>button.onclick=()=>{document.getElementById('stage').className='stage '+button.dataset.bg;document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))});
+const person=document.getElementById('person'),motion=document.getElementById('motion');
+const frames=[0,1].map(n=>{const image=new Image();image.src='../../../../Resources/Art/meadow/actors/villager_0_'+n+'.png';return image});
+let frame=0,walking=true;
+motion.onclick=()=>{walking=!walking;motion.setAttribute('aria-pressed',String(walking));motion.textContent='걷기 '+(walking?'켜짐':'꺼짐');if(!walking){frame=0;person.src=frames[0].src}};
+setInterval(()=>{if(walking&&!document.hidden){frame=1-frame;person.src=frames[frame].src}},200);
+</script>
+</html>

@@ -1,0 +1,113 @@
+{
+  "coreTests": 292,
+  "appTests": 55,
+  "totalTests": 347,
+  "nightOnly": true,
+  "woodlandEdgesOnly": true,
+  "maximumFireflies": 5,
+  "pulsePeriodRangeSeconds": [
+    12,
+    20
+  ],
+  "horizontalDriftPeriodRangeSeconds": [
+    24,
+    38
+  ],
+  "verticalDriftPeriodRangeSeconds": [
+    30,
+    44
+  ],
+  "maximumDriftLogicalPx": {
+    "horizontal": 2,
+    "vertical": 1
+  },
+  "maximumGlowHeightAboveGroundLogicalPx": 18,
+  "glowDimensions": [
+    3,
+    3
+  ],
+  "sharedGlowFrames": 17,
+  "maximumCoreOpacity": 0.28,
+  "maximumAdjacentHaloOpacity": 0.035,
+  "checkedLogicalWidths": [
+    427,
+    640,
+    1200
+  ],
+  "checkedTownStages": [
+    1,
+    4,
+    8
+  ],
+  "flightSamplesThroughSeconds": 150,
+  "deterministicPopulationAndIndependentPhasesVerified": true,
+  "entireGlowStaysInsideForest": true,
+  "actualBuildingPlotsAvoided": true,
+  "foregroundOcclusionVerified": true,
+  "cachedImagesShared": true,
+  "newTimers": 0,
+  "maximumAmbientUpdatesPerSecond": 4,
+  "existingReduceMotionAndHiddenDisplayPolicyPreserved": true,
+  "currentFrameUsedForWallpaper": true,
+  "bundledPNGsMatched": 290,
+  "newAppAssetPNGs": 0,
+  "codesignVerified": true,
+  "previewPID": 90121,
+  "previewSky": "night",
+  "previewOnScreenWindows": 1,
+  "sample": {
+    "distinctDecodedFrames": 48,
+    "frameDelayMs": 250,
+    "frames": 48,
+    "height": 800,
+    "seconds": 12,
+    "skyChanged": true,
+    "soilStripUnchanged": true,
+    "width": 1280,
+    "renderer": "final packaged native VillageView; Reduce Motion overridden only during export",
+    "gifLoops": true
+  },
+  "nativeAndEncodedGlowPixels": {
+    "sampledGlowCores": [
+      {
+        "gifRGB": [
+          72,
+          86,
+          77
+        ],
+        "maximumQuantizationDelta": 5,
+        "nativeRGB": [
+          67,
+          85,
+          73
+        ],
+        "x": 98,
+        "y": 752
+      },
+      {
+        "gifRGB": [
+          72,
+          86,
+          77
+        ],
+        "maximumQuantizationDelta": 12,
+        "nativeRGB": [
+          84,
+          84,
+          77
+        ],
+        "x": 1222,
+        "y": 754
+      }
+    ]
+  },
+  "galleryValidation": "local paths and JavaScript syntax; browser controls not exercised",
+  "knownBuildWarning": "Existing ResearchArtStudy non-Sendable capture in development art-cycle timer, AppDelegate.swift:217",
+  "artifacts": {
+    "ambient.gif": "182fb194a10c73341b8781d82f8a086e79fd864f9d8ec95e539191656eed43c9",
+    "day.png": "37bc11a921abdc54c6280d6595a22683a09ff375cd2fcc9d884a3bf79d265592",
+    "end.png": "bc62dac9d54d13c766678733c397eeee470a4ba99bb472bf32dcaafbe902a1d7",
+    "level1.png": "e3770cc4fb9ad21716d98e739fc3c01980f89537e98ba8cad744b17e00514cd3",
+    "start.png": "53ad4c7e8fbe07a9606ca386351e7b60415cd2dda428619a298a1173d282d436"
+  }
+}

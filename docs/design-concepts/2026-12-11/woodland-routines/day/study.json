@@ -1,0 +1,19 @@
+{
+  "frameDelayMs" : 250,
+  "homeResidentSeconds" : 9.75,
+  "homeVisits" : 2,
+  "meanResidentsAtHome" : 0.081250000000000003,
+  "meanResidentsInResearch" : 0.43125000000000002,
+  "meanVisible" : 17.481249999999999,
+  "minimumOutside" : 16,
+  "minimumVisible" : 17,
+  "observationSeconds" : 120,
+  "population" : 18,
+  "recordedFrames" : 96,
+  "recordingSeconds" : 24,
+  "recordingStartsAt" : 60,
+  "researchResidentSeconds" : 51.75,
+  "researchVisits" : 5,
+  "seed" : 17,
+  "sky" : "day"
+}

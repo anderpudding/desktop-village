@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-10",
+  "research_png_count": 48,
+  "neutral_support_halls": 8,
+  "total_bundled_png_count": 60,
+  "bundle_bytes_match": true,
+  "approved_level4_unchanged": true,
+  "original_starter_unchanged": true,
+  "tests": {
+    "core": 291,
+    "art": 15,
+    "total": 306,
+    "result": "passed"
+  },
+  "codesign_verify": "passed",
+  "cycle_seconds": 5,
+  "cycle_range": [
+    1,
+    8
+  ],
+  "live_preview": {
+    "running": true,
+    "on_screen_windows": 1,
+    "pid": 60510
+  },
+  "observed_cycle": {
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "ordered_transitions_valid": true,
+    "events": 24,
+    "interval_seconds": [
+      4.991,
+      5.01
+    ]
+  },
+  "gallery": {
+    "static_catalog_and_paths": "passed",
+    "javascript_syntax": "passed",
+    "browser_ui": "not verified: browser policy blocks file URLs"
+  }
+}

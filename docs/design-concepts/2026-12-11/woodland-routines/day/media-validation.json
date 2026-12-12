@@ -1,0 +1,19 @@
+{
+  "soilStripUnchanged" : true,
+  "street" : {
+    "distinctDecodedFrames" : 96,
+    "frameDelayMs" : 250,
+    "frames" : 96,
+    "height" : 200,
+    "seconds" : 24,
+    "width" : 1280
+  },
+  "village" : {
+    "distinctDecodedFrames" : 96,
+    "frameDelayMs" : 250,
+    "frames" : 96,
+    "height" : 800,
+    "seconds" : 24,
+    "width" : 1280
+  }
+}

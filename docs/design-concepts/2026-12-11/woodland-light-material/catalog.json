@@ -1,0 +1,338 @@
+[
+  {
+    "category": "art",
+    "level": 1,
+    "width": 14,
+    "height": 10,
+    "colors": 7
+  },
+  {
+    "category": "art",
+    "level": 2,
+    "width": 22,
+    "height": 16,
+    "colors": 20
+  },
+  {
+    "category": "art",
+    "level": 3,
+    "width": 26,
+    "height": 20,
+    "colors": 20
+  },
+  {
+    "category": "art",
+    "level": 4,
+    "width": 30,
+    "height": 24,
+    "colors": 21
+  },
+  {
+    "category": "art",
+    "level": 5,
+    "width": 32,
+    "height": 29,
+    "colors": 20
+  },
+  {
+    "category": "art",
+    "level": 6,
+    "width": 34,
+    "height": 32,
+    "colors": 19
+  },
+  {
+    "category": "art",
+    "level": 7,
+    "width": 36,
+    "height": 35,
+    "colors": 19
+  },
+  {
+    "category": "art",
+    "level": 8,
+    "width": 38,
+    "height": 38,
+    "colors": 18
+  },
+  {
+    "category": "history",
+    "level": 1,
+    "width": 14,
+    "height": 10,
+    "colors": 5
+  },
+  {
+    "category": "history",
+    "level": 2,
+    "width": 22,
+    "height": 16,
+    "colors": 13
+  },
+  {
+    "category": "history",
+    "level": 3,
+    "width": 23,
+    "height": 21,
+    "colors": 15
+  },
+  {
+    "category": "history",
+    "level": 4,
+    "width": 27,
+    "height": 26,
+    "colors": 16
+  },
+  {
+    "category": "history",
+    "level": 5,
+    "width": 30,
+    "height": 30,
+    "colors": 19
+  },
+  {
+    "category": "history",
+    "level": 6,
+    "width": 32,
+    "height": 34,
+    "colors": 19
+  },
+  {
+    "category": "history",
+    "level": 7,
+    "width": 34,
+    "height": 38,
+    "colors": 19
+  },
+  {
+    "category": "history",
+    "level": 8,
+    "width": 36,
+    "height": 42,
+    "colors": 19
+  },
+  {
+    "category": "music",
+    "level": 1,
+    "width": 14,
+    "height": 10,
+    "colors": 6
+  },
+  {
+    "category": "music",
+    "level": 2,
+    "width": 21,
+    "height": 16,
+    "colors": 10
+  },
+  {
+    "category": "music",
+    "level": 3,
+    "width": 25,
+    "height": 20,
+    "colors": 9
+  },
+  {
+    "category": "music",
+    "level": 4,
+    "width": 29,
+    "height": 24,
+    "colors": 10
+  },
+  {
+    "category": "music",
+    "level": 5,
+    "width": 31,
+    "height": 27,
+    "colors": 10
+  },
+  {
+    "category": "music",
+    "level": 6,
+    "width": 33,
+    "height": 30,
+    "colors": 10
+  },
+  {
+    "category": "music",
+    "level": 7,
+    "width": 35,
+    "height": 33,
+    "colors": 10
+  },
+  {
+    "category": "music",
+    "level": 8,
+    "width": 37,
+    "height": 36,
+    "colors": 10
+  },
+  {
+    "category": "tech",
+    "level": 1,
+    "width": 15,
+    "height": 11,
+    "colors": 8
+  },
+  {
+    "category": "tech",
+    "level": 2,
+    "width": 23,
+    "height": 18,
+    "colors": 14
+  },
+  {
+    "category": "tech",
+    "level": 3,
+    "width": 27,
+    "height": 22,
+    "colors": 17
+  },
+  {
+    "category": "tech",
+    "level": 4,
+    "width": 29,
+    "height": 26,
+    "colors": 20
+  },
+  {
+    "category": "tech",
+    "level": 5,
+    "width": 31,
+    "height": 29,
+    "colors": 20
+  },
+  {
+    "category": "tech",
+    "level": 6,
+    "width": 34,
+    "height": 32,
+    "colors": 20
+  },
+  {
+    "category": "tech",
+    "level": 7,
+    "width": 36,
+    "height": 36,
+    "colors": 20
+  },
+  {
+    "category": "tech",
+    "level": 8,
+    "width": 38,
+    "height": 40,
+    "colors": 20
+  },
+  {
+    "category": "trade",
+    "level": 1,
+    "width": 17,
+    "height": 10,
+    "colors": 6
+  },
+  {
+    "category": "trade",
+    "level": 2,
+    "width": 24,
+    "height": 14,
+    "colors": 12
+  },
+  {
+    "category": "trade",
+    "level": 3,
+    "width": 28,
+    "height": 18,
+    "colors": 15
+  },
+  {
+    "category": "trade",
+    "level": 4,
+    "width": 30,
+    "height": 22,
+    "colors": 14
+  },
+  {
+    "category": "trade",
+    "level": 5,
+    "width": 32,
+    "height": 24,
+    "colors": 17
+  },
+  {
+    "category": "trade",
+    "level": 6,
+    "width": 34,
+    "height": 27,
+    "colors": 17
+  },
+  {
+    "category": "trade",
+    "level": 7,
+    "width": 36,
+    "height": 29,
+    "colors": 17
+  },
+  {
+    "category": "trade",
+    "level": 8,
+    "width": 38,
+    "height": 32,
+    "colors": 17
+  },
+  {
+    "category": "mystic",
+    "level": 1,
+    "width": 16,
+    "height": 14,
+    "colors": 12
+  },
+  {
+    "category": "mystic",
+    "level": 2,
+    "width": 21,
+    "height": 21,
+    "colors": 11
+  },
+  {
+    "category": "mystic",
+    "level": 3,
+    "width": 25,
+    "height": 27,
+    "colors": 12
+  },
+  {
+    "category": "mystic",
+    "level": 4,
+    "width": 30,
+    "height": 33,
+    "colors": 12
+  },
+  {
+    "category": "mystic",
+    "level": 5,
+    "width": 32,
+    "height": 38,
+    "colors": 12
+  },
+  {
+    "category": "mystic",
+    "level": 6,
+    "width": 34,
+    "height": 43,
+    "colors": 11
+  },
+  {
+    "category": "mystic",
+    "level": 7,
+    "width": 36,
+    "height": 47,
+    "colors": 11
+  },
+  {
+    "category": "mystic",
+    "level": 8,
+    "width": 38,
+    "height": 51,
+    "colors": 11
+  }
+]

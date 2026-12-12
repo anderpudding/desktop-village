@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마을의 빛과 재질</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e5e1da;color:#383e42;font:17px/1.8 ui-sans-serif,system-ui,sans-serif}main{max-width:1340px;margin:auto;padding:56px 28px}h1{font:500 clamp(32px,5vw,58px)/1.3 ui-serif,Georgia,serif;margin:14px 0 24px}h2{font-size:24px;font-weight:500;margin:42px 0 14px}p{max-width:880px;color:#60676a}small{letter-spacing:.12em;color:#737b77}img{display:block;width:100%;image-rendering:pixelated}figure{margin:24px 0}figcaption{font-size:14px;color:#747c79;margin-top:9px}nav{display:flex;gap:9px;flex-wrap:wrap}button{font:inherit;padding:7px 17px;background:transparent;color:#476253;border:1px solid #8c9b8c;cursor:pointer;border-radius:3px}button[aria-pressed=true]{background:#526c5d;color:#fff}a{color:#476253;text-underline-offset:4px}.note{border-left:3px solid #9aa58f;padding:6px 18px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pair figure{min-width:0}.detail{height:360px;overflow:hidden;position:relative;background:#aabcb9}.detail img{position:absolute;top:-1240px;left:calc(50% - 1280px);width:2560px;max-width:none}footer{border-top:1px solid #aeb8af;margin-top:45px;padding-top:20px;font-size:14px}@media(max-width:700px){.pair{grid-template-columns:1fr}}
+</style><main><small>ACTUAL APP / MATERIAL · SOFT WINDOW LIGHT</small>
+<h1>같은 마을, 조금 더 깊어진 표면과 빛.</h1>
+<p>지붕의 결, 목재와 돌의 이음새, 창틀의 깊이를 다듬었습니다. 밤에는 따뜻한 창문의 빛이 주변 벽과 얕은 풀밭에 부드럽게 닿습니다. 넓은 하늘과 낮은 지면, 서로 다른 건물의 지붕선은 그대로입니다.</p>
+<nav aria-label="시간대"><button data-phase="night" aria-pressed="true">밤</button><button data-phase="day" aria-pressed="false">낮</button></nav>
+<nav aria-label="전후 비교" style="margin-top:10px"><button data-version="after" aria-pressed="true">수정 후</button><button data-version="before" aria-pressed="false">수정 전</button><button id="play" aria-pressed="false">움직임 재생</button></nav>
+<figure><img id="main-scene" src="after-night/start.png" alt="조명과 건물 재질을 다듬은 실제 앱 밤 화면"><figcaption id="caption">밤 · 수정 후 · 실제 앱 렌더</figcaption></figure>
+<h2>같은 건물 가까이에서</h2>
+<div class="pair"><figure><div class="detail"><img id="before-detail" src="before-night/start.png" alt="수정 전 마을 중심부 2배 확대"></div><figcaption>수정 전 · 실제 화면 2배 확대</figcaption></figure><figure><div class="detail"><img id="after-detail" src="after-night/start.png" alt="수정 후 마을 중심부 2배 확대"></div><figcaption>수정 후 · 실제 화면 2배 확대</figcaption></figure></div>
+<p class="note">건물 크기와 투명 영역, 발광 픽셀은 모두 같습니다. 밤 조명은 재질과 건물의 가림 관계를 따라 계산하며, 공중 후광을 줄여 건물 표면이 더 선명하게 읽히도록 했습니다.</p>
+<h2>주택의 재질 디테일</h2><figure><img src="houses-4x.png" alt="지붕과 목재 결, 석조와 창틀을 다듬은 16종 주택 4배 시트"><figcaption>기존 8개 계열 × 2높이 · 같은 픽셀 규격의 재질 보강</figcaption></figure>
+<footer><a href="README.md">변경과 검증 기록</a> · <a href="DECISIONS.md">pixelcore 설계 분해</a> · <a href="geometry-preservation.json">형태·발광 보존</a> · <a href="integration.json">앱 연결 기록</a> · <a href="after-sunset.png">노을</a> · <a href="after-level1.png">초기 마을</a></footer>
+</main><script>
+let phase='night',version='after',playing=false;
+const file=v=>`${v}-${phase}/${playing?'ambient.gif':'start.png'}`;
+function update(){document.getElementById('main-scene').src=file(version);document.getElementById('before-detail').src=file('before');document.getElementById('after-detail').src=file('after');document.getElementById('caption').textContent=(phase==='night'?'밤':'낮')+' · '+(version==='after'?'수정 후':'수정 전')+' · 실제 앱 렌더';document.querySelectorAll('[data-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.phase===phase)));document.querySelectorAll('[data-version]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.version===version)));const b=document.getElementById('play');b.textContent=playing?'움직임 멈추기':'움직임 재생';b.setAttribute('aria-pressed',String(playing));}
+document.querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click',()=>{phase=b.dataset.phase;update();}));
+document.querySelectorAll('[data-version]').forEach(b=>b.addEventListener('click',()=>{version=b.dataset.version;update();}));
+document.getElementById('play').addEventListener('click',()=>{playing=!playing;update();});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',event=>{if(event.matches){playing=false;update();}});
+</script></html>
