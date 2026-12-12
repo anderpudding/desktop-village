@@ -11,9 +11,9 @@ public enum FramePolicy {
         lowPowerMode || onBattery ? reducedFPS : fullFPS
     }
 
-    /// Without a village nothing in the scene moves.
-    public static func shouldRun(visible: Bool, displayAsleep: Bool, hasVillage: Bool) -> Bool {
-        visible && !displayAsleep && hasVillage
+    /// Scenery-only screens may also have drifting clouds. Hidden screens still stop.
+    public static func shouldRun(visible: Bool, displayAsleep: Bool, hasVillage: Bool, hasAmbientMotion: Bool = false) -> Bool {
+        visible && !displayAsleep && (hasVillage || hasAmbientMotion)
     }
 
     /// Seconds to advance the scene by; a pause, sleep or stall never becomes one huge step.

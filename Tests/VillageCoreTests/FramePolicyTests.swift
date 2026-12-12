@@ -23,6 +23,12 @@ import Foundation
         #expect(!FramePolicy.shouldRun(visible: true, displayAsleep: false, hasVillage: false))
     }
 
+    @Test func animatedSceneryRunsOnlyWhenVisibleAndAwake() {
+        #expect(FramePolicy.shouldRun(visible:true,displayAsleep:false,hasVillage:false,hasAmbientMotion:true))
+        #expect(!FramePolicy.shouldRun(visible:false,displayAsleep:false,hasVillage:false,hasAmbientMotion:true))
+        #expect(!FramePolicy.shouldRun(visible:true,displayAsleep:true,hasVillage:false,hasAmbientMotion:true))
+    }
+
     @Test func dtIsClamped() {
         #expect(FramePolicy.clampedDT(1.0 / 30) == 1.0 / 30)
         #expect(FramePolicy.clampedDT(0.1) == 0.1)

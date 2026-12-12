@@ -26,13 +26,14 @@ public protocol ArtMetrics {
 }
 
 public enum VillageLayout {
+    public static let houseVariantCount = 8
     static let plazaMargin = 6
     static let sceneMargin = 4
     static let gap = 4, narrowGap = 2
 
     /// Houses by level 1...8 (out-of-range levels clamp).
     public static func houseCount(level: Int) -> Int {
-        [1, 2, 4, 6, 8, 10, 12, 14][clampLevel(level) - 1]
+        [3, 5, 8, 12, 18, 24, 32, 40][clampLevel(level) - 1]
     }
 
     public static func villagerCount(level: Int) -> Int {
@@ -57,7 +58,7 @@ public enum VillageLayout {
     /// the best ones first; trees stand at the extreme ends.
     ///
     /// Where space is short, the gaps become narrower; then the trees go, then the relics from the least precious
-    /// on, but for one on each side. The houses are only as many as there will be room for later, when everything
+    /// on. Dense late stages may use the entire frontage for buildings. The houses are only as many as there will be room for later, when everything
     /// else has grown, so a growing village never loses any. The landmark and the buildings always stay.
     public static func compute(
         level: Int,
@@ -88,23 +89,31 @@ public enum VillageLayout {
         var right = withHouses(houses.right, between: buildings.right) + monuments.right + trees.right
 
         let landmarkWidth = width(.landmark)
-        let room = sideRoom(sceneWidth: sceneWidth, landmarkWidth: landmarkWidth)
+        let plaza = max(0, 7-level)
+        let room = sideRoom(sceneWidth: sceneWidth, landmarkWidth: landmarkWidth, plaza: plaza)
         func total(_ side: [PlacedKind], gap: Int) -> Int {
             side.reduce(0) { $0 + width($1) } + gap * max(0, side.count - 1)
         }
-        let gap = total(left, gap: Self.gap) <= room.left && total(right, gap: Self.gap) <= room.right ? Self.gap : narrowGap
+        let preferredGap = [4,4,3,2,1,1,0,0][level-1]
+        func residential(_ side: [PlacedKind]) -> [PlacedKind] {
+            side.filter { switch $0 { case .building,.house:return true;default:return false } }
+        }
+        // Housing gets the available street frontage; monuments and trees yield
+        // before we tighten an otherwise comfortable residential block.
+        let gap = total(residential(left),gap:preferredGap) <= room.left
+            && total(residential(right),gap:preferredGap) <= room.right ? preferredGap : 0
         while total(left, gap: gap) > room.left, dropOne(from: &left) {}
         while total(right, gap: gap) > room.right, dropOne(from: &right) {}
 
         let landmarkX = sceneWidth / 2 - landmarkWidth / 2
         var items = [PlacedItem(kind: .landmark, x: landmarkX, width: landmarkWidth)]
-        var x = landmarkX - plazaMargin
+        var x = landmarkX - plaza
         for kind in left {
             x -= width(kind)
             items.append(PlacedItem(kind: kind, x: x, width: width(kind)))
             x -= gap
         }
-        x = landmarkX + landmarkWidth + plazaMargin
+        x = landmarkX + landmarkWidth + plaza
         for kind in right {
             items.append(PlacedItem(kind: kind, x: x, width: width(kind)))
             x += width(kind) + gap
@@ -112,7 +121,16 @@ public enum VillageLayout {
         return items.sorted { $0.x < $1.x }
     }
 
-    private static func house(_ i: Int) -> PlacedKind { .house(variant: i % 3, tall: i % 4 >= 2) }
+    private static func house(_ i: Int) -> PlacedKind {
+        // Both alternating sides see all eight silhouettes and mixed heights.
+        // The next block flips storeys, so long streets do not repeat an eight-house strip.
+        let sequence: [(Int,Bool)] = [(0,false),(3,true),(5,true),(1,false),
+            (6,false),(4,false),(2,true),(7,true),(4,true),(0,true),
+            (7,false),(6,true),(1,true),(5,false),(3,false),(2,false)]
+        let style = sequence[i % sequence.count]
+        let tall = (i / sequence.count) % 2 == 0 ? style.1 : !style.1
+        return .house(variant:style.0,tall:tall)
+    }
 
     private static func alternating(_ kinds: [PlacedKind]) -> (left: [PlacedKind], right: [PlacedKind]) {
         (kinds.indices.filter { $0 % 2 == 0 }.map { kinds[$0] }, kinds.indices.filter { $0 % 2 == 1 }.map { kinds[$0] })
@@ -136,25 +154,30 @@ public enum VillageLayout {
     }
 
     /// How wide the things on each side of the landmark may be together.
-    private static func sideRoom(sceneWidth: Int, landmarkWidth: Int) -> (left: Int, right: Int) {
+    private static func sideRoom(sceneWidth: Int, landmarkWidth: Int, plaza: Int = plazaMargin) -> (left: Int, right: Int) {
         let x = sceneWidth / 2 - landmarkWidth / 2
-        return (x - plazaMargin - sceneMargin, sceneWidth - sceneMargin - plazaMargin - landmarkWidth - x)
+        return (x - plaza - sceneMargin, sceneWidth - sceneMargin - plaza - landmarkWidth - x)
     }
 
-    /// How many houses fit however big the landmark and the buildings become, next to one relic on each side.
+    /// Reserve housing against the finished dense street. Props yield space first;
+    /// the collection remains in the village even when a monument no longer fits.
     private static func houseRoom(sceneWidth: Int, landmark: LandmarkAppearance, metrics: ArtMetrics) -> Int {
         let all = Category.allCases
         func width(_ kind: PlacedKind) -> Int { max(0, metrics.width(of: kind, landmark: landmark)) }
         let landmarks = [landmark] + all.map { c in LandmarkAppearance(stage: 8, base: c, accents: all.filter { $0 != c }) }
         let room = sideRoom(sceneWidth: sceneWidth,
-                            landmarkWidth: landmarks.map { metrics.width(of: .landmark, landmark: $0) }.max()!)
+                            landmarkWidth: landmarks.map { metrics.width(of: .landmark, landmark: $0) }.max()!, plaza: 0)
         // At most three on a side: in the worst case, the widest ones.
-        let buildings = all.map { c in (1...8).map { width(.building(c, level: $0)) }.max()! }.sorted(by: >).prefix(3)
-        let relic = RelicCatalog.all.map { width(.relic(id: $0.id)) }.max()!
-        var left = min(room.left, room.right) - buildings.reduce(relic, +) - 3 * narrowGap
+        // Reserve against finished research art. A small current hall can trigger a
+        // wider fallback sprite for a future level that is not actually displayed yet.
+        let finished = LandmarkAppearance(stage: 8, base: landmark.base, accents: [])
+        let buildings = all.map { c in
+            (1...8).map { max(0, metrics.width(of: .building(c, level: $0), landmark: finished)) }.max()!
+        }.sorted(by: >).prefix(3)
+        var left = min(room.left, room.right) - buildings.reduce(0,+)
         var right = left
         for count in 0..<houseCount(level: 8) {
-            let needed = narrowGap + width(house(count))
+            let needed = width(house(count))
             if count % 2 == 0 { left -= needed } else { right -= needed }
             if min(left, right) < 0 { return count }
         }

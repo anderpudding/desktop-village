@@ -4,6 +4,35 @@ public enum SimEvent: Equatable, Sendable {
     case delivered(category: Category, count: Int, x: Double)
 }
 
+public enum VillagerPastime: Int, CaseIterable, Sendable {
+    case pause, lookAround, read, tend
+}
+
+public struct VillagerEncounter: Equatable, Sendable {
+    public let partnerID: Int
+    public let elapsed: Double
+    public let duration: Double
+    public let isInitiator: Bool
+}
+
+public struct TownEntrance: Equatable, Sendable {
+    public enum Kind: Equatable, Sendable { case home, research }
+    public let id: Int
+    public let x: Double
+    public let kind: Kind
+    public init(id: Int, x: Double, kind: Kind) { self.id=id;self.x=x;self.kind=kind }
+}
+
+public enum VisitPhase: String, CaseIterable, Sendable { case approaching, entering, inside, exiting, leaving }
+
+public struct VillagerVisit: Equatable, Sendable {
+    public let entranceID: Int
+    public let phase: VisitPhase
+    public let elapsed: Double
+    public var isVisible: Bool { phase != .inside && !(phase == .exiting && elapsed<0.15) }
+    public var opensDoor: Bool { phase == .entering || phase == .exiting || phase == .leaving }
+}
+
 public struct VillagerState: Equatable, Sendable {
     public let id: Int
     public let x: Double
@@ -11,6 +40,12 @@ public struct VillagerState: Equatable, Sendable {
     public let facing: Int
     public let carrying: Category?
     public let isWalking: Bool
+    public let carryingBundle: Bool
+    public let pastime: VillagerPastime
+    /// Start and end of a rest are neutral; the middle holds the activity.
+    public let pastimeProgress: Double
+    public let encounter: VillagerEncounter?
+    public let visit: VillagerVisit?
 }
 
 public struct FileState: Equatable, Sendable {
@@ -82,6 +117,26 @@ public struct TownSim: Sendable {
         var wait: Double
         var target: Double?
         var walking = false
+        var pastime = VillagerPastime.pause
+        var restDuration = 1.0
+        var socialCooldown = 0.0
+        var visitCooldown = 0.0
+        var visit: Visit?
+    }
+
+    private struct Visit: Sendable {
+        var entrance: TownEntrance
+        var phase = VisitPhase.approaching
+        var elapsed = 0.0
+        var indoors: Double
+        var exitFacing: Int
+    }
+
+    private struct Encounter: Sendable {
+        var first: Int, second: Int
+        var elapsed = 0.0
+        var duration: Double
+        func contains(_ id: Int) -> Bool { id == first || id == second }
     }
 
     private struct File: Sendable {
@@ -104,6 +159,37 @@ public struct TownSim: Sendable {
     private var items: [File] = []
     private var nextVillagerID = 0
     private var nextFileID = 0
+    private var encounter: Encounter?
+    private var encounterWait = 0.0
+    private var entrances: [TownEntrance] = []
+    private var visitWait = 8.0
+    private var routine = ResidentRoutine(sky:.day)
+    private var routineVisitIndex = 0
+
+    public var routinePhase: SkyPhase { routine.sky }
+
+    /// Only future visits adopt the new habits: do not wake or teleport current visitors.
+    public mutating func configureRoutine(sky: SkyPhase) {
+        guard sky != routine.sky else { return }
+        routine = ResidentRoutine(sky:sky)
+        routineVisitIndex = 0
+    }
+
+    /// The renderer supplies only exposed, authored doorways in this simulation's range.
+    public mutating func configureEntrances(_ new: [TownEntrance]) {
+        var seen = Set<Int>()
+        let valid = new.filter { $0.x.isFinite && (minX...maxX).contains($0.x) && seen.insert($0.id).inserted }
+        guard valid != entrances else { return }
+        clearVisits()
+        entrances = valid
+    }
+
+    private mutating func clearVisits() {
+        for i in people.indices where people[i].visit != nil {
+            people[i].visit = nil;people[i].target = nil;people[i].walking = false
+            people[i].wait = 1
+        }
+    }
 
     public init(villagerCount: Int, minX: Double, maxX: Double, seed: UInt64) {
         self.minX = minX.isFinite ? minX : 0
@@ -114,9 +200,20 @@ public struct TownSim: Sendable {
 
     public var villagers: [VillagerState] {
         people.map { v in
-            var carried: Category?
-            if case .carrying(let fid) = v.mode { carried = items.first { $0.id == fid }?.category }
-            return VillagerState(id: v.id, x: v.x, facing: v.facing, carrying: carried, isWalking: v.walking)
+            var carried: File?
+            if case .carrying(let fid) = v.mode { carried = items.first { $0.id == fid } }
+            let resting: Bool
+            if case .idle = v.mode { resting = v.target == nil } else { resting = false }
+            let meeting = encounter.flatMap { pair -> VillagerEncounter? in
+                guard pair.contains(v.id) else { return nil }
+                return VillagerEncounter(partnerID:v.id == pair.first ? pair.second : pair.first,
+                                         elapsed:pair.elapsed,duration:pair.duration,isInitiator:v.id == pair.first)
+            }
+            return VillagerState(id: v.id, x: v.x, facing: v.facing, carrying: carried?.category,
+                                 isWalking: v.walking, carryingBundle: carried?.isBundle ?? false,
+                                 pastime: resting ? v.pastime : .pause,
+                                 pastimeProgress: resting ? min(1,max(0,1-v.wait/v.restDuration)) : 0,
+                                 encounter:meeting,visit:v.visit.map { .init(entranceID:$0.entrance.id,phase:$0.phase,elapsed:$0.elapsed) })
         }
     }
 
@@ -137,6 +234,8 @@ public struct TownSim: Sendable {
     /// Keeps existing villagers (and their work) where possible. Removed villagers, idle ones first, give
     /// back any file they were carrying or fetching: it returns to the ground unclaimed.
     public mutating func configure(villagerCount: Int, minX: Double, maxX: Double) {
+        if (minX.isFinite && minX != self.minX) || (maxX.isFinite && maxX != self.maxX)
+            || max(0,villagerCount) != people.count { endEncounter();clearVisits() }
         if minX.isFinite { self.minX = minX }
         if maxX.isFinite { self.maxX = maxX }
         self.maxX = max(self.maxX, self.minX)
@@ -165,13 +264,15 @@ public struct TownSim: Sendable {
         } else {
             grow(to: want)
         }
+        entrances = entrances.filter { (self.minX...self.maxX).contains($0.x) }
     }
 
     private mutating func grow(to count: Int) {
         while people.count < max(0, count) {
             let x = Double.random(in: minX...maxX, using: &rng)
             let wait = Double.random(in: 0.5...3, using: &rng)
-            people.append(Villager(id: nextVillagerID, x: x, wait: wait))
+            people.append(Villager(id: nextVillagerID, x: x, wait: wait,
+                                  pastime: VillagerPastime.allCases[nextVillagerID % 4], restDuration: wait))
             nextVillagerID += 1
         }
     }
@@ -242,6 +343,12 @@ public struct TownSim: Sendable {
     }
 
     private mutating func substep(_ dt: Double, buildingX: (Category) -> Double?, events: inout [SimEvent]) {
+        encounterWait = max(0,encounterWait-dt)
+        visitWait = max(0,visitWait-dt)
+        for i in people.indices {
+            people[i].socialCooldown = max(0,people[i].socialCooldown-dt)
+            people[i].visitCooldown = max(0,people[i].visitCooldown-dt)
+        }
         // Falling.
         for i in items.indices where items[i].phase == .falling {
             items[i].height -= TownSim.gravity * dt
@@ -259,21 +366,26 @@ public struct TownSim: Sendable {
         for fi in items.indices where items[fi].phase == .ground {
             var best: Int?
             for (pi, v) in people.enumerated() {
-                guard case .idle = v.mode else { continue }
+                guard case .idle = v.mode, v.visit == nil || v.visit?.phase == .approaching else { continue }
                 if best == nil || abs(v.x - items[fi].x) < abs(people[best!].x - items[fi].x) { best = pi }
             }
             guard let pi = best else { break }
             people[pi].mode = .fetching(items[fi].id)
             people[pi].target = nil
+            people[pi].visit = nil
             items[fi].phase = .claimed
         }
+
+        updateEncounters(dt)
+        startVisitIfReady()
 
         // Villagers.
         var delivered: [Int] = []
         for pi in people.indices {
             switch people[pi].mode {
             case .idle:
-                wander(pi, dt)
+                if people[pi].visit != nil { visit(pi,dt) }
+                else if encounter?.contains(people[pi].id) != true { wander(pi, dt) }
             case .fetching(let fid):
                 guard let fi = items.firstIndex(where: { $0.id == fid }) else { people[pi].mode = .idle; continue }
                 if move(pi, to: items[fi].x, speed: TownSim.fetchSpeed, dt) {
@@ -288,12 +400,105 @@ public struct TownSim: Sendable {
                     delivered.append(fid)
                     people[pi].mode = .idle
                     people[pi].walking = false
-                    people[pi].wait = Double.random(in: 1...4, using: &rng)
+                    rest(pi)
                 }
                 items[fi].x = people[pi].x
             }
         }
         if !delivered.isEmpty { items.removeAll { delivered.contains($0.id) } }
+    }
+
+    private mutating func endEncounter() {
+        guard encounter != nil else { return }
+        encounter = nil
+        encounterWait = 1.8
+    }
+
+    private mutating func updateEncounters(_ dt: Double) {
+        if var pair = encounter {
+            let members = people.filter { pair.contains($0.id) }
+            let available = members.count == 2 && members.allSatisfy {
+                if case .idle = $0.mode { return true }; return false
+            }
+            // Claims have already happened: work breaks the entire pair in this substep.
+            if !available || pair.elapsed+dt >= pair.duration { endEncounter() }
+            else { pair.elapsed += dt; encounter = pair }
+        }
+        guard encounter == nil, encounterWait <= 0 else { return }
+        var best: (Int,Int,Double)?
+        for a in people.indices {
+            guard case .idle = people[a].mode, people[a].visit == nil, people[a].walking, people[a].socialCooldown <= 0,
+                  let targetA = people[a].target else { continue }
+            for b in people.indices where b>a {
+                guard case .idle = people[b].mode, people[b].visit == nil, people[b].walking, people[b].socialCooldown <= 0,
+                      let targetB = people[b].target else { continue }
+                let gap = abs(people[a].x-people[b].x)
+                guard (9...12).contains(gap) else { continue }
+                let approaching = people[a].x < people[b].x
+                    ? targetA > people[a].x && targetB < people[b].x
+                    : targetA < people[a].x && targetB > people[b].x
+                guard approaching else { continue }
+                if best == nil || gap < best!.2 { best = (a,b,gap) }
+            }
+        }
+        guard let (a,b,_) = best else { return }
+        encounter = Encounter(first:people[a].id,second:people[b].id,
+                              duration:Double.random(in:2.8...3.6,using:&rng))
+        for i in [a,b] { people[i].walking = false;people[i].socialCooldown = Double.random(in:22...34,using:&rng) }
+        people[a].facing = people[a].x < people[b].x ? 1 : -1
+        people[b].facing = -people[a].facing
+    }
+
+    private mutating func startVisitIfReady() {
+        guard visitWait<=0, !entrances.isEmpty,
+              people.filter({ $0.visit != nil }).count < routine.visitorLimit(population:people.count) else { return }
+        let reserved = Set(people.compactMap { $0.visit?.entrance.id })
+        var choices: [(Int,TownEntrance)] = []
+        for i in people.indices {
+            guard case .idle = people[i].mode, people[i].visit == nil, people[i].visitCooldown<=0,
+                  encounter?.contains(people[i].id) != true else { continue }
+            for door in entrances where !reserved.contains(door.id) && abs(door.x-people[i].x)<=36 {
+                choices.append((i,door))
+            }
+        }
+        guard !choices.isEmpty else { return }
+        let destination = routine.destination(at:routineVisitIndex)
+        let preferred = choices.filter { $0.1.kind == destination }
+        let options = preferred.isEmpty ? choices : preferred
+        let (i,door) = options[Int.random(in:0..<options.count,using:&rng)]
+        routineVisitIndex = (routineVisitIndex+1) % 60 // common period of the four destination cycles
+        let facing = door.x>=people[i].x ? 1 : -1
+        people[i].visit = Visit(entrance:door,indoors:Double.random(in:routine.indoorTime(for:door.kind),using:&rng),exitFacing:-facing)
+        people[i].target = nil;people[i].walking = false
+        people[i].visitCooldown = Double.random(in:routine.residentCooldown,using:&rng)
+        visitWait = Double.random(in:routine.startInterval,using:&rng)
+    }
+
+    private mutating func visit(_ i: Int, _ dt: Double) {
+        guard var trip = people[i].visit else { return }
+        switch trip.phase {
+        case .approaching:
+            if move(i,to:trip.entrance.x,speed:Self.wanderSpeed,dt) {
+                trip.phase = .entering;trip.elapsed = 0
+            }
+        case .entering,.inside,.exiting:
+            people[i].walking = false;trip.elapsed += dt
+            let duration = trip.phase == .inside ? trip.indoors : 1.4
+            if trip.elapsed>=duration {
+                trip.elapsed = 0
+                switch trip.phase {
+                case .entering: trip.phase = .inside
+                case .inside: trip.phase = .exiting;people[i].facing = trip.exitFacing
+                default: trip.phase = .leaving
+                }
+            }
+        case .leaving:
+            let destination = clamp(trip.entrance.x+Double(trip.exitFacing)*9)
+            if move(i,to:destination,speed:Self.wanderSpeed,dt) {
+                people[i].visit = nil;rest(i);return
+            }
+        }
+        people[i].visit = trip
     }
 
     /// Moves toward `t`; true when arrived (with no movement left over).
@@ -315,7 +520,7 @@ public struct TownSim: Sendable {
         if let t = people[pi].target {
             if move(pi, to: t, speed: TownSim.wanderSpeed, dt) {
                 people[pi].target = nil
-                people[pi].wait = Double.random(in: 1...4, using: &rng)
+                rest(pi)
             }
             return
         }
@@ -325,5 +530,16 @@ public struct TownSim: Sendable {
             let x = people[pi].x
             people[pi].target = clamp(x + Double.random(in: -40...40, using: &rng))
         }
+    }
+
+    private mutating func rest(_ pi: Int) {
+        // Habits differ, but no activity blocks a claim in the next substep.
+        let choices: [VillagerPastime] = [.pause,.lookAround,.read,.tend,.pause,.lookAround]
+        let offset = Int.random(in: 0..<choices.count, using: &rng)
+        let activity = choices[(offset + people[pi].id) % choices.count]
+        let duration = Double.random(in: activity == .read ? 4...7 : 2.5...5, using: &rng)
+        people[pi].pastime = activity
+        people[pi].wait = duration
+        people[pi].restDuration = duration
     }
 }
