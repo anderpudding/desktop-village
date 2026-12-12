@@ -1,0 +1,10 @@
+{
+  "distinctDecodedFrames" : 48,
+  "frameDelayMs" : 250,
+  "frames" : 48,
+  "height" : 800,
+  "seconds" : 12,
+  "skyChanged" : true,
+  "soilStripUnchanged" : true,
+  "width" : 1280
+}

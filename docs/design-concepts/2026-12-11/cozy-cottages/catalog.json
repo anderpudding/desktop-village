@@ -1,0 +1,1026 @@
+[
+  {
+    "file": "buildings/building_art_1.png",
+    "width": 16,
+    "height": 18,
+    "colors": 13,
+    "sha256": "48b7b6256c0a0917b9ad7b2099f3ec47f01a5305cf67164fa712723eeb76dcb7",
+    "field": "art",
+    "level": 1
+  },
+  {
+    "file": "buildings/building_art_2.png",
+    "width": 22,
+    "height": 21,
+    "colors": 13,
+    "sha256": "ed82423b255f8416b62aefead88c33d7a62f9b8c6471f608c18b343c005a117f",
+    "field": "art",
+    "level": 2
+  },
+  {
+    "file": "buildings/building_art_3.png",
+    "width": 26,
+    "height": 25,
+    "colors": 18,
+    "sha256": "f8d005f771526c6cfc747439e9a56e27f811149750bcbbf37f64abc0a5962c2e",
+    "field": "art",
+    "level": 3
+  },
+  {
+    "file": "buildings/building_art_4.png",
+    "width": 30,
+    "height": 28,
+    "colors": 19,
+    "sha256": "8c0499e17e4e1261f0e4ded39504c2c5ae07446fa95c1894043a4692067da5a7",
+    "field": "art",
+    "level": 4
+  },
+  {
+    "file": "buildings/building_art_5.png",
+    "width": 32,
+    "height": 30,
+    "colors": 18,
+    "sha256": "7b0c0a21e439cadccce3098f3defeb7ca9e5405512625854a686bcad57c5d488",
+    "field": "art",
+    "level": 5
+  },
+  {
+    "file": "buildings/building_art_6.png",
+    "width": 34,
+    "height": 32,
+    "colors": 18,
+    "sha256": "f4fd021154f5f60f1b0e51a6c771381de99fa16e59cf4bfd1abaff135655d29a",
+    "field": "art",
+    "level": 6
+  },
+  {
+    "file": "buildings/building_art_7.png",
+    "width": 36,
+    "height": 34,
+    "colors": 18,
+    "sha256": "feff150a35815f1a188f2f2cc29ab0cce92f3ecfc4df590cfaeb1536728628ed",
+    "field": "art",
+    "level": 7
+  },
+  {
+    "file": "buildings/building_art_8.png",
+    "width": 38,
+    "height": 36,
+    "colors": 18,
+    "sha256": "1904a5111d09aa5ad898dcceaef1dd27c23978528a4f80c069259d3b05e99140",
+    "field": "art",
+    "level": 8
+  },
+  {
+    "file": "buildings/building_history_1.png",
+    "width": 16,
+    "height": 19,
+    "colors": 13,
+    "sha256": "057b35e112bf352cd2480279aa809670c4135ddad2a0ce3c94e8e3802c8fe24c",
+    "field": "history",
+    "level": 1
+  },
+  {
+    "file": "buildings/building_history_2.png",
+    "width": 22,
+    "height": 22,
+    "colors": 13,
+    "sha256": "3ff8a8fe0e9ae88430b5e0140aa61c4111ae59bc7f3829a140eb687328ec5143",
+    "field": "history",
+    "level": 2
+  },
+  {
+    "file": "buildings/building_history_3.png",
+    "width": 26,
+    "height": 26,
+    "colors": 16,
+    "sha256": "c19a14103bdc5747c98ab099817abfa40051c24720ea7b31e297b30c889c4b56",
+    "field": "history",
+    "level": 3
+  },
+  {
+    "file": "buildings/building_history_4.png",
+    "width": 30,
+    "height": 29,
+    "colors": 16,
+    "sha256": "34dc6e0335156dc32ab855bf68c541ba8c60d21de2eabe48b848c0c3999b22ac",
+    "field": "history",
+    "level": 4
+  },
+  {
+    "file": "buildings/building_history_5.png",
+    "width": 32,
+    "height": 31,
+    "colors": 16,
+    "sha256": "9d4355282d8aa4c9f58a5f7b02199cd2317aae823894a1756bb6460373b3c116",
+    "field": "history",
+    "level": 5
+  },
+  {
+    "file": "buildings/building_history_6.png",
+    "width": 34,
+    "height": 33,
+    "colors": 16,
+    "sha256": "df5b6cea2184cdfcbe040be5fabf04155a30efc5dfa58a95c5f8685151b1bdde",
+    "field": "history",
+    "level": 6
+  },
+  {
+    "file": "buildings/building_history_7.png",
+    "width": 36,
+    "height": 35,
+    "colors": 16,
+    "sha256": "3a4909eb71797382b49f3b94c27a11f4d8a1bf7433728a297e2d72042be24f69",
+    "field": "history",
+    "level": 7
+  },
+  {
+    "file": "buildings/building_history_8.png",
+    "width": 38,
+    "height": 38,
+    "colors": 16,
+    "sha256": "8ddafbe4a2f28152de3580ceca79e1b876a4b53dbb7abdd963a4d99c3881af99",
+    "field": "history",
+    "level": 8
+  },
+  {
+    "file": "buildings/building_music_1.png",
+    "width": 16,
+    "height": 18,
+    "colors": 13,
+    "sha256": "fa96979df3aae80a7a4e70b3870d53e81cddb54feb31b0d4d31a26740f405fe0",
+    "field": "music",
+    "level": 1
+  },
+  {
+    "file": "buildings/building_music_2.png",
+    "width": 22,
+    "height": 21,
+    "colors": 13,
+    "sha256": "a4f16b8c3343b4293c76d30c18bf46008efdbc07dc0971257b2611f0ccb58b74",
+    "field": "music",
+    "level": 2
+  },
+  {
+    "file": "buildings/building_music_3.png",
+    "width": 26,
+    "height": 24,
+    "colors": 15,
+    "sha256": "818c6103a5be455f7dc9c4955ea676a5e27adf353ab95b66607b5cbe5a975e49",
+    "field": "music",
+    "level": 3
+  },
+  {
+    "file": "buildings/building_music_4.png",
+    "width": 30,
+    "height": 27,
+    "colors": 15,
+    "sha256": "d96d38cd233548591ebee2f245eb5e73b450854b8720bcc4d0c73cf50c362eaf",
+    "field": "music",
+    "level": 4
+  },
+  {
+    "file": "buildings/building_music_5.png",
+    "width": 32,
+    "height": 29,
+    "colors": 15,
+    "sha256": "51c01054194b6b833582ad181702db9a5d708798fd883d3278686a9de6f9710e",
+    "field": "music",
+    "level": 5
+  },
+  {
+    "file": "buildings/building_music_6.png",
+    "width": 34,
+    "height": 31,
+    "colors": 15,
+    "sha256": "f15abc5a93d168ba153f825876d2dc87398cce5a46a60d1bb18ad475ffdcdb92",
+    "field": "music",
+    "level": 6
+  },
+  {
+    "file": "buildings/building_music_7.png",
+    "width": 36,
+    "height": 33,
+    "colors": 16,
+    "sha256": "6211023b3b0a2c815aeb1cec2b8bd1a13cd35a7b8a26ded5b1b6e44aa57603da",
+    "field": "music",
+    "level": 7
+  },
+  {
+    "file": "buildings/building_music_8.png",
+    "width": 38,
+    "height": 36,
+    "colors": 16,
+    "sha256": "e2ba2d4943e4cea2ad1e21839010a4568a881faefd0600002915740516d7bd8a",
+    "field": "music",
+    "level": 8
+  },
+  {
+    "file": "buildings/building_tech_1.png",
+    "width": 18,
+    "height": 19,
+    "colors": 13,
+    "sha256": "c05330088650440a99b47dd604a3b03cb326c6119bfe79d6081f10fe673a408d",
+    "field": "tech",
+    "level": 1
+  },
+  {
+    "file": "buildings/building_tech_2.png",
+    "width": 24,
+    "height": 24,
+    "colors": 17,
+    "sha256": "d9bf9fb1fa04e2f7c9e50bb6ab57a1ffbfa21df302636ff33e0c92932d6ca67d",
+    "field": "tech",
+    "level": 2
+  },
+  {
+    "file": "buildings/building_tech_3.png",
+    "width": 28,
+    "height": 27,
+    "colors": 18,
+    "sha256": "15bb3e3d71d7bac38ee1ec8af462f7358206b013bfbee949a82e6a70b9302106",
+    "field": "tech",
+    "level": 3
+  },
+  {
+    "file": "buildings/building_tech_4.png",
+    "width": 30,
+    "height": 30,
+    "colors": 18,
+    "sha256": "ee5d318973e8814017aa75426c29283b90231e0d53573708127c2aa028c76c57",
+    "field": "tech",
+    "level": 4
+  },
+  {
+    "file": "buildings/building_tech_5.png",
+    "width": 32,
+    "height": 32,
+    "colors": 18,
+    "sha256": "41bc7a1d41796f440568ae2bf9eb234c5ba39f1d0d735bcea9625640eb8230c7",
+    "field": "tech",
+    "level": 5
+  },
+  {
+    "file": "buildings/building_tech_6.png",
+    "width": 34,
+    "height": 34,
+    "colors": 18,
+    "sha256": "d372e66525e79fa7c97034b82bbeda2832235e02e35d40169a3d42cc33813974",
+    "field": "tech",
+    "level": 6
+  },
+  {
+    "file": "buildings/building_tech_7.png",
+    "width": 36,
+    "height": 36,
+    "colors": 18,
+    "sha256": "9284152fca6af2ab72b6e7e9d639922f9ba7b587613b4115e8c94821e76cd8b8",
+    "field": "tech",
+    "level": 7
+  },
+  {
+    "file": "buildings/building_tech_8.png",
+    "width": 38,
+    "height": 39,
+    "colors": 18,
+    "sha256": "0be4d6f43f5d69d107f33d1ed2f01b80a08eab6c60e2e0eafa4483a083b6cd15",
+    "field": "tech",
+    "level": 8
+  },
+  {
+    "file": "buildings/building_trade_1.png",
+    "width": 20,
+    "height": 18,
+    "colors": 14,
+    "sha256": "b7674394ced399a29001d98c377d606f5d0ab7856f9fe19285221191366b547f",
+    "field": "trade",
+    "level": 1
+  },
+  {
+    "file": "buildings/building_trade_2.png",
+    "width": 24,
+    "height": 21,
+    "colors": 16,
+    "sha256": "3ae87ff9b8bc20a45e360c7648166793ed23449e008e7d44969742109f3fb579",
+    "field": "trade",
+    "level": 2
+  },
+  {
+    "file": "buildings/building_trade_3.png",
+    "width": 28,
+    "height": 24,
+    "colors": 16,
+    "sha256": "4a7eb2efa8e5078bdbd8a934443bd97d2abf4bf7ce66bc9a799d7b59aaa3cdf3",
+    "field": "trade",
+    "level": 3
+  },
+  {
+    "file": "buildings/building_trade_4.png",
+    "width": 30,
+    "height": 26,
+    "colors": 16,
+    "sha256": "edc49498042a5c726195429407a01e50c1f6e571bc14435f102ebbcddcac4be6",
+    "field": "trade",
+    "level": 4
+  },
+  {
+    "file": "buildings/building_trade_5.png",
+    "width": 32,
+    "height": 28,
+    "colors": 16,
+    "sha256": "10209e1ff1e2f865a80a65e2052fca906bfb82159818ef559041efb73598bf99",
+    "field": "trade",
+    "level": 5
+  },
+  {
+    "file": "buildings/building_trade_6.png",
+    "width": 34,
+    "height": 30,
+    "colors": 16,
+    "sha256": "a3a7a61889abf701d86dd18f2fda7b916a4e61b53e6d2d293575f5326f7f8022",
+    "field": "trade",
+    "level": 6
+  },
+  {
+    "file": "buildings/building_trade_7.png",
+    "width": 36,
+    "height": 32,
+    "colors": 16,
+    "sha256": "41d6be760b24746853496fb9cab6f57bd5d99ff8a0a947e15bb661f8dbf89587",
+    "field": "trade",
+    "level": 7
+  },
+  {
+    "file": "buildings/building_trade_8.png",
+    "width": 38,
+    "height": 34,
+    "colors": 16,
+    "sha256": "5e5784b63c4da6334e75254ddc4752b379e079d73c79fafc388404eeecc600c5",
+    "field": "trade",
+    "level": 8
+  },
+  {
+    "file": "buildings/building_mystic_1.png",
+    "width": 16,
+    "height": 20,
+    "colors": 13,
+    "sha256": "bf9380d50056e2a1a06729893d982ab34fb818a64fe1e76d59f7907bffc7d06d",
+    "field": "mystic",
+    "level": 1
+  },
+  {
+    "file": "buildings/building_mystic_2.png",
+    "width": 22,
+    "height": 24,
+    "colors": 13,
+    "sha256": "20d8564428367e255bde2129f7710ff349577a4877f5a3c1cffec44ba95bda74",
+    "field": "mystic",
+    "level": 2
+  },
+  {
+    "file": "buildings/building_mystic_3.png",
+    "width": 26,
+    "height": 27,
+    "colors": 17,
+    "sha256": "a38c277a434c836420723fe8df1a13a92852a45585ef2079ac54ed1c7956cb79",
+    "field": "mystic",
+    "level": 3
+  },
+  {
+    "file": "buildings/building_mystic_4.png",
+    "width": 30,
+    "height": 30,
+    "colors": 17,
+    "sha256": "7618beb6a200fc4aa10fc9eac50addf274a830a64b7aa75050c223cb50046a3a",
+    "field": "mystic",
+    "level": 4
+  },
+  {
+    "file": "buildings/building_mystic_5.png",
+    "width": 32,
+    "height": 33,
+    "colors": 17,
+    "sha256": "93bab8ee8a5d452bfe571fbcecff2211cc8fb4b9baaf863d78272d3dd93d2885",
+    "field": "mystic",
+    "level": 5
+  },
+  {
+    "file": "buildings/building_mystic_6.png",
+    "width": 34,
+    "height": 35,
+    "colors": 17,
+    "sha256": "262cf62c366cb6004e3773124993f4edb9761c2b4e93d3df6d6f471846baf1b6",
+    "field": "mystic",
+    "level": 6
+  },
+  {
+    "file": "buildings/building_mystic_7.png",
+    "width": 36,
+    "height": 38,
+    "colors": 17,
+    "sha256": "280d6b808d54cd086e2101f746da7f2fab099f24578c8e45c56328ea8d41b671",
+    "field": "mystic",
+    "level": 7
+  },
+  {
+    "file": "buildings/building_mystic_8.png",
+    "width": 38,
+    "height": 41,
+    "colors": 17,
+    "sha256": "6e9d9c28e61d777077bd9da675376192dd2947f3813389e9301228c5aa1a41e0",
+    "field": "mystic",
+    "level": 8
+  },
+  {
+    "file": "houses/house_0_low.png",
+    "width": 24,
+    "height": 21,
+    "colors": 16,
+    "sha256": "46619c892bbd22d262f62ddc16886f476f267eefc96ccfd712a8c0a13fc52af4",
+    "variant": 0,
+    "tall": false
+  },
+  {
+    "file": "houses/house_0_tall.png",
+    "width": 24,
+    "height": 30,
+    "colors": 16,
+    "sha256": "3a4045a8a3a447a6fdc07d0d75091801f29f14bdddec0f156f190d1884f33cd1",
+    "variant": 0,
+    "tall": true
+  },
+  {
+    "file": "houses/house_1_low.png",
+    "width": 26,
+    "height": 24,
+    "colors": 16,
+    "sha256": "f72defdf601e62e4431045f6d19352e69d869809e9eb523127c202bf79a3b713",
+    "variant": 1,
+    "tall": false
+  },
+  {
+    "file": "houses/house_1_tall.png",
+    "width": 26,
+    "height": 33,
+    "colors": 16,
+    "sha256": "6a38902fdc6f3a9a4e211703e5de407f7333ce773334efb852ce3d13715375d3",
+    "variant": 1,
+    "tall": true
+  },
+  {
+    "file": "houses/house_2_low.png",
+    "width": 28,
+    "height": 23,
+    "colors": 18,
+    "sha256": "1c0f564c88a22a00e61709dea0dff10eb0634974ffb7a6569ec7f722b2cc26b8",
+    "variant": 2,
+    "tall": false
+  },
+  {
+    "file": "houses/house_2_tall.png",
+    "width": 28,
+    "height": 33,
+    "colors": 18,
+    "sha256": "2621ccec16300c617f2e62268b7c90a2a8a848fbb7269fa42ecd3e16495a6ca6",
+    "variant": 2,
+    "tall": true
+  },
+  {
+    "file": "houses/house_3_low.png",
+    "width": 30,
+    "height": 24,
+    "colors": 17,
+    "sha256": "417de374acd2acc6e955b42e634c1af24df950c52fa7e628c9b78578505a9018",
+    "variant": 3,
+    "tall": false
+  },
+  {
+    "file": "houses/house_3_tall.png",
+    "width": 30,
+    "height": 33,
+    "colors": 18,
+    "sha256": "8e770187768da507dc5b37a0360546577f534232b88285776396880fa390b33c",
+    "variant": 3,
+    "tall": true
+  },
+  {
+    "file": "houses/house_4_low.png",
+    "width": 24,
+    "height": 23,
+    "colors": 18,
+    "sha256": "7a446affe387a4115f7fbd690c212beb31f66a8862ea749646746230d66c6794",
+    "variant": 4,
+    "tall": false
+  },
+  {
+    "file": "houses/house_4_tall.png",
+    "width": 24,
+    "height": 32,
+    "colors": 18,
+    "sha256": "b17c61199925612b12ffe9cbc938ba1cd41e349ad73044a5299aa0a0e135aa9e",
+    "variant": 4,
+    "tall": true
+  },
+  {
+    "file": "houses/house_5_low.png",
+    "width": 32,
+    "height": 26,
+    "colors": 18,
+    "sha256": "91edc1d9fdca2bbde9d375cdc0431158ac38806ca1ef2c15a6703eec8086a568",
+    "variant": 5,
+    "tall": false
+  },
+  {
+    "file": "houses/house_5_tall.png",
+    "width": 32,
+    "height": 35,
+    "colors": 18,
+    "sha256": "0b420b9996217a8031566bbc54cd99e5fab65b4a007f9871c64ec6f8b617967f",
+    "variant": 5,
+    "tall": true
+  },
+  {
+    "file": "houses/house_6_low.png",
+    "width": 28,
+    "height": 22,
+    "colors": 18,
+    "sha256": "69ce2ea5110914171973fcbad8abd670837b2b6e5811a757f4b0e5792a987f62",
+    "variant": 6,
+    "tall": false
+  },
+  {
+    "file": "houses/house_6_tall.png",
+    "width": 28,
+    "height": 31,
+    "colors": 18,
+    "sha256": "f680183c824ed75c91a99a8c1662a1afa778db2602ad0bb50599f93805742778",
+    "variant": 6,
+    "tall": true
+  },
+  {
+    "file": "houses/house_7_low.png",
+    "width": 26,
+    "height": 26,
+    "colors": 18,
+    "sha256": "cb78310d682d1c43c3250598f9e6822248801c121e2f6baece5144f508111ce9",
+    "variant": 7,
+    "tall": false
+  },
+  {
+    "file": "houses/house_7_tall.png",
+    "width": 26,
+    "height": 36,
+    "colors": 18,
+    "sha256": "58dd9491f47312155fa3a6d97f22dfb9a9444800b652ff1f09da84677a503af1",
+    "variant": 7,
+    "tall": true
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_art_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_history_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_music_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_tech_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_trade_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_1.png",
+    "width": 40,
+    "height": 33,
+    "colors": 16,
+    "sha256": "54232ca4aa5fcadbcf774c855a478d57ebe066879886c83725459a7dd7cba0eb",
+    "level": 1
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_art_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_history_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_music_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_tech_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_trade_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_2.png",
+    "width": 50,
+    "height": 37,
+    "colors": 16,
+    "sha256": "abaf6c6b1d40fcb62436a7f27a543a20dc37600e5333424a4399b9b1b7fb3518",
+    "level": 2
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_art_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_history_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_music_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_tech_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_trade_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_3.png",
+    "width": 61,
+    "height": 41,
+    "colors": 16,
+    "sha256": "d81e1eb93f87a46b4a2868710fe8b95dd86a1aca96686bccf90c82dd0a58d81e",
+    "level": 3
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_art_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_history_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_music_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_tech_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_trade_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_4.png",
+    "width": 67,
+    "height": 44,
+    "colors": 16,
+    "sha256": "a276aa49b1106078ce2aa2a746c155ee833689cd9be9aac6c034df52b4db45f0",
+    "level": 4
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_art_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_history_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_music_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_tech_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_trade_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_5.png",
+    "width": 74,
+    "height": 47,
+    "colors": 16,
+    "sha256": "59fce5602d065aad14835fffb8a40869f99917ba3182d7c3741479486eb52e18",
+    "level": 5
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_art_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_history_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_music_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_tech_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_trade_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_6.png",
+    "width": 78,
+    "height": 49,
+    "colors": 16,
+    "sha256": "ef443c2d550ab10cf42eebbc2cdcdb392e968815ffa431939fd16ffa66061208",
+    "level": 6
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_art_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_history_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_music_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_tech_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_trade_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_7.png",
+    "width": 82,
+    "height": 51,
+    "colors": 16,
+    "sha256": "057ba584c12710ee4363526510af297bacab39a60de678f45717ffe267c7573c",
+    "level": 7
+  },
+  {
+    "file": "landmarks/landmark_base_neutral_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  },
+  {
+    "file": "landmarks/landmark_base_art_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  },
+  {
+    "file": "landmarks/landmark_base_history_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  },
+  {
+    "file": "landmarks/landmark_base_music_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  },
+  {
+    "file": "landmarks/landmark_base_tech_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  },
+  {
+    "file": "landmarks/landmark_base_trade_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  },
+  {
+    "file": "landmarks/landmark_base_mystic_8.png",
+    "width": 84,
+    "height": 53,
+    "colors": 16,
+    "sha256": "4a59eddfbce6264f6c113881c35a16b237d402522e7a51fa0bd01d7686440d0b",
+    "level": 8
+  }
+]
