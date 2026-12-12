@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숲속 연구 마을 · 1~8단계 성장</title>
+<style>
+:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,sans-serif;background:#171f23;color:#ead0a4}*{box-sizing:border-box}body{margin:0}main{max-width:1280px;margin:auto;padding:38px 28px}h1{font:500 36px ui-serif,Georgia,serif;margin:12px 0}h2{font-size:25px;font-weight:500;margin:12px 0}p{color:#abb6ad;line-height:1.7}.eyebrow{font-size:12px;letter-spacing:3px;color:#adb96b}button,a{touch-action:manipulation}nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}button{font:inherit;border:1px solid #536a46;border-radius:6px;padding:10px 17px;background:#25332e;color:#ead0a4;cursor:pointer}button[aria-pressed=true]{background:#adb96b;color:#171f23}.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);border:1px solid #344c40;border-radius:12px;overflow:hidden;background:#202b29}.stage{min-height:448px;display:flex;align-items:flex-end;justify-content:center;padding:32px 16px 36px;overflow:auto;background:#273638;background-image:conic-gradient(#304043 25%,transparent 0 50%,#304043 0 75%,transparent 0);background-size:24px 24px}.stage img{flex:none;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges}.info{padding:36px 30px;display:flex;flex-direction:column;justify-content:center}.level{font-size:12px;letter-spacing:2px;color:#adb96b}output{display:block;color:#abb6ad;font-size:13px;font-variant-numeric:tabular-nums;margin-top:16px}.slider{display:flex;align-items:center;gap:16px;margin:28px 0}input[type=range]{width:100%;accent-color:#adb96b;cursor:pointer}.slider span{color:#adb96b;font-variant-numeric:tabular-nums}.overflow{overflow:auto;margin:22px 0}.strip{display:grid;grid-template-columns:repeat(8,154px);gap:8px;padding-bottom:8px}.step{padding:0;overflow:hidden;text-align:left;border-color:#344c40}.step[aria-pressed=true]{background:#304438;color:#ead0a4;border-color:#adb96b}.sprite-cell{height:220px;display:flex;align-items:flex-end;justify-content:center;padding:12px 0 16px;background:#202e30}.sprite-cell img{image-rendering:pixelated;max-width:none;flex:none}.step-label{padding:12px;font-size:12px;line-height:1.7}.step-label strong{font-weight:500}.step-label small{display:block;color:#adb6a5}.scene{width:100%;image-rendering:pixelated;border-radius:10px;margin-top:16px}a{color:#adb96b}details{margin:32px 0;border:1px solid #344c40;border-radius:8px;padding:18px}summary{cursor:pointer}details img{width:100%;image-rendering:pixelated;margin-top:18px}footer{border-top:1px solid #344c40;margin-top:30px;padding-top:18px}.note{font-size:13px}.stop{margin:0;padding:6px 12px}.native{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.native a{padding:6px 0}@media(max-width:760px){main{padding:28px 16px}h1{font-size:29px}.hero{grid-template-columns:1fr}.stage{min-height:420px}.info{padding:24px}}
+</style>
+<main>
+<div class="eyebrow">DESKTOP VILLAGE / WOODLAND GROWTH</div>
+<h1>작은 작업대에서, 숲속 연구원까지</h1>
+<p>6개 분야, 8단계. 같은 재료 위에 공간과 연구 시설이 한 단계씩 더해집니다.</p>
+<nav id="categories" aria-label="연구 분야"></nav>
+<section class="hero" aria-live="polite">
+<div class="stage"><img id="hero-image" alt=""></div>
+<div class="info"><div class="level" id="level-label"></div><h2 id="title"></h2><p id="feature"></p><output id="metrics"></output><p class="note">그림은 원본의 6배로 표시합니다. 아래 줄은 모두 같은 3배 배율이므로 단계 간 크기를 비교할 수 있어요.</p><a id="download" download>1배 PNG 내려받기</a></div>
+</section>
+<div class="slider"><span>1</span><input id="level" type="range" min="1" max="8" value="1" aria-label="성장 단계"><span>8</span><button id="play" class="stop" aria-pressed="false">자동 재생</button></div>
+<div class="overflow"><div class="strip" id="steps" aria-label="8단계 비교"></div></div>
+<p class="note">승인한 4단계 원본은 그대로 유지했습니다. 모든 원본은 투명 sRGB PNG이며 최대 48×64px입니다.</p>
+<h2>실제 마을 화면</h2>
+<div class="native"><a href="in-app/research-1.png">연구동 1단계</a><a href="in-app/research-4.png">4단계</a><a href="in-app/research-8.png">8단계</a><a href="in-app/research-8-night.png">8단계 · 밤</a><a href="in-app/bundled-level8.png">최종 앱 화면</a></div>
+<img class="scene" src="in-app/research-8.png" alt="6개 분야 연구동의 8단계 외형을 함께 표시한 실제 마을 렌더러 화면">
+<p class="note">위 이미지는 연구동 외형을 함께 보는 디자인 시연입니다. 일반 성장 규칙으로 생성한 마을도 <a href="in-app/game-1.png">초반</a> · <a href="in-app/game-4.png">중반</a> · <a href="in-app/game-8.png">후반</a>으로 확인할 수 있습니다.</p>
+<details><summary>48종 전체를 한눈에 보기</summary><a href="growth-3x.png"><img src="growth-3x.png" alt="6개 연구 분야를 행, 1~8단계를 열로 비교한 전체 성장 표"></a></details>
+<footer><a href="woodland-growth.zip">PNG 세트 다운로드</a> · <a href="README.md">제작과 앱 연결 설명</a> · <a href="validation.json">픽셀 검증</a><p class="note">실행 중인 앱의 디자인 시연은 5초마다 연구동 1~8단계를 순환합니다. 점수와 저장된 성장 상태는 그대로 유지됩니다.</p></footer>
+</main>
+<script id="catalog" type="application/json">__CATALOG__</script>
+<script>
+const records=JSON.parse(document.getElementById('catalog').textContent);
+const names={art:'미술',history:'역사',music:'음악',tech:'기술',trade:'교역',mystic:'신비'};
+const prefix='../../../../Resources/Art/meadow/';
+let category='art',level=1,playing=false;
+const controls=document.getElementById('categories'),steps=document.getElementById('steps'),slider=document.getElementById('level');
+for(const [id,name] of Object.entries(names)){const button=document.createElement('button');button.textContent=name;button.dataset.category=id;button.onclick=()=>{category=id;renderSteps();render()};controls.append(button)}
+function rowAt(n){return records.find(row=>row.category===category&&row.level===n)}
+function renderSteps(){steps.replaceChildren();for(let n=1;n<=8;n++){const row=rowAt(n),button=document.createElement('button');button.className='step';button.dataset.level=n;const cell=document.createElement('div');cell.className='sprite-cell';const image=new Image();image.src=prefix+row.file;image.width=row.width*3;image.height=row.height*3;image.alt=names[category]+' '+n+'단계';cell.append(image);const label=document.createElement('div');label.className='step-label';const title=document.createElement('strong');title.textContent=n+'단계 · '+row.stage;const size=document.createElement('small');size.textContent=row.width+' × '+row.height+' px';label.append(title,size);button.append(cell,label);button.onclick=()=>{level=n;render()};steps.append(button)}}
+function render(){const row=rowAt(level),image=document.getElementById('hero-image');image.src=prefix+row.file;image.width=row.width*6;image.height=row.height*6;image.alt=names[category]+' 연구동 '+level+'단계, '+row.feature;document.getElementById('level-label').textContent='LEVEL '+level+' / 8';document.getElementById('title').textContent=names[category]+' · '+row.stage;document.getElementById('feature').textContent=row.feature;document.getElementById('metrics').textContent=row.width+' × '+row.height+' px · 불투명 픽셀 '+row.opaque_pixels+'개';document.getElementById('download').href=prefix+row.file;slider.value=level;controls.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));steps.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.level)===level)))}
+slider.oninput=()=>{level=Number(slider.value);render()};
+const play=document.getElementById('play');play.onclick=()=>{playing=!playing;play.setAttribute('aria-pressed',String(playing));play.textContent=playing?'일시정지':'자동 재생'};
+setInterval(()=>{if(playing&&!document.hidden){level=level===8?1:level+1;render()}},1800);
+renderSteps();render();
+</script>
+</html>
