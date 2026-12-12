@@ -46,6 +46,10 @@ final class PlaceholderArt: ArtProvider {
         SkyPainter.draw(p, width: Int(size.width), height: Int(size.height))
     }
 
+    func skyLayers(_ p: SkyPhase, size: CGSize) -> SkyLayers {
+        SkyPainter.layers(p,width:Int(size.width),height:Int(size.height))
+    }
+
     // MARK: Drawing
 
     private func draw(_ kind: PlacedKind, _ landmark: LandmarkAppearance) -> CGImage {

@@ -60,6 +60,7 @@ BIN="$APP/Contents/MacOS/$PRODUCT"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/$PRODUCT" "$BIN"
+cp -R "$BIN_DIR/DesktopVillage_VillageResources.bundle" "$APP/Contents/Resources/"
 
 # The two flavours share a build folder, so make sure that the right one came out of it.
 has_switches=false

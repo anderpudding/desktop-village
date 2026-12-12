@@ -8,7 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let power = PowerMonitor()
     private let game: GameController
-    private let art: ArtProvider = PlaceholderArt()
+    private let art: ArtProvider
     private let wallpaper: WallpaperManager
     private let windows: AppWindows
     private let statusMenu: StatusMenu
@@ -16,10 +16,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var desktops: [String: DesktopWindowController] = [:]
     private let demo: DemoOptions
     private var demoTimer: Timer?
+    private var artStudyTimer: Timer?
     private var recheck: Timer?
 
     init(demo: DemoOptions) {
         self.demo = demo
+        art = demo.makeArt()
         if let village = demo.village {
             // Made up: never saved, and the real save is not even read.
             game = GameController(store: nil, state: GameState(villages: [village], activeVillageID: village.id),
@@ -89,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         #if !DV_RELEASE
         if demo.dropsFiles { startDemoDrops() }
+        if demo.cyclesResearchArt { startArtStudy() }
         #endif
     }
 
@@ -110,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         recheck?.invalidate()
         demoTimer?.invalidate()
+        artStudyTimer?.invalidate()
         power.stop()
         wallpaper.stop()
         game.shutdown()
@@ -203,6 +207,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         RunLoop.main.add(timer, forMode: .common)
         demoTimer = timer
+    }
+
+    private func startArtStudy() {
+        guard let study = art as? ResearchArtStudy else { return }
+        let timer = Timer(timeInterval: 5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                study.advance()
+                self.desktops.values.forEach { $0.view.reloadArt() }
+                Self.log.notice("research art study: level \(study.level, privacy: .public)")
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        artStudyTimer = timer
     }
     #endif
 

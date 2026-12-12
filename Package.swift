@@ -13,14 +13,22 @@ let package = Package(
     ],
     targets: [
         .target(name: "VillageCore"),
+        .target(
+            name: "VillageResources",
+            path: "Resources",
+            exclude: ["Info.plist"],
+            resources: [.copy("Art")]
+        ),
         .executableTarget(
             name: "VillageApp",
             dependencies: [
                 "VillageCore",
+                "VillageResources",
                 .product(name: "Sparkle", package: "Sparkle"),
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(name: "VillageCoreTests", dependencies: ["VillageCore"]),
+        .testTarget(name: "VillageAppTests", dependencies: ["VillageApp"]),
     ]
 )

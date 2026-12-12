@@ -82,6 +82,7 @@ final class DesktopWindowController: NSObject {
         if new.village?.id != villageID { replay = ReplayQueue() }
         look = new
         view.show(new)
+        refreshRunState()
         Self.log.notice("\(self.name, privacy: .public): sky \(new.sky.rawValue, privacy: .public), village level \(new.village?.level ?? 0), inset \(Double(new.groundInset)) pt")
     }
 
@@ -98,7 +99,8 @@ final class DesktopWindowController: NSObject {
         guard !closed else { return }
         let visible = window.occlusionState.contains(.visible)
         let asleep = CGDisplayIsAsleep(displayID) != 0
-        let run = FramePolicy.shouldRun(visible: visible, displayAsleep: asleep, hasVillage: villageID != nil)
+        let run = FramePolicy.shouldRun(visible: visible, displayAsleep: asleep, hasVillage: villageID != nil,
+                                       hasAmbientMotion:view.hasAmbientMotion)
         guard run != (timer != nil) else { return }
         Self.log.notice("\(self.name, privacy: .public): \(run ? "resume" : "pause", privacy: .public) (visible \(visible), display asleep \(asleep), \(self.framesPerSecond) fps)")
         guard run else { return stopTimer() }

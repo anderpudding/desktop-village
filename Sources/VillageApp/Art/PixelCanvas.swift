@@ -26,6 +26,8 @@ final class PixelCanvas {
     private let ctx: CGContext
     /// Premultiplied 0xAARRGGBB, top row first.
     private let px: UnsafeMutablePointer<UInt32>
+    /// Cloud tiles paint across their left/right seam before being repeated.
+    var wrapsX = false
 
     init(width: Int, height: Int) {
         self.width = max(1, width)
@@ -40,8 +42,24 @@ final class PixelCanvas {
 
     // MARK: Pixels
 
+    /// Integer line with the same hard edges as every other pixel primitive.
+    func line(_ x0: Int, _ y0: Int, _ x1: Int, _ y1: Int, _ c: RGB) {
+        var x = x0, y = y0
+        let dx = abs(x1 - x0), dy = -abs(y1 - y0)
+        let sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1
+        var error = dx + dy
+        while true {
+            set(x, y, c)
+            if x == x1 && y == y1 { break }
+            let twice = 2 * error
+            if twice >= dy { error += dy; x += sx }
+            if twice <= dx { error += dx; y += sy }
+        }
+    }
+
     private func index(_ x: Int, _ y: Int) -> Int? {
-        x >= 0 && x < width && y >= 0 && y < height ? (height - 1 - y) * width + x : nil
+        let xx = wrapsX ? (x % width + width) % width : x
+        return xx >= 0 && xx < width && y >= 0 && y < height ? (height - 1 - y) * width + xx : nil
     }
 
     /// The colour of an opaque pixel; nil when (partly) transparent or outside.
@@ -55,7 +73,16 @@ final class PixelCanvas {
     }
 
     func blend(_ x: Int, _ y: Int, _ c: RGB, _ alpha: Double) {
-        if let under = color(x, y) { set(x, y, mix(under, c, alpha)) }
+        guard let i = index(x, y) else { return }
+        let a = min(1,max(0,alpha))
+        if px[i] >> 24 == 255 { set(x, y, mix(px[i] & 0xffffff, c, a)); return }
+        // Source-over into transparent cloud layers, retaining premultiplied channels.
+        let under = px[i]
+        func channel(_ shift: UInt32) -> UInt32 {
+            UInt32((Double((c >> shift) & 255)*a + Double((under >> shift) & 255)*(1-a)).rounded()) << shift
+        }
+        let opacity = UInt32((255*a + Double(under >> 24)*(1-a)).rounded())
+        px[i] = (opacity << 24) | channel(16) | channel(8) | channel(0)
     }
 
     func rect(_ x: Int, _ y: Int, _ w: Int, _ h: Int, _ c: RGB) {

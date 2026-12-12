@@ -2,6 +2,13 @@ import CoreGraphics
 import Foundation
 import VillageCore
 
+struct SkyLayers {
+    var base: CGImage
+    var clouds: [CGImage]
+    var horizon: CGImage?
+    var stars: [StarTwinkle.Star] = []
+}
+
 /// Sky, stars, sun or moon, clouds and the mountains on the horizon.
 enum SkyPainter {
     private struct Look {
@@ -22,9 +29,9 @@ enum SkyPainter {
                         far: 0x8fb0cc, farShade: 0x7b9dbd, cap: 0xf3f8fb, mid: 0x6f9d94, near: 0x4f8460,
                         starsPerKPixel: 0, cloud: 0xffffff, cloudAlpha: 0.8, clouds: 7)
         case .sunset:
-            return Look(stops: [(0, 0xffc27a), (0.14, 0xf2925f), (0.34, 0xc9636a), (0.58, 0x76497c), (0.8, 0x3a3567), (1, 0x1d2148)],
-                        far: 0x7a4a72, farShade: 0x653d66, cap: 0xb9687a, mid: 0x4f3760, near: 0x3a2d4e,
-                        starsPerKPixel: 0.35, cloud: 0xf7a27c, cloudAlpha: 0.4, clouds: 5)
+            return Look(stops: [(0, 0xffdfb6), (0.18, 0xf2b69f), (0.38, 0xc9a9c5), (0.65, 0x949dce), (1, 0x617fb4)],
+                        far: 0x9c9dbc, farShade: 0x898eae, cap: 0xb3adc3, mid: 0x777f9a, near: 0x5c6f7c,
+                        starsPerKPixel: 0.02, cloud: 0xffdfb9, cloudAlpha: 0.9, clouds: 3)
         case .night:
             return Look(stops: [(0, 0x49598f), (0.25, 0x2f3d73), (0.6, 0x182250), (1, 0x0a1030)],
                         far: 0x2c3768, farShade: 0x252e5a, cap: 0x55639a, mid: 0x1e264a, near: 0x161c38,
@@ -33,19 +40,50 @@ enum SkyPainter {
     }
 
     static func draw(_ phase: SkyPhase, width w: Int, height h: Int) -> CGImage {
+        let parts = layers(phase,width:w,height:h)
+        let g = PixelCanvas(width:w,height:h)
+        g.draw(parts.base,x:0,y:0)
+        for cloud in parts.clouds { g.draw(cloud,x:0,y:0) }
+        if let horizon = parts.horizon { g.draw(horizon,x:0,y:0) }
+        return g.image()
+    }
+
+    static func layers(_ phase: SkyPhase, width w: Int, height h: Int) -> SkyLayers {
         let g = PixelCanvas(width: w, height: h)
         let look = look(phase)
         for y in 0..<h { g.rect(0, y, w, 1, color(look.stops, Double(y) / Double(max(1, h - 1)))) }
 
         // One sequence each, so the mountains stand still while the sky changes around them.
         var rng = SeededRNG(seed: 1)
-        stars(g, look, &rng)
+        let samples=stars(g, look, &rng)
         sunOrMoon(g, phase)
-        rng = SeededRNG(seed: 2)
-        clouds(g, look, phase, &rng)
+        var twinkles: [StarTwinkle.Star] = []
+        if phase == .night {
+            // Keep cross-shaped anchor stars, crowded pixels and the entire moon halo steady.
+            let limit=max(8,min(StarTwinkle.maximumStars,g.width*g.height/3500))
+            let moonX=g.width*78/100, moonY=g.height*74/100, moonRadius=max(13,g.height/4)+3
+            for sample in samples where sample.index%3==1 && sample.index%23 != 0 {
+                guard twinkles.count<limit, sample.x>=0 && sample.x<g.width, sample.y>=0 && sample.y<g.height,
+                      (sample.x-moonX)*(sample.x-moonX)+(sample.y-moonY)*(sample.y-moonY)>moonRadius*moonRadius,
+                      !samples.contains(where:{ other in
+                          other.index != sample.index && abs(other.x-sample.x)<=1 && abs(other.y-sample.y)<=1
+                      }), let lit=g.color(sample.x,sample.y) else { continue }
+                let mixed=(sample.index &* 73856093) ^ (sample.x &* 19349663) ^ (sample.y &* 83492791)
+                let seed=Int(UInt64(bitPattern:Int64(mixed)) & 0x7fff_ffff)
+                twinkles.append(.init(x:sample.x,y:sample.y,seed:seed,
+                                      background:color(look.stops,Double(sample.y)/Double(max(1,g.height-1))),lit:lit))
+            }
+        }
+        let clouds = (0..<3).map { band in
+            let cloud = PixelCanvas(width:w,height:h)
+            cloud.wrapsX = true
+            SkyClouds.draw(cloud,phase:phase,band:band)
+            return cloud.image()
+        }
+        let horizon = PixelCanvas(width:w,height:min(h,52))
         rng = SeededRNG(seed: 3)
-        mountains(g, look, &rng)
-        return g.image()
+        mountains(horizon, look, &rng)
+        return SkyLayers(base:g.image(),clouds:clouds,horizon:horizon.image(),stars:twinkles)
     }
 
     private static func color(_ stops: [(at: Double, color: RGB)], _ t: Double) -> RGB {
@@ -55,7 +93,10 @@ enum SkyPainter {
         return stops.last!.color
     }
 
-    private static func stars(_ g: PixelCanvas, _ look: Look, _ rng: inout SeededRNG) {
+    private struct StarSample { var x: Int, y: Int, index: Int }
+
+    private static func stars(_ g: PixelCanvas, _ look: Look, _ rng: inout SeededRNG) -> [StarSample] {
+        var samples: [StarSample] = []
         let n = Int(look.starsPerKPixel * Double(g.width * g.height) / 1000)
         for i in 0..<n {
             let x = Int.random(in: 0..<g.width, using: &rng)
@@ -63,12 +104,14 @@ enum SkyPainter {
             let t = Double.random(in: 0...1, using: &rng).squareRoot()
             let y = Int(Double(g.height) * (look.starsPerKPixel < 1 ? 0.5 + 0.5 * t : 0.25 + 0.75 * t))
             let a = Double.random(in: 0.25...0.9, using: &rng)
+            samples.append(StarSample(x:x,y:y,index:i))
             g.blend(x, y, 0xffffff, a)
             if i % 23 == 0 {
                 g.blend(x, y, 0xffffff, 1)
                 for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { g.blend(x + dx, y + dy, 0xffffff, 0.35) }
             }
         }
+        return samples
     }
 
     private static func halo(_ g: PixelCanvas, _ cx: Int, _ cy: Int, _ radius: Int, _ c: RGB, _ strength: Double) {
@@ -107,71 +150,10 @@ enum SkyPainter {
         }
     }
 
-    private static func clouds(_ g: PixelCanvas, _ look: Look, _ phase: SkyPhase, _ rng: inout SeededRNG) {
-        let n = max(1, look.clouds * g.width / 600)
-        let streaky = phase == .sunset || phase == .dawn || phase == .night
-        for i in 0..<n {
-            let cx = g.width * (2 * i + 1) / (2 * n) + Int.random(in: -30...30, using: &rng)
-            let cy = Int(Double(g.height) * Double.random(in: streaky ? 0.36...0.7 : 0.45...0.85, using: &rng))
-            let len = Int.random(in: 26...54, using: &rng)
-            if streaky {
-                for (row, f) in [(0, 1.0), (1, 0.62), (-1, 0.45)] {
-                    let half = Int(Double(len) * f), off = Int.random(in: -12...12, using: &rng)
-                    for x in -half...half {
-                        let edge = 1 - abs(Double(x)) / Double(half + 1)
-                        if edge > 0.12 { g.blend(cx + x + off, cy + row, look.cloud, look.cloudAlpha * min(1, edge * 2.5)) }
-                    }
-                }
-            } else {
-                var height = [Int](repeating: 0, count: len)
-                for _ in 0..<5 {   // overlapping round bumps on a flat base
-                    let r = Int.random(in: 4...9, using: &rng), bx = Int.random(in: r..<(len - r), using: &rng)
-                    for dx in -r...r { height[bx + dx] = max(height[bx + dx], Int((Double(r * r - dx * dx)).squareRoot() * 0.8)) }
-                }
-                for x in 0..<len where height[x] > 0 {
-                    for y in 0..<height[x] {
-                        let c = y < 2 ? mix(look.cloud, 0xa9c8e0, 0.5) : look.cloud
-                        g.blend(cx + x - len / 2, cy + y, c, look.cloudAlpha)
-                    }
-                }
-            }
-        }
-    }
-
     private static func mountains(_ g: PixelCanvas, _ look: Look, _ rng: inout SeededRNG) {
-        let w = g.width
-        // Far range: overlapping peaks with uneven flanks, lit from the left, with bright caps.
-        var peaks: [(x: Int, h: Int)] = []
-        var x = -20
-        while x < w + 60 {
-            peaks.append((x, Int.random(in: 26...70, using: &rng)))
-            x += Int.random(in: 22...58, using: &rng)
-        }
-        for p in peaks.sorted(by: { $0.h > $1.h }) {
-            let far = mix(look.far, look.farShade, p.h > 50 ? 0 : 0.45)   // lower peaks are nearer and darker
-            let dark = mix(look.farShade, shade(look.farShade, 0.9), p.h > 50 ? 0 : 0.7)
-            var left = 0.0, right = 0.0, leftSlope = 0.8, rightSlope = 0.8, split = 0.0
-            for row in 0..<p.h {
-                if row % 5 == 0 {
-                    leftSlope = .random(in: 0.5...1.7, using: &rng)
-                    rightSlope = .random(in: 0.5...1.7, using: &rng)
-                }
-                left += leftSlope; right += rightSlope
-                split = min(right, max(-left, split + .random(in: -0.7...1.1, using: &rng)))
-                for xx in (p.x - Int(left))...(p.x + Int(right)) {
-                    let lit = xx < p.x + Int(split)
-                    // Ragged lower edge of the cap: three-pixel teeth.
-                    let tooth = [0, 2, 1, 3, 0][((xx / 2) % 5 + 5) % 5]
-                    let cap = p.h > 46 && row < p.h / 7 + tooth
-                    g.set(xx, p.h - 1 - row, cap ? (lit ? look.cap : mix(look.cap, dark, 0.55)) : lit ? far : dark)
-                }
-            }
-        }
-        // Haze at their foot.
-        for y in 0..<46 { for xx in 0..<w { g.blend(xx, y, color(look.stops, 0.1), 0.42 * (1 - Double(y) / 46)) } }
-
-        ridge(g, base: 18, amplitude: 13, period: 70, color: look.mid, trees: false, &rng)
-        ridge(g, base: 7, amplitude: 6, period: 46, color: look.near, trees: true, &rng)
+        ridge(g, base: 17, amplitude: 27, period: 110, color: look.far, trees: false, &rng)
+        ridge(g, base: 10, amplitude: 20, period: 77, color: look.mid, trees: false, &rng)
+        ridge(g, base: 2, amplitude: 8, period: 47, color: look.near, trees: true, &rng)
     }
 
     /// Rolling hills from smoothed random heights.
@@ -202,49 +184,38 @@ enum Backdrop {
         /// Empty when only the scenery shows.
         var items: [PlacedItem]
         var landmark: LandmarkAppearance
+        var framing: VillageFraming? = nil
     }
 
     static func bake(_ c: Content, art: ArtProvider) -> CGImage {
         let out = PixelCanvas(width: c.width, height: c.height)
         let skyHeight = max(1, c.height - c.groundY)
         out.draw(art.sky(c.sky, size: CGSize(width: c.width, height: skyHeight)), x: 0, y: c.groundY)
+        out.draw(foreground(c,art:art),x:0,y:0)
+        return out.image()
+    }
 
+    /// Cached village and lighting. Animated trees sit behind this transparent layer.
+    static func foreground(_ c: Content, art: ArtProvider, includeTrees: Bool = true) -> CGImage {
         // Ground and village on their own layer, so the light of the hour falls on them but not on the sky.
         let front = PixelCanvas(width: c.width, height: min(c.height, c.groundY + 130))
-        ground(front, c)
-        for item in c.items {
-            front.draw(art.image(for: item.kind, landmark: c.landmark), x: item.x, y: c.groundY)
-        }
-        if let hall = c.items.first(where: { $0.kind == .landmark }) {
-            for x in [hall.x - 5, hall.x + hall.width + 2] { lampPost(front, x, c.groundY) }
-        }
-        var lights: [(Int, Int, RGB)] = []
-        for y in 0..<front.height {
-            for x in 0..<front.width {
-                if let color = front.color(x, y), Pal.lights.contains(color) { lights.append((x, y, color)) }
+        let composition = VillageComposition.compute(items:c.items,width:c.width,level:c.landmark.stage)
+        var street = c
+        street.items = composition.placements.map(\.item).sorted { $0.x<$1.x }
+        if c.items.isEmpty { ground(front,c) } else { WoodlandScenery.draw(front,street,includeTrees:includeTrees) }
+        for placement in composition.drawOrder {
+            let item = placement.item
+            if !includeTrees, case .tree = item.kind { continue }
+            var image = art.image(for:item.kind,landmark:c.landmark)
+            if placement.isRear {
+                let rear = PixelCanvas(width:image.width,height:image.height)
+                rear.draw(image,x:0,y:0)
+                rear.mapColors(VillageComposition.rearColor)
+                image = rear.image()
             }
+            front.draw(image,x:item.x,y:c.groundY)
         }
-        let light = HourLight.of(c.sky)
-        front.mapColors(light.apply)
-        out.draw(front.image(), x: 0, y: 0)
-
-        if light.glow > 0 {
-            let r = 6
-            var sum = [Double](repeating: 0, count: c.width * front.height)
-            var hue = [RGB](repeating: 0, count: sum.count)
-            for (x, y, color) in lights {
-                for yy in max(0, y - r)...min(front.height - 1, y + r) {
-                    for xx in max(0, x - r)...min(c.width - 1, x + r) {
-                        let d = Double((xx - x) * (xx - x) + (yy - y) * (yy - y)).squareRoot() / Double(r)
-                        if d < 1 { sum[yy * c.width + xx] += (1 - d) * 0.1; hue[yy * c.width + xx] = color }
-                    }
-                }
-            }
-            for i in sum.indices where sum[i] > 0.02 {
-                out.blend(i % c.width, i / c.width, hue[i], min(0.4, sum[i]) * light.glow)
-            }
-        }
-        return out.image()
+        return VillageLighting.render(front,content:c,placements:composition.drawOrder,art:art,includeTrees:includeTrees)
     }
 
     private static func ground(_ g: PixelCanvas, _ c: Content) {
@@ -285,9 +256,7 @@ enum Backdrop {
         }
     }
 
-    private static func lampPost(_ g: PixelCanvas, _ x: Int, _ y: Int) {
-        g.rect(x + 1, y, 1, 9, 0x3a3a44); g.rect(x, y + 9, 3, 2, Pal.lamp); g.rect(x, y + 11, 3, 1, 0x3a3a44)
-    }
+
 }
 
 /// How the hour colours the ground, the buildings and the people.

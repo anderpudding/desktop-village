@@ -328,7 +328,7 @@ codesign -d -r- build/DesktopVillage.app
 3. **아트 연결하기.** 지금은 지역을 구분하는 코드가 없어서 어느 지역이든 초원과 똑같이 보인다. 두 번째 지역을 처음 낼 때 한 번 해야 하는 일:
    - 마을의 `region`에 따라 다른 `ArtProvider`를 쓰게 한다. 지금은 `AppDelegate`가 만든 하나를 모든 화면이 쓴다 (`DesktopWindowController`, `VillageScene`).
    - 하늘과 땅도 지역마다 다르게 하려면 `SkyNode.swift`를 고친다.
-   - `scripts/bundle.sh`가 `Resources/Art`를 앱의 `Contents/Resources`로 복사하게 한다. 서명하는 줄보다 앞이어야 한다.
+   - `Resources/Art`는 이미 `VillageResources` 타깃의 리소스 번들에 포함되며, `scripts/bundle.sh`가 앱의 `Contents/Resources`로 복사한 뒤 서명한다. 새 지역 PNG도 같은 경로에 넣으면 함께 묶인다.
 4. **눈으로 확인하기.** `Sources/VillageCore/DemoVillage.swift`의 `region: .meadow`를 잠시 새 지역으로 바꾸고, `DV_DEMO_SNAPSHOT=<폴더>/`로 그림을 뽑아 본다. 본 다음 되돌린다.
 5. **목록에 넣기.** `Sources/VillageCore/Game.swift`의 `RegionCatalog.shipped` **맨 뒤에** 추가한다.
 

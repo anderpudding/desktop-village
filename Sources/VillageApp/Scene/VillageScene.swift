@@ -24,13 +24,11 @@ struct VillagePicture: @unchecked Sendable {   // a CGImage never changes
     }
 }
 
-/// The whole desktop scene for one screen: one flattened picture for everything that stands still, plus a
-/// small layer for each villager, file and sparkle.
+/// Cached sky, cloud tiles, small tree poses and village layers, plus the residents.
 final class VillageView: NSView, FrameDriven {
     /// Height of the visible strip of ground above the Dock (or the screen edge), in logical pixels.
     private static let groundStrip = 10
     private static let maxSparkles = 60
-    private static let stepTime = 0.18
     /// Seconds between updates when nothing is falling.
     private static let calmStep = 0.06
 
@@ -44,10 +42,19 @@ final class VillageView: NSView, FrameDriven {
 
     private var shown: (village: Village?, inset: CGFloat, sky: SkyPhase)?
     private var baked: Backdrop.Content?
-    private var bakedImage: CGImage?
+    private var ambience: AmbientScene?
+    private var ambientActors: [Actor] = []
+    private var ambientSprites: [SceneSprite] = []
+    private var ambientClock = 0.0
+    private var ambientPending = 0.0
+    private var windowWarmth = ResidentWindowWarmth()
+    private let reduceAmbientMotion: () -> Bool
+    var hasAmbientMotion: Bool { ambience?.hasMotion ?? false }
     private var sim: TownSim?
     private var range: ClosedRange<Double> = 0...0
     private var doors: [Category: Double] = [:]
+    private var entrancePlan: [VillageEntrances.Entry] = []
+    private var openDoorImages: [Int:CGImage] = [:]
     /// Files come from the upper right of the screen; the town only knows its own stretch of ground, so a
     /// falling file leans out to the right the higher it is. Stays put while files are falling: the village
     /// often grows just then, and they must not jump.
@@ -55,9 +62,14 @@ final class VillageView: NSView, FrameDriven {
     private var clock = 0.0
     private var pending = 0.0
     private var rng = SystemRandomNumberGenerator()
+    private let residentSeed: UInt64?
 
-    init(logicalSize: CGSize, pixelScale: CGFloat, art: ArtProvider) {
+    init(logicalSize: CGSize, pixelScale: CGFloat, art: ArtProvider,
+         reduceAmbientMotion: @escaping () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
+         residentSeed: UInt64? = nil) {
         self.art = art
+        self.reduceAmbientMotion = reduceAmbientMotion
+        self.residentSeed = residentSeed
         self.logicalSize = logicalSize
         self.pixelScale = pixelScale
         super.init(frame: NSRect(x: 0, y: 0, width: logicalSize.width * pixelScale, height: logicalSize.height * pixelScale))
@@ -104,6 +116,12 @@ final class VillageView: NSView, FrameDriven {
 
     // MARK: What to show
 
+    /// Recompute both layout metrics and pixels after a development art-study step.
+    func reloadArt() {
+        baked = nil
+        refresh()
+    }
+
     func show(_ look: SceneLook) {
         if let village = look.village {
             show(village: village, groundInset: look.groundInset, sky: look.sky)
@@ -132,26 +150,31 @@ final class VillageView: NSView, FrameDriven {
         let groundY = min(inset + Self.groundStrip, height - 1)
 
         var items: [PlacedItem] = []
+        var framing: VillageFraming?
         var landmark = LandmarkAppearance(stage: 1, base: nil, accents: [])
         if let v = shown.village {
             landmark = Landmark.appearance(stage: v.level, history: v.landmarkHistory)
             var levels: [Category: Int] = [:]
             for c in Category.allCases { levels[c] = v.buildingLevel(c) }
-            items = VillageLayout.compute(
+            let frame = VillageFraming.compute(width:width,metrics:art)
+            framing = frame
+            items = frame.layout(
                 level: v.level, buildingLevels: levels, leader: v.leader, landmark: landmark,
-                relics: v.placedRelics, sceneWidth: width, metrics: art)
+                relics: v.placedRelics, metrics: art)
         }
         let content = Backdrop.Content(width: width, height: height, groundY: groundY, sky: shown.sky,
-                                       items: items, landmark: landmark)
+                                       items: items, landmark: landmark, framing: framing)
         guard content != baked else { return }
         let skyChanged = baked?.sky != content.sky
+        if skyChanged || baked?.items != content.items || baked?.width != content.width || baked?.landmark != content.landmark {
+            windowWarmth = ResidentWindowWarmth()
+        }
         baked = content
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let image = Backdrop.bake(content, art: art)
-        bakedImage = image
-        backdrop.contents = image
+        ambience = AmbientScene(content,art:art)
+        placeAmbience()
         if skyChanged { dropVillagerImages() }
         configureTown(items: items, village: shown.village)
         placeActors()
@@ -160,6 +183,12 @@ final class VillageView: NSView, FrameDriven {
 
     private func configureTown(items: [PlacedItem], village: Village?) {
         doors = [:]
+        entrancePlan = baked.map { VillageEntrances($0,art:art).entries } ?? []
+        openDoorImages = baked.map { content in Dictionary(uniqueKeysWithValues:[6,7].flatMap { height in
+            [false,true].map { rounded in
+                (height*2+(rounded ? 1 : 0),VillageEntrances.openDoor(sky:content.sky,height:height,rounded:rounded))
+            }
+        }) } ?? [:]
         glints = []
         guard let village else {
             sim = nil
@@ -186,10 +215,12 @@ final class VillageView: NSView, FrameDriven {
         range = minX...max(minX, maxX)
         let count = VillageLayout.villagerCount(level: village.level)
         if sim == nil {
-            sim = TownSim(villagerCount: count, minX: minX, maxX: maxX, seed: rng.next())
+            sim = TownSim(villagerCount: count, minX: minX, maxX: maxX, seed: residentSeed ?? rng.next())
         } else {
             sim?.configure(villagerCount: count, minX: minX, maxX: maxX)
         }
+        sim?.configureEntrances(entrancePlan.map(\.address))
+        if let sky=baked?.sky { sim?.configureRoutine(sky:sky) }
     }
 
     // MARK: Deletions
@@ -227,6 +258,17 @@ final class VillageView: NSView, FrameDriven {
     // MARK: Frames
 
     func tick(dt elapsed: Double) {
+        let elapsed = FramePolicy.clampedDT(elapsed)
+        ambientPending += elapsed
+        if ambientPending >= 0.25 {
+            let reduced=reduceAmbientMotion()
+            if !reduced { ambientClock += ambientPending }
+            if baked?.sky == .night {
+                windowWarmth.advance(dt:ambientPending,residents:sim?.villagers ?? [],reducedMotion:reduced)
+            }
+            ambientPending = 0
+            placeAmbience()
+        }
         guard sim != nil else { return }
         // People stroll a few pixels a second, so half the frames would show nothing new. Only falling files
         // and bursts need them all.
@@ -245,7 +287,8 @@ final class VillageView: NSView, FrameDriven {
             glints[i].wait = glints[i].every * .random(in: 0.7...1.3)
             let colors: [RelicGrade: RGB] = [.rare: 0xbfe0ff, .epic: 0xe3bfff, .legendary: 0xffe9a8]
             for _ in 0..<glints[i].grade.rawValue {
-                addSparkle(x: glints[i].x + .random(in: -4...4), y: glints[i].top * .random(in: 0.5...1.05),
+                let x = glints[i].x + .random(in: -4...4)
+                addSparkle(x: x, y: glints[i].top * .random(in: 0.5...1.05),
                            vx: 0, vy: 2, life: 0.7, color: colors[glints[i].grade] ?? 0xffffff)
             }
         }
@@ -253,40 +296,71 @@ final class VillageView: NSView, FrameDriven {
         placeActors()
     }
 
+    private func placeAmbience() {
+        guard let ambience else { return }
+        ambientSprites = ambience.sprites(at:ambientClock,windowWarmth:windowWarmth.values)
+        while ambientActors.count>ambientSprites.count { ambientActors.removeLast().layer.removeFromSuperlayer() }
+        while ambientActors.count<ambientSprites.count {
+            ambientActors.append(Actor(parent:backdrop,z:CGFloat(ambientActors.count)))
+        }
+        for (i,sprite) in ambientSprites.enumerated() {
+            ambientActors[i].set(sprite.image,x:sprite.x,y:sprite.y)
+        }
+    }
+
     private func placeActors() {
         guard let sim, let baked else {
             for (_, a) in villagers { a.layer.removeFromSuperlayer() }
             for (_, a) in files { a.layer.removeFromSuperlayer() }
             sparkles.forEach { $0.layer.removeFromSuperlayer() }
+            for actor in doorActors.values { actor.layer.removeFromSuperlayer() }
+            doorActors = [:]
             villagers = [:]; files = [:]; sparkles = []
+            residentMotion = ResidentMotion()
             return
         }
         let ground = baked.groundY
 
         let people = sim.villagers
+        let reduced = reduceAmbientMotion()
+        var visibleIDs: [Int] = []
         for v in people {
-            let frame = v.isWalking ? Int((clock + Double(v.id) * 0.07) / Self.stepTime) % 2 : 0
-            let image = villagerImage(shirt: v.id, frame: frame, facing: v.facing)
+            let pose = residentMotion.pose(for:v,time:clock,reducedMotion:reduced)
+            guard v.visit?.isVisible != false else { continue }
+            visibleIDs.append(v.id)
+            let aperture = [.doorBack,.doorHalf,.doorSliver].contains(pose)
+                ? entrancePlan.first(where:{ $0.address.id == v.visit?.entranceID })?.height : nil
+            let image = villagerImage(shirt:v.id,pose:pose,facing:v.facing,doorHeight:aperture)
             villagers[v.id, default: Actor(parent: actors, z: 1)].set(
                 image, x: Int(v.x.rounded()) - image.width / 2, y: ground)
         }
-        prune(&villagers, keeping: people.map(\.id))
+        prune(&villagers, keeping: visibleIDs)
+        residentMotion.keep(people.map(\.id))
+        let open = Set(people.compactMap { $0.visit?.opensDoor == true ? $0.visit?.entranceID : nil })
+        for entry in entrancePlan where open.contains(entry.address.id) {
+            if let image = openDoorImages[entry.height*2+(entry.rounded ? 1 : 0)] {
+                doorActors[entry.address.id,default:Actor(parent:actors,z:0.25)].set(
+                    image,x:Int(entry.address.x)-2,y:ground)
+            }
+        }
+        prune(&doorActors,keeping:entrancePlan.filter { open.contains($0.address.id) }.map { $0.address.id })
 
         let items = sim.files
         for f in items {
             var image = art.fileImage(f.category, bundle: f.isBundle)
             let centre = Int((f.x + (f.isCarried ? 0 : f.height * lean)).rounded())
             var x = centre - image.width / 2
-            var y = ground + Int(f.height.rounded())
+            let floor = ground
+            var y = floor + Int(f.height.rounded())
             if let facing = f.carrierFacing {
                 if f.isBundle {   // a cart, pulled along behind
-                    let half = art.villagerFrames(shirt: 0)[0].width / 2
+                    let half = art.residentImage(style:0,pose:.idle).width / 2
                     if facing < 0 { image = mirroredBundle(f.category) }
                     x = facing > 0 ? centre - half - image.width : centre + half + 1
                     x = min(max(x, 0), baked.width - image.width)
                     y = ground
                 } else {          // held overhead
-                    y = ground + 9
+                    y = floor + art.carriedFileHeight
                 }
             }
             // Carts stay behind people, files in front.
@@ -316,7 +390,10 @@ final class VillageView: NSView, FrameDriven {
             layer.contentsScale = 1
             layer.magnificationFilter = .nearest
             layer.zPosition = z
-            parent.addSublayer(layer)
+            // Keep the 2D sublayer order consistent with zPosition too: offscreen
+            // CALayer rendering does not reproduce every aspect of depth sorting.
+            let index = parent.sublayers?.firstIndex(where:{ $0.zPosition>z }) ?? (parent.sublayers?.count ?? 0)
+            parent.insertSublayer(layer,at:UInt32(index))
         }
 
         mutating func set(_ new: CGImage, x newX: Int, y newY: Int) {
@@ -334,15 +411,25 @@ final class VillageView: NSView, FrameDriven {
     }
 
     private var villagers: [Int: Actor] = [:]
+    private var doorActors: [Int: Actor] = [:]
     private var files: [Int: Actor] = [:]
     private var villagerImages: [Int: CGImage] = [:]
+    private var residentMotion = ResidentMotion()
 
-    private func villagerImage(shirt: Int, frame: Int, facing: Int) -> CGImage {
-        let n = shirt % ArtSpec.shirtCount
-        let key = n * 4 + frame * 2 + (facing < 0 ? 1 : 0)
+    private func villagerImage(shirt: Int, pose: ResidentPose, facing: Int, doorHeight: Int? = nil) -> CGImage {
+        let n = shirt % art.residentStyleCount
+        let key = ((n * ResidentPose.allCases.count + pose.rawValue) * 2 + (facing < 0 ? 1 : 0))*3
+            + (doorHeight == 6 ? 1 : doorHeight == 7 ? 2 : 0)
         if let cached = villagerImages[key] { return cached }
-        let frames = art.villagerFrames(shirt: n)
-        let image = HourLight.of(baked?.sky ?? .day).lit(frames[frame % frames.count], mirrored: facing < 0)
+        var image = HourLight.of(baked?.sky ?? .day).lit(art.residentImage(style:n,pose:pose),mirrored:facing<0)
+        if let doorHeight {
+            let source=PixelCanvas(width:7,height:11),clipped=PixelCanvas(width:7,height:11)
+            source.draw(image,x:0,y:0)
+            for y in 0..<(doorHeight-1) { for x in 2...4 {
+                if let color=source.color(x,y) { clipped.set(x,y,color) }
+            } }
+            image=clipped.image()
+        }
         villagerImages[key] = image
         return image
     }
@@ -418,18 +505,33 @@ final class VillageView: NSView, FrameDriven {
 
     /// The village without anything on its way (files, carts, sparkles), for a screen with `scale` pixels per
     /// point. Nil before anything is shown.
-    func picture(scale: CGFloat) -> VillagePicture? {
-        guard let bakedImage else { return nil }
-        let people = villagers.sorted { $0.key < $1.key }.compactMap { _, actor in
-            actor.image.map { (image: $0, x: actor.x, y: actor.y) }
+    func picture(scale: CGFloat, includeResidentWarmth: Bool = true) -> VillagePicture? {
+        guard !ambientSprites.isEmpty else { return nil }
+        // Returning residents acquire a new layer. Preserve the visible layer order when
+        // two residents overlap, rather than restoring their original id order.
+        let visible = Dictionary(uniqueKeysWithValues:villagers.values.map { (ObjectIdentifier($0.layer),$0) })
+        let people = (actors.sublayers ?? []).compactMap { layer -> SceneSprite? in
+            guard let actor = visible[ObjectIdentifier(layer)] else { return nil }
+            return actor.image.map { (image:$0,x:actor.x,y:actor.y) }
         }
+        let background = includeResidentWarmth ? ambientSprites : (ambience?.sprites(at:ambientClock) ?? ambientSprites)
         return VillagePicture(width: max(1, Int(bounds.width * scale)), height: max(1, Int(bounds.height * scale)),
-                              scale: pixelScale * scale, sprites: [(image: bakedImage, x: 0, y: 0)] + people)
+                              scale: pixelScale * scale, sprites: background + doorSprites + people)
+    }
+
+    private var doorSprites: [SceneSprite] {
+        doorActors.sorted { $0.key<$1.key }.compactMap { _,actor in
+            actor.image.map { (image:$0,x:actor.x,y:actor.y) }
+        }
     }
 
     #if !DV_RELEASE
     /// The files about just now, for choosing the moment of a snapshot.
     var filesInTown: [FileState] { sim?.files ?? [] }
+    var residentsInTown: [VillagerState] { sim?.villagers ?? [] }
+    var entrancesInTown: [TownEntrance] { entrancePlan.map(\.address) }
+    var residentRoutinePhase: SkyPhase? { sim?.routinePhase }
+    var residentWindowWarmth: [Int:Double] { windowWarmth.values }
 
     /// The scene as it looks now, at the screen's own pixel size.
     func snapshot() -> CGImage {

@@ -106,7 +106,7 @@ enum UISnapshots {
     /// What a click does while another app is in front. The windows cannot be seen.
     private static func checkFirstClick() {
         let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: AtlasArt(), updater: noUpdates)
         let guide = windows.make(.guide)
         guide.layoutIfNeeded()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
@@ -178,7 +178,7 @@ enum UISnapshots {
         let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
         let wallpaper = wallpaper(game)
-        let windows = AppWindows(game: game, login: LoginItem(live: false, isOn: true), wallpaper: wallpaper, art: PlaceholderArt(), updater: updater ?? noUpdates)
+        let windows = AppWindows(game: game, login: LoginItem(live: false, isOn: true), wallpaper: wallpaper, art: AtlasArt(), updater: updater ?? noUpdates)
         windows.pretend(newRelics: ["monday_mug", "new_year_bell"])
         return (windows, wallpaper)
     }
@@ -193,7 +193,7 @@ enum UISnapshots {
                              newRelics: Int = 0, updater: Updater? = nil) {
         let game = GameController(store: nil, state: state, settings: settings)
         game.pretend(watching: watching)
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: AtlasArt(), updater: noUpdates)
         if newRelics > 0 { windows.pretend(newRelics: Set(state.foundRelics.prefix(newRelics))) }
         print("== \(title) (\(L10n.language))")
         for item in StatusMenu(game: game, windows: windows, updater: updater ?? noUpdates).menu.items {
@@ -213,7 +213,7 @@ enum UISnapshots {
             settings.launchAtLogin = wanted
             let game = GameController(store: nil, state: .fresh(), settings: settings)
             let login = LoginItem(live: false, isOn: !wanted)
-            let windows = AppWindows(game: game, login: login, wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
+            let windows = AppWindows(game: game, login: login, wallpaper: wallpaper(game), art: AtlasArt(), updater: noUpdates)
             let window = windows.pretendOpen(.guide)
             let before = (game.settings.onboardingShown, login.isOn)
             if button {
@@ -241,7 +241,7 @@ enum UISnapshots {
         var settings = AppSettings()
         settings.screens["GONE"] = .skyOnly
         let game = GameController(store: store, state: .fresh(), settings: settings)
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: AtlasArt(), updater: noUpdates)
         windows.pretendOpen(.guide).close()
         game.settings.dockPlacement = .screenBottom
         game.settings.skyMode = .fixed(.night)
@@ -256,7 +256,7 @@ enum UISnapshots {
     /// The guide's window follows its contents, keeping its title bar in place.
     private static func checkGuideSize() {
         let game = GameController(store: nil, state: .fresh(), settings: AppSettings())
-        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: PlaceholderArt(), updater: noUpdates)
+        let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: AtlasArt(), updater: noUpdates)
         let window = windows.make(.guide)
         for watching in [false, true, false] {
             game.pretend(watching: watching)

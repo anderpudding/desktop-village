@@ -1,0 +1,1057 @@
+{
+  "buildings/building_art_1": {
+    "door": {
+      "x": 10,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_2": {
+    "door": {
+      "x": 12,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_3": {
+    "door": {
+      "x": 13,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_4": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_5": {
+    "door": {
+      "x": 16,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_6": {
+    "door": {
+      "x": 17,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_7": {
+    "door": {
+      "x": 18,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_art_8": {
+    "door": {
+      "x": 19,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_1": {
+    "door": {
+      "x": 9,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_2": {
+    "door": {
+      "x": 11,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_3": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_4": {
+    "door": {
+      "x": 19,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_5": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_6": {
+    "door": {
+      "x": 23,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_7": {
+    "door": {
+      "x": 25,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_history_8": {
+    "door": {
+      "x": 27,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_1": {
+    "door": {
+      "x": 9,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_2": {
+    "door": {
+      "x": 11,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_3": {
+    "door": {
+      "x": 13,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_4": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_5": {
+    "door": {
+      "x": 16,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_6": {
+    "door": {
+      "x": 17,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_7": {
+    "door": {
+      "x": 18,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_music_8": {
+    "door": {
+      "x": 19,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_tech_1": {
+    "door": {
+      "x": 11,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_tech_2": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 10,
+        "y": 25
+      }
+    ]
+  },
+  "buildings/building_tech_3": {
+    "door": {
+      "x": 19,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 11,
+        "y": 28
+      }
+    ]
+  },
+  "buildings/building_tech_4": {
+    "door": {
+      "x": 23,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 12,
+        "y": 31
+      }
+    ]
+  },
+  "buildings/building_tech_5": {
+    "door": {
+      "x": 25,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 13,
+        "y": 34
+      }
+    ]
+  },
+  "buildings/building_tech_6": {
+    "door": {
+      "x": 27,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 14,
+        "y": 36
+      }
+    ]
+  },
+  "buildings/building_tech_7": {
+    "door": {
+      "x": 29,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 15,
+        "y": 38
+      }
+    ]
+  },
+  "buildings/building_tech_8": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 15,
+        "y": 40
+      }
+    ]
+  },
+  "buildings/building_trade_1": {
+    "door": {
+      "x": 10,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_2": {
+    "door": {
+      "x": 12,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_3": {
+    "door": {
+      "x": 14,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_4": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_5": {
+    "door": {
+      "x": 16,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_6": {
+    "door": {
+      "x": 17,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_7": {
+    "door": {
+      "x": 18,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_trade_8": {
+    "door": {
+      "x": 19,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_1": {
+    "door": {
+      "x": 4,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_2": {
+    "door": {
+      "x": 4,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_3": {
+    "door": {
+      "x": 4,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_4": {
+    "door": {
+      "x": 4,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_5": {
+    "door": {
+      "x": 5,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_6": {
+    "door": {
+      "x": 5,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_7": {
+    "door": {
+      "x": 6,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "buildings/building_mystic_8": {
+    "door": {
+      "x": 6,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "houses/house_0_low": {
+    "door": {
+      "x": 12,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "houses/house_0_tall": {
+    "door": {
+      "x": 12,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "houses/house_1_low": {
+    "door": {
+      "x": 13,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "houses/house_1_tall": {
+    "door": {
+      "x": 13,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "houses/house_2_low": {
+    "door": {
+      "x": 14,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 17,
+        "y": 23
+      }
+    ]
+  },
+  "houses/house_2_tall": {
+    "door": {
+      "x": 14,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 17,
+        "y": 33
+      }
+    ]
+  },
+  "houses/house_3_low": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 13,
+        "y": 24
+      }
+    ]
+  },
+  "houses/house_3_tall": {
+    "door": {
+      "x": 15,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 13,
+        "y": 33
+      }
+    ]
+  },
+  "houses/house_4_low": {
+    "door": {
+      "x": 12,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 9,
+        "y": 23
+      }
+    ]
+  },
+  "houses/house_4_tall": {
+    "door": {
+      "x": 12,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 9,
+        "y": 32
+      }
+    ]
+  },
+  "houses/house_5_low": {
+    "door": {
+      "x": 16,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 17,
+        "y": 26
+      }
+    ]
+  },
+  "houses/house_5_tall": {
+    "door": {
+      "x": 16,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 17,
+        "y": 35
+      }
+    ]
+  },
+  "houses/house_6_low": {
+    "door": {
+      "x": 14,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 17,
+        "y": 22
+      }
+    ]
+  },
+  "houses/house_6_tall": {
+    "door": {
+      "x": 14,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 17,
+        "y": 31
+      }
+    ]
+  },
+  "houses/house_7_low": {
+    "door": {
+      "x": 13,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 11,
+        "y": 26
+      }
+    ]
+  },
+  "houses/house_7_tall": {
+    "door": {
+      "x": 13,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": [
+      {
+        "x": 11,
+        "y": 36
+      }
+    ]
+  },
+  "landmarks/landmark_base_neutral_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_1": {
+    "door": {
+      "x": 21,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_2": {
+    "door": {
+      "x": 26,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_3": {
+    "door": {
+      "x": 31,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_4": {
+    "door": {
+      "x": 34,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_5": {
+    "door": {
+      "x": 37,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_6": {
+    "door": {
+      "x": 40,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_7": {
+    "door": {
+      "x": 42,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_neutral_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_art_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_history_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_music_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_tech_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_trade_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  },
+  "landmarks/landmark_base_mystic_8": {
+    "door": {
+      "x": 44,
+      "height": 7,
+      "rounded": true
+    },
+    "chimneys": []
+  }
+}
