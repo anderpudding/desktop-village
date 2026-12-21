@@ -16,7 +16,7 @@ let package = Package(
         .target(
             name: "VillageResources",
             path: "Resources",
-            exclude: ["Info.plist"],
+            exclude: ["Info.plist", "AppIcon.icns"],
             resources: [.copy("Art")]
         ),
         .executableTarget(
