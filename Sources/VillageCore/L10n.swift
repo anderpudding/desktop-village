@@ -59,6 +59,8 @@ public enum L10n {
         case observerHint, relicBookItem, newRelics, settingsItem, checkForUpdates, getUpdate, quit
         // In the wrong folder
         case moveTitle, moveText, moveOpenAnyway
+        // A save that could not be loaded
+        case saveTroubleTitle, saveSetAsideGame, saveSetAsideSettings, saveUnreadable, saveShowFile, saveOK
         // Main menu, for its keyboard shortcuts
         case editMenu, undo, redo, cut, copy, paste, selectAll, windowMenu, minimize, closeWindow
         // Settings
@@ -105,6 +107,19 @@ public enum L10n {
                 "여기에서 열면 휴지통 권한, 자동 시작, 업데이트가 제대로 되지 않을 수 있어요.\n\n앱을 종료하고 DesktopVillage를 응용 프로그램 폴더로 옮긴 다음, 거기에서 열어 주세요.",
                 "Opened from here, access to the Trash, starting at login and updates may not work properly.\n\nQuit, move DesktopVillage to your Applications folder, and open it from there.")
             case .moveOpenAnyway: ("그래도 열기", "Open Anyway")
+
+            case .saveTroubleTitle: ("저장된 내용을 다 불러오지 못했어요", "Not Everything That Was Saved Could Be Loaded")
+            case .saveSetAsideGame: (
+                "저장된 마을 파일이 망가져 있어서 마을을 새로 시작했어요. 이전 파일은 지우지 않고 \u{201C}%@\u{201D}(이)라는 이름으로 같은 폴더에 남겨 두었어요.",
+                "The saved village was damaged, so a new one has begun. The old file was not deleted: it is in the same folder, named \u{201C}%@\u{201D}.")
+            case .saveSetAsideSettings: (
+                "저장된 설정 파일이 망가져 있어서 처음 설정으로 시작했어요. 이전 파일은 지우지 않고 \u{201C}%@\u{201D}(이)라는 이름으로 같은 폴더에 남겨 두었어요.",
+                "The saved settings were damaged, so the app starts with its defaults. The old file was not deleted: it is in the same folder, named \u{201C}%@\u{201D}.")
+            case .saveUnreadable: (
+                "저장 파일을 열 수 없어서, 앱을 다시 켤 때까지 마을에 생기는 일은 저장되지 않아요. 저장 파일은 그대로 두었어요. Mac을 재시동한 뒤 앱을 다시 켜 보세요.",
+                "The save can't be opened, so nothing that happens in the village is saved until the app is started again. The save itself was left as it is. Try restarting your Mac, then open the app again.")
+            case .saveShowFile: ("파일 보기", "Show File")
+            case .saveOK: ("확인", "OK")
 
             case .editMenu: ("편집", "Edit")
             case .undo: ("실행 취소", "Undo")

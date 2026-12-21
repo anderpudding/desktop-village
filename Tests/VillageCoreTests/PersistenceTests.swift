@@ -341,3 +341,57 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     enc.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
     #expect(String(decoding: try enc.encode(expected), as: UTF8.self) == json)
 }
+
+// MARK: Telling the user
+
+@Test func nothingToTellAfterAGoodOrMissingSave() throws {
+    let sb = try Sandbox(); defer { sb.cleanup() }
+    let first = store(sb)
+    _ = first.loadGame(); _ = first.loadSettings()
+    #expect(first.troubles.isEmpty)
+    try first.saveGame(playedState())
+    try first.saveSettings(AppSettings())
+    let second = store(sb)
+    _ = second.loadGame(); _ = second.loadSettings()
+    #expect(second.troubles.isEmpty)
+    #expect(SaveTrouble.message(second.troubles) == nil)
+}
+
+@Test func aSetAsideFileIsToldWithItsBackupName() throws {
+    let sb = try Sandbox(); defer { sb.cleanup() }
+    try FileManager.default.createDirectory(at: sb.dir, withIntermediateDirectories: true)
+    try Data("{".utf8).write(to: sb.dir.appendingPathComponent("state.json"))
+    try Data("no".utf8).write(to: sb.dir.appendingPathComponent("settings.json"))
+    let s = store(sb)
+    _ = s.loadGame(); _ = s.loadSettings()
+    let game = sb.files(prefix: "state.unreadable-")[0].lastPathComponent
+    let settings = sb.files(prefix: "settings.unreadable-")[0].lastPathComponent
+    #expect(s.troubles == [.setAside(.game, backupName: game), .setAside(.settings, backupName: settings)])
+    #expect(s.url(ofBackup: game).resolvingSymlinksInPath().path == sb.files(prefix: "state.unreadable-")[0].resolvingSymlinksInPath().path)
+
+    let message = try #require(SaveTrouble.message(s.troubles, in: .en))
+    #expect(message.backup == game)
+    #expect(message.text.contains(game) && message.text.contains(settings))
+    #expect(message.text.contains("new one has begun") && message.text.contains("defaults"))
+    #expect(try #require(SaveTrouble.message(s.troubles, in: .ko)).text.contains("새로 시작"))
+}
+
+@Test func aFileThatCannotBeReadIsToldOnce() throws {
+    let sb = try Sandbox(); defer { sb.cleanup() }
+    try store(sb).saveGame(playedState())
+    try store(sb).saveSettings(AppSettings())
+    for name in ["state", "settings"] {
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: sb.dir.appendingPathComponent("\(name).json").path)
+    }
+    defer {
+        for name in ["state", "settings"] {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: sb.dir.appendingPathComponent("\(name).json").path)
+        }
+    }
+    let s = store(sb)
+    _ = s.loadGame(); _ = s.loadGame(); _ = s.loadSettings()
+    #expect(s.troubles == [.unreadable(.game), .unreadable(.settings)])
+    let message = try #require(SaveTrouble.message(s.troubles, in: .en))
+    #expect(message.backup == nil)
+    #expect(message.text == L10n.t(.saveUnreadable, in: .en))   // said once for both
+}
