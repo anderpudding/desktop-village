@@ -35,16 +35,8 @@ import Testing
         #expect(!Launch.makesWay(copy(20, 0), others: [copy(10, 0.5)]))
     }
 
-    #if !DV_RELEASE
-    @Test func aDevelopmentRunWithItsOwnSaveMayRunNextToAnotherCopy() {
-        #expect(Launch.hasItsOwnSave(["DV_DATA_DIR": "/tmp/x"]))
-        #expect(!Launch.hasItsOwnSave(["DV_DATA_DIR": ""]))   // which means the usual place
-        #expect(!Launch.hasItsOwnSave(["DV_TRASH_DIR": "/tmp/x"]))
-        #expect(!Launch.hasItsOwnSave([:]))
-    }
-    #else
+    #if DV_RELEASE
     @Test func aReleaseKnowsNoDevelopmentRuns() {
-        #expect(!Launch.hasItsOwnSave(["DV_DATA_DIR": "/tmp/x"]))
         #expect(DevelopmentRun(environment: ["DV_DATA_DIR": "/tmp/x", "DV_DEMO": "1"]) == DevelopmentRun(environment: [:]))
     }
     #endif

@@ -264,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
-    private static var saveDirectory: URL { standInDirectory ?? usualDirectory }
+    static var saveDirectory: URL { standInDirectory ?? usualDirectory }
 
     private static var usualDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser

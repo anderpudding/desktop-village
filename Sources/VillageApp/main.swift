@@ -13,13 +13,22 @@ MainActor.assumeIsolated {
     #if !DV_RELEASE
     if drawPictures(environment, demo) { exit(0) }   // off screen; never opens a window
     #endif
-    if !Launch.hasItsOwnSave(environment), anotherCopyCameFirst() { exit(0) }
+    // Before anything is read. A made-up village has no save.
+    var lock: SaveLock?
+    if demo.village == nil {
+        switch SaveLock.take(in: AppDelegate.saveDirectory) {
+        case .mine(let mine): lock = mine
+        case .taken: exit(0)
+        case .unavailable: if anotherCopyCameFirst() { exit(0) }
+        }
+    }
     let delegate = AppDelegate(demo: demo)
     app.delegate = delegate
-    withExtendedLifetime(delegate) { app.run() }
+    withExtendedLifetime((delegate, lock)) { app.run() }
 }
 
-/// Only copies of this user count: macOS does not list those of others.
+/// For a save folder that cannot be locked: any other copy counts, also one with a save of its own. Only copies of
+/// this user count: macOS does not list those of others.
 private func anotherCopyCameFirst() -> Bool {
     guard let id = Bundle.main.bundleIdentifier else { return false }
     let me = NSRunningApplication.current

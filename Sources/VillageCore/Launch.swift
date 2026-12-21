@@ -23,15 +23,6 @@ public enum Launch {
         }
     }
 
-    /// A development run that keeps its save in a place of its own is in nobody's way.
-    public static func hasItsOwnSave(_ environment: [String: String]) -> Bool {
-        #if DV_RELEASE
-        return false
-        #else
-        return environment["DV_DATA_DIR"]?.isEmpty == false
-        #endif
-    }
-
     /// Whether the app is in one of the folders for apps. Elsewhere, as in a disk image or among the downloads, macOS may
     /// run it from a temporary place, which breaks starting at login, permissions and updates.
     public static func isInstalled(_ app: URL, home: URL) -> Bool {
