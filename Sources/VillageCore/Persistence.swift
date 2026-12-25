@@ -18,13 +18,15 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var pendingWallpaperRestores: [String] = []
     /// Displays that kept their wallpaper when that of another one was changed.
     public var unreachedDisplays: [String] = []
+    /// What every display was like when it was last connected: a change can reach those that are not, too.
+    public var seenDisplays: [String: SeenDisplay] = [:]
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
         case dockPlacement, skyMode, paused, launchAtLogin, screens
         case originalWallpapers, originalWallpaperLooks, onboardingShown, wallpaperSync
-        case wallpaperAnswered, pendingWallpaperRestores, unreachedDisplays
+        case wallpaperAnswered, pendingWallpaperRestores, unreachedDisplays, seenDisplays
     }
 
     /// Every key is optional so adding a setting later never wipes existing ones.
@@ -42,6 +44,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         wallpaperAnswered = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAnswered) ?? false
         pendingWallpaperRestores = try c.decodeIfPresent([String].self, forKey: .pendingWallpaperRestores) ?? []
         unreachedDisplays = try c.decodeIfPresent([String].self, forKey: .unreachedDisplays) ?? []
+        seenDisplays = try c.decodeIfPresent([String: SeenDisplay].self, forKey: .seenDisplays) ?? [:]
     }
 }
 

@@ -43,6 +43,7 @@ final class WallpaperManager: ObservableObject {
     /// Where the pictures go. Nil writes none: a development run keeps out of the usual folder.
     private let folder: URL?
     private let ourFolders: [URL]
+    private let files = FileProbe()
     private var screens: [Screen] = []
     private var policy = SnapshotPolicy()
     /// In memory only, and for the next attempt only.
@@ -55,6 +56,9 @@ final class WallpaperManager: ObservableObject {
     /// Wallpapers are being changed, or were changed so recently that macOS may not tell the truth about them.
     private var working = false
     private var timer: Timer?
+    #if DEBUG
+    fileprivate var pretends = false
+    #endif
     private var checked: (settings: AppSettings, screens: [String: ScreenContent])?
 
     /// `standInFolder` is where a development run may write its pictures.
@@ -63,11 +67,15 @@ final class WallpaperManager: ObservableObject {
         self.development = development
         folder = standInFolder ?? (development.dataDirectoryOverridden || development.demo ? nil : usualFolder)
         ourFolders = [usualFolder, standInFolder].compactMap { $0 }
+        files.onLateAnswer = { [weak self] in self?.heardLate() }
     }
 
     func start() {
         let timer = Timer(timeInterval: 60, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshPending() }
+            MainActor.assumeIsolated {
+                self?.remember()
+                self?.refreshPending()
+            }
         }
         timer.tolerance = 10
         RunLoop.main.add(timer, forMode: .common)
@@ -101,11 +109,18 @@ final class WallpaperManager: ObservableObject {
 
     /// The picture may be out of date.
     func note(_ reason: SnapshotReason) {
-        guard working || !targets().isEmpty else {
+        guard working || !filesAreKnown || !targets().isEmpty else {
             agreed = [:]   // an attempt, if not a successful one
             return
         }
         if policy.shouldRefresh(reason, now: Date()) { refreshSoon("\(reason)") }
+    }
+
+    /// A drive that did not answer is back. What it kept from happening may be possible now.
+    private func heardLate() {
+        check()
+        if restoreIsDue { work() }
+        note(.skyPhaseChanged)
     }
 
     private func refreshPending() {
@@ -134,6 +149,7 @@ final class WallpaperManager: ObservableObject {
         working = true
         Task {
             while true {
+                await lookAtFiles()
                 let yes = agreed
                 agreed = [:]
                 if restoreStep(yes) != nil {
@@ -175,6 +191,18 @@ final class WallpaperManager: ObservableObject {
 
     /// Looks again at what the displays have for a wallpaper: the user can change it at any time.
     func check() {
+        tell()
+        Task {
+            await lookAtFiles()
+            tell()
+        }
+    }
+
+    private func tell() {
+        #if DEBUG
+        if pretends { return }
+        #endif
+        remember()
         let rules = rules()
         let reached = rules.reachedDisplays
         if !reached.isEmpty { game.settings.unreachedDisplays.removeAll { reached.contains($0) } }
@@ -194,8 +222,21 @@ final class WallpaperManager: ObservableObject {
         }
     }
 
+    /// What the connected displays show, for when they are unplugged. Does not look at any files.
+    private func remember() {
+        guard !working, !screens.isEmpty else { return }
+        let names = Dictionary(NSScreen.connected().map { ($0.key, $0.name) }, uniquingKeysWith: { a, _ in a })
+        let seen = rules().seeing(names: names, looks: looks())
+        if seen != game.settings.seenDisplays { game.settings.seenDisplays = seen }
+    }
+
+    /// The connected ones first.
     private func named(_ keys: [String]) -> [Named] {
-        NSScreen.connected().filter { keys.contains($0.key) }.map { Named(key: $0.key, name: $0.name) }
+        let connected = NSScreen.connected()
+        let others = keys.filter { key in !connected.contains { $0.key == key } }.compactMap { key in
+            game.settings.seenDisplays[key].map { Named(key: key, name: L10n.t(.wallpaperUnplugged, $0.name)) }
+        }
+        return connected.filter { keys.contains($0.key) }.map { Named(key: $0.key, name: $0.name) } + others
     }
 
     // MARK: Consent
@@ -248,7 +289,9 @@ final class WallpaperManager: ObservableObject {
         check()
     }
 
-    private var restoreIsDue: Bool { !game.settings.pendingWallpaperRestores.isEmpty && restoreStep(agreed) != nil }
+    private var restoreIsDue: Bool {
+        !game.settings.pendingWallpaperRestores.isEmpty && (!filesAreKnown || restoreStep(agreed) != nil)
+    }
 
     /// Nil when there is nothing to do, or not now.
     private func restoreStep(_ yes: [String: URL]) -> RestoreStep? {
@@ -262,6 +305,7 @@ final class WallpaperManager: ObservableObject {
 
     private func restore(_ yes: [String: URL]) async {
         while true {
+            await lookAtFiles()
             var rules = rules(yes)
             let step = rules.nextRestore()
             tries = rules.tries
@@ -303,8 +347,14 @@ final class WallpaperManager: ObservableObject {
             return DisplayWallpaper(key: key, url: current(screen), isShown: shown.contains(key))
         }
         return WallpaperRules(displays: displays, settings: game.settings, development: development, agreed: yes ?? agreed,
-                              tries: tries, ourFolders: ourFolders, fileExists: Self.fileExists)
+                              tries: tries, ourFolders: ourFolders, fileExists: files.exists)
     }
+
+    /// Brings what `rules` knows about the user's pictures up to date, if they can be looked at in reasonable time.
+    private func lookAtFiles() async { await files.refresh(rules().files) }
+
+    /// Whether they have been looked at. Until then they count as missing.
+    private var filesAreKnown: Bool { files.knows(rules().files) }
 
     private func current(_ screen: NSScreen) -> URL? {
         NSWorkspace.shared.desktopImageURL(for: screen)
@@ -316,6 +366,7 @@ final class WallpaperManager: ObservableObject {
     private func change(_ key: String, to url: URL?, look: WallpaperLook? = nil, _ detail: String,
                         decide: () -> WallpaperDecision) async {
         var recorded = false
+        await lookAtFiles()
         if decide().obstacle == nil {
             let new = rules().recording(looks())
             if new != game.settings { game.settings = new }
@@ -379,11 +430,6 @@ final class WallpaperManager: ObservableObject {
 
     // MARK: Files
 
-    nonisolated private static func fileExists(_ url: URL) -> Bool {
-        var isDirectory: ObjCBool = false
-        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && !isDirectory.boolValue
-    }
-
     /// Returns what went wrong.
     nonisolated private static func write(_ picture: VillagePicture, to url: URL) -> String? {
         guard let image = picture.render() else { return "drawing" }
@@ -406,6 +452,7 @@ final class WallpaperManager: ObservableObject {
 extension WallpaperManager {
     /// For looking at the windows.
     func pretend(notRestorable: [Named] = [], stoppedBy: [Named] = [], unreadable: [Named] = [], canRestore: Bool = false) {
+        pretends = true
         self.notRestorable = notRestorable
         self.stoppedBy = stoppedBy
         self.unreadable = unreadable

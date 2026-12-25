@@ -69,7 +69,7 @@ public enum L10n {
         case screensSection, screensNote, screenVillage, screenSkyOnly, screenOff
         case behaviourSection, pause, pauseNote, launchAtLogin, launchNeedsApproval, openLoginItems, launchFailed
         case wallpaperSection, wallpaperSync, wallpaperSyncNote, wallpaperByHand, wallpaperRestorable
-        case wallpaperEveryDisplay, wallpaperKeepsMatching, wallpaperStopped, wallpaperReview, wallpaperUnreadable
+        case wallpaperEveryDisplay, wallpaperUnplugged, wallpaperKeepsMatching, wallpaperStopped, wallpaperReview, wallpaperUnreadable
         case restoreWallpaper, restoreNote, restoreByHandTitle, restoreByHandText, restoreByHandLater, openWallpaperSettings
         case wallpaperQuestion, wallpaperQuestionRestore, wallpaperMatch, wallpaperKeep, wallpaperDontRestore
         case accessSection, accessOn, accessPaused, accessOff, guideAgain
@@ -176,8 +176,9 @@ public enum L10n {
                 "나중에 설정에서 되돌릴 수 있어요. 모니터나 데스크탑마다 배경화면이 다르면 일부는 직접 다시 골라야 할 수도 있어요.",
                 "You can restore your wallpaper later in Settings. If your displays or Spaces have different ones, you may have to choose some of them again yourself.")
             case .wallpaperEveryDisplay: (
-                "모든 모니터와 데스크탑(Space)의 배경화면이 함께 바뀔 수 있어요.",
-                "This may change the wallpaper on every display and in every Space.")
+                "모든 모니터와 데스크탑(Space)의 배경화면이 함께 바뀔 수 있어요. 가끔 쓰는 모니터가 있으면 먼저 연결해 주세요. 그래야 앱이 원래 배경화면을 기억해 둘 수 있어요.",
+                "This may change the wallpaper on every display and in every Space. If you have a display you use now and then, connect it first, so that the app can remember its wallpaper.")
+            case .wallpaperUnplugged: ("%@ (연결 안 됨)", "%@ (not connected)")
             case .wallpaperKeepsMatching: (
                 "맞춰 두는 동안 다른 배경화면을 고르면 다시 마을로 바뀔 수 있어요. 되돌릴 때는 가능하면 마지막에 고른 배경화면이 돌아와요.",
                 "While it matches, a wallpaper you choose may be changed back to the village. Restoring brings back the last one you chose, where possible.")

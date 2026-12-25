@@ -1,0 +1,77 @@
+import Foundation
+import os
+import Testing
+@testable import VillageApp
+
+/// A drive that does not answer until it is told to.
+private final class Drive: Sendable {
+    let isBack = DispatchSemaphore(value: 0)
+    private let count = OSAllocatedUnfairLock(initialState: 0)
+    private let onMain = OSAllocatedUnfairLock(initialState: false)
+
+    var looks: Int { count.withLock { $0 } }
+    var wasOnMain: Bool { onMain.withLock { $0 } }
+
+    @Sendable func look(_ url: URL) -> Bool {
+        count.withLock { $0 += 1 }
+        if Thread.isMainThread { onMain.withLock { $0 = true } }
+        if url.path.hasPrefix("/Volumes/") { isBack.wait() }
+        return !url.path.contains("gone")
+    }
+}
+
+@MainActor
+@Suite struct FileProbeTests {
+    private let here = URL(fileURLWithPath: "/Users/x/a.jpg", isDirectory: false)
+    private let gone = URL(fileURLWithPath: "/Users/x/gone.jpg", isDirectory: false)
+    private let far = URL(string: "file:///Volumes/nas/b.jpg")!
+
+    @Test func answersAreThereOnceLookedFor() async {
+        let drive = Drive(), probe = FileProbe(look: drive.look)
+        #expect(!probe.exists(here) && !probe.knows([here]))
+        await probe.refresh([here, gone])
+        #expect(probe.exists(here) && !probe.exists(gone))
+        #expect(probe.knows([here, gone]) && probe.knows([]) && !probe.knows([here, far]))
+        #expect(!drive.wasOnMain)
+    }
+
+    /// The drive is gone: the app goes on, and takes the picture for missing until it hears otherwise.
+    @Test func aDriveThatDoesNotAnswerHoldsNothingUp() async {
+        let drive = Drive(), probe = FileProbe(patience: 0.1, look: drive.look)
+        await probe.refresh([here, far])
+        #expect(probe.exists(here) && !probe.exists(far) && probe.knows([far]))
+        // Asked again, it is neither waited for nor looked at twice.
+        let looks = drive.looks
+        await probe.refresh([far])
+        #expect(drive.looks == looks)
+        // It is back.
+        await withCheckedContinuation { late in
+            probe.onLateAnswer = { late.resume() }
+            drive.isBack.signal()
+        }
+        #expect(probe.exists(far))
+        drive.isBack.signal()
+        await probe.refresh([far])
+        #expect(probe.exists(far) && drive.looks == looks + 1)
+    }
+
+    @Test func severalCanWaitForTheSameFile() async {
+        let drive = Drive(), probe = FileProbe(patience: 60, look: drive.look)
+        async let one: Void = probe.refresh([far])
+        async let two: Void = probe.refresh([far, here])
+        while drive.looks < 2 { await Task.yield() }
+        drive.isBack.signal()
+        _ = await (one, two)
+        #expect(probe.exists(far) && probe.exists(here) && drive.looks == 2)
+    }
+
+    @Test func aFolderIsNoPicture() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("a.png")
+        #expect(!FileProbe.isFile(folder) && !FileProbe.isFile(file))
+        try Data().write(to: file)
+        #expect(FileProbe.isFile(file))
+    }
+}

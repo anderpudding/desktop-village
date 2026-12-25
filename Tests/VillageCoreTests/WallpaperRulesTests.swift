@@ -29,6 +29,7 @@ private struct FakeMac {
 
     let world: World
     var displays: [DisplayWallpaper]
+    var unplugged: [DisplayWallpaper] = []
     var settings = AppSettings()
     var tries: [String: Int] = [:]
     var agreed: [String: URL] = [:]
@@ -45,7 +46,20 @@ private struct FakeMac {
                        tries: tries, ourFolders: [folder], fileExists: { $0 != gone })
     }
 
-    func shows(_ key: String) -> URL? { displays.first { $0.key == key }?.url }
+    func shows(_ key: String) -> URL? { (displays + unplugged).first { $0.key == key }?.url }
+
+    /// The app has had the time to look at what is there.
+    mutating func look() { settings.seenDisplays = rules.seeing(names: [:], looks: [:]) }
+
+    mutating func unplug(_ key: String) {
+        look()
+        unplugged.append(displays.remove(at: displays.firstIndex { $0.key == key }!))
+    }
+
+    mutating func plugIn(_ key: String) {
+        displays.append(unplugged.remove(at: unplugged.firstIndex { $0.key == key }!))
+        look()
+    }
 
     /// The user picks a wallpaper.
     mutating func pick(_ url: URL?, on key: String) {
@@ -111,6 +125,7 @@ private struct FakeMac {
         let before = displays
         let spreads = world == .everyChangeSpreads || world == .onlyTheFirstSpreads && changes.isEmpty
         for i in displays.indices where spreads || displays[i].key == key { displays[i].url = url }
+        if spreads { for i in unplugged.indices { unplugged[i].url = url } }
         changes.append(key)
         var r = rules
         r.learn(from: before, changing: key, to: url)
@@ -318,14 +333,17 @@ private struct FakeMac {
         mac.refresh()
         #expect(mac.changes == ["A"] && mac.shows("B") == moving)
         #expect(mac.rules.matchStoppers == ["B"])
-        // Unplugged again, it is in nobody's way.
-        mac.displays.removeLast()
+        // Unplugged again, it needs the yes all the same.
+        mac.unplug("B")
         mac.refresh()
+        #expect(mac.changes == ["A"] && mac.shows("B") == moving)
+        #expect(mac.rules.matchStoppers == ["B"])
+        mac.yes()
         #expect(mac.changes == ["A", "A"])
         // One that already shows our picture neither.
         mac.displays.append(off("C", ours("A-a")))
         mac.refresh()
-        #expect(mac.changes.count == 3 && mac.settings.originalWallpapers.keys.sorted() == ["A"])
+        #expect(mac.changes.count == 3 && mac.settings.originalWallpapers == ["A": moving, "B": moving])
     }
 
     /// Plugged in between the question and the attempt: the yes was not about this one.
@@ -336,6 +354,135 @@ private struct FakeMac {
         mac.displays.append(off("B", moving))
         mac.refresh()
         #expect(mac.changes.isEmpty && mac.agreed.isEmpty)
+    }
+
+    /// Only pictures the user could have back are looked for: nothing else would be of use.
+    @Test func theFilesThatMatter() {
+        var s = agreedSettings()
+        s.originalWallpapers = ["B": picture("b"), "C": moving]
+        s.seenDisplays = ["D": SeenDisplay(name: "D", wallpaper: gone, isShown: true)]
+        #expect(rules(on("A", picture("a")), on("B", ours("B-a")), on("E", nil), settings: s).files == [picture("a"), picture("b"), gone])
+    }
+
+    // MARK: Displays that are not connected
+
+    /// The village is switched on with only the built-in display there: the picture on the big one is not lost.
+    @Test(arguments: FakeMac.World.allCases)
+    fileprivate func aPictureOnAnUnpluggedDisplayComesBack(world: FakeMac.World) {
+        var mac = FakeMac(world, on("built-in", ours("built-in-a")), on("LG", picture("lg")))
+        mac.unplug("LG")
+        mac.yes()
+        #expect(mac.changes == ["built-in"])
+        #expect(mac.settings.originalWallpapers == ["LG": picture("lg")])
+        mac.refresh()
+        #expect(mac.changes.count == 2)
+        #expect(mac.rules.canRestore)
+        mac.plugIn("LG")
+        #expect(mac.restore() != nil)
+        #expect(mac.shows("LG") == picture("lg"))
+    }
+
+    /// Asked for while it is away, the restore is done when it is back.
+    @Test func restoringBeforeTheDisplayIsBack() {
+        var mac = FakeMac(.everyChangeSpreads, on("A", picture("a")), on("B", picture("b")))
+        mac.unplug("B")
+        mac.yes()
+        #expect(mac.shows("B") == mac.shows("A"))
+        mac.settings = mac.rules.startingRestore
+        mac.plugIn("B")
+        #expect(mac.settings.pendingWallpaperRestores == ["A", "B"])
+        #expect(mac.continueRestore() == ["A"])   // both cannot be had where changes spread
+        #expect(mac.shows("B") == picture("b"))
+    }
+
+    @Test(arguments: [moving, gone])
+    func anUnpluggedDisplayThatCannotBeRestoredNeedsAYes(wallpaper: URL) {
+        var mac = FakeMac(.everyChangeSpreads, on("A", picture("a")), on("B", wallpaper))
+        mac.unplug("B")
+        mac.settings.answerWallpaper(sync: true)
+        mac.refresh()
+        #expect(mac.changes.isEmpty && mac.shows("B") == wallpaper)
+        #expect(mac.rules.mayMatch("A") == .leaveAlone(.stopped(by: ["B"])))
+        #expect(mac.rules.matchStoppers == ["B"] && mac.rules.byHand == ["B"])
+        mac.yes()
+        #expect(mac.changes == ["A"] && mac.settings.originalWallpapers == ["A": picture("a"), "B": wallpaper])
+        // That was all there was to lose.
+        #expect(mac.rules.matchStoppers.isEmpty && mac.rules.byHand.isEmpty)
+        mac.refresh()
+        #expect(mac.changes.count == 2)
+        // A new one, chosen while it was connected, is another matter.
+        mac.plugIn("B")
+        mac.pick(wallpaper, on: "B")
+        mac.unplug("B")
+        mac.refresh()
+        #expect(mac.changes.count == 2 && mac.rules.matchStoppers == ["B"])
+    }
+
+    @Test func anUnpluggedDisplayPassesOnlyForAReason() {
+        func stops(_ url: URL, isShown: Bool = false, covered: Bool = false, agreed: [String: URL] = [:],
+                   unreached: [String] = []) -> Bool {
+            var s = agreedSettings()
+            s.seenDisplays = ["B": SeenDisplay(name: "B", wallpaper: url, isShown: isShown, mayBeCovered: covered)]
+            s.unreachedDisplays = unreached
+            return rules(on("A", ours("A-a")), settings: s, agreed: agreed).mayMatch("A") == .leaveAlone(.stopped(by: ["B"]))
+        }
+        #expect(!stops(ours("A-a")))
+        #expect(!stops(picture("b"), isShown: true))
+        #expect(stops(picture("b")))   // the village has no business there
+        #expect(!stops(picture("b"), agreed: ["B": picture("b")]))
+        #expect(stops(moving, isShown: true))
+        #expect(stops(moving, agreed: ["B": picture("b")]))
+        #expect(!stops(moving, covered: true))
+        #expect(!stops(moving, unreached: ["B"]))
+    }
+
+    /// Restoring can reach it just as well.
+    @Test func restoringAsksForAnUnpluggedDisplayToo() {
+        var mac = FakeMac(.everyChangeSpreads, on("A", picture("a")))
+        mac.yes()
+        mac.unplugged = [off("B", moving)]
+        mac.plugIn("B")
+        mac.unplug("B")
+        #expect(mac.restore() == nil && mac.rules.restoreStoppers == ["B"] && mac.shows("B") == moving)
+        mac.agreed = mac.rules.agreement
+        #expect(mac.continueRestore() == [])
+        #expect(mac.shows("A") == picture("a") && mac.settings.originalWallpapers == ["B": moving])
+    }
+
+    /// Unplugged in the middle of a restore, it may show what belongs to another display.
+    @Test func anotherDisplaysPictureIsNotRecordedForAnUnpluggedOne() {
+        var s = AppSettings()
+        s.answerWallpaper(sync: false)
+        s.originalWallpapers = ["A": picture("a"), "B": picture("b")]
+        s.pendingWallpaperRestores = ["A", "B"]
+        s.seenDisplays = ["B": SeenDisplay(name: "B", wallpaper: picture("a"), isShown: true)]
+        #expect(rules(on("A", ours("A-a")), settings: s).toRecord.isEmpty)
+        s.seenDisplays["B"]?.wallpaper = picture("new")
+        #expect(rules(on("A", ours("A-a")), settings: s).toRecord == ["B": picture("new")])
+    }
+
+    @Test func aConnectedDisplayGoesByWhatItShowsNow() {
+        var s = agreedSettings()
+        s.seenDisplays = ["A": SeenDisplay(name: "A", wallpaper: moving, isShown: true)]
+        let r = rules(on("A", picture("a")), settings: s)
+        #expect(r.mayMatch("A") == .change && r.toRecord == ["A": picture("a")] && r.byHand.isEmpty)
+    }
+
+    @Test func whatIsRememberedOfADisplay() {
+        var s = agreedSettings()
+        let away = SeenDisplay(name: "TV", wallpaper: moving, isShown: false, mayBeCovered: true)
+        s.seenDisplays = ["A": away, "TV": away, "unknown": away]
+        let seen = rules(on("A", picture("a")), off("unknown", nil), settings: s).seeing(names: ["A": "LG"], looks: ["A": fit])
+        #expect(seen == ["A": SeenDisplay(name: "LG", wallpaper: picture("a"), look: fit, isShown: true),
+                         "TV": away, "unknown": away])
+    }
+
+    /// How it was shown goes on record along with the picture.
+    @Test func theLookOfAnUnpluggedDisplayIsRecorded() {
+        var s = agreedSettings()
+        s.seenDisplays = ["B": SeenDisplay(name: "B", wallpaper: picture("b"), look: fit, isShown: true)]
+        let recorded = rules(on("A", ours("A-a")), settings: s).recording([:])
+        #expect(recorded.originalWallpapers == ["B": picture("b")] && recorded.originalWallpaperLooks == ["B": fit])
     }
 
     // MARK: What a look after a change tells
