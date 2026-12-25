@@ -55,7 +55,7 @@ public enum SaveFile: String, Equatable, Sendable {
 public enum SaveTrouble: Equatable, Sendable {
     /// It made no sense, so the app starts from scratch. The file was kept under `backupName`, in the same folder.
     case setAside(SaveFile, backupName: String)
-    /// It is there but could not be read. Nothing is saved until the app is started again.
+    /// It is there but could not be read. Changes to that file are not saved until the app is started again.
     case unreadable(SaveFile)
 }
 
@@ -70,8 +70,8 @@ extension SaveTrouble {
             case .setAside(let file, let name):
                 parts.append(L10n.t(file == .game ? .saveSetAsideGame : .saveSetAsideSettings, name, in: language))
                 backup = backup ?? name
-            case .unreadable:
-                let text = L10n.t(.saveUnreadable, in: language)
+            case .unreadable(let file):
+                let text = L10n.t(file == .game ? .saveUnreadableGame : .saveUnreadableSettings, in: language)
                 if !parts.contains(text) { parts.append(text) }
             }
         }

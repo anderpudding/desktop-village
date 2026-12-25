@@ -344,6 +344,38 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
 
 // MARK: Telling the user
 
+@Test(arguments: [SaveFile.game, .settings])
+func anUnreadableFileOnlyDisablesAndWarnsAboutItsOwnSaving(file: SaveFile) throws {
+    let sb = try Sandbox(); defer { sb.cleanup() }
+    try store(sb).saveGame(playedState())
+    try store(sb).saveSettings(AppSettings())
+    let path = sb.dir.appendingPathComponent("\(file.rawValue).json")
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: path.path)
+    defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: path.path) }
+
+    let s = store(sb)
+    var game = s.loadGame()
+    var settings = s.loadSettings()
+    game.expeditionWaiting.toggle()
+    settings.paused.toggle()
+    #expect(s.troubles == [.unreadable(file)])
+    let english = try #require(SaveTrouble.message(s.troubles, in: .en)).text
+    let korean = try #require(SaveTrouble.message(s.troubles, in: .ko)).text
+    if file == .game {
+        #expect(english.contains("village") && !english.contains("settings"))
+        #expect(korean.contains("마을") && !korean.contains("설정"))
+        #expect(throws: (any Error).self) { try s.saveGame(game) }
+        try s.saveSettings(settings)
+        #expect(store(sb).loadSettings() == settings)
+    } else {
+        #expect(english.contains("settings") && !english.contains("village"))
+        #expect(korean.contains("설정") && !korean.contains("마을"))
+        #expect(throws: (any Error).self) { try s.saveSettings(settings) }
+        try s.saveGame(game)
+        #expect(store(sb).loadGame() == game)
+    }
+}
+
 @Test func nothingToTellAfterAGoodOrMissingSave() throws {
     let sb = try Sandbox(); defer { sb.cleanup() }
     let first = store(sb)
@@ -376,7 +408,7 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     #expect(try #require(SaveTrouble.message(s.troubles, in: .ko)).text.contains("새로 시작"))
 }
 
-@Test func aFileThatCannotBeReadIsToldOnce() throws {
+@Test func eachFileThatCannotBeReadIsToldOnce() throws {
     let sb = try Sandbox(); defer { sb.cleanup() }
     try store(sb).saveGame(playedState())
     try store(sb).saveSettings(AppSettings())
@@ -393,5 +425,7 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     #expect(s.troubles == [.unreadable(.game), .unreadable(.settings)])
     let message = try #require(SaveTrouble.message(s.troubles, in: .en))
     #expect(message.backup == nil)
-    #expect(message.text == L10n.t(.saveUnreadable, in: .en))   // said once for both
+    #expect(message.text.components(separatedBy: "\n\n").count == 2)
+    #expect(message.text.contains(L10n.t(.saveUnreadableGame, in: .en)))
+    #expect(message.text.contains(L10n.t(.saveUnreadableSettings, in: .en)))
 }
