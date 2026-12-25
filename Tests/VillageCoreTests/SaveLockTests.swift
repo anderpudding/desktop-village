@@ -50,4 +50,28 @@ struct SaveLockTests {
         }
         guard case .unavailable = SaveLock.take(in: dir) else { Issue.record("expected unavailable"); return }
     }
+
+    @Test func onlyALiveRegistrationIdentifiesALockedCopy() throws {
+        let dir = try folder(); defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(!SaveLock.processLocksItsSave(10, in: dir))
+        var registration = SaveLock.registerProcess(10, in: dir)
+        #expect(registration != nil)
+        #expect(SaveLock.processLocksItsSave(10, in: dir))
+        #expect(SaveLock.processLocksItsSave(10, in: dir))   // probing must not release the held lock
+        #expect(!SaveLock.processLocksItsSave(20, in: dir))
+        registration = nil
+        #expect(!SaveLock.processLocksItsSave(10, in: dir))   // stale file or a reused PID is not proof
+        registration = SaveLock.registerProcess(10, in: dir)
+        #expect(registration != nil)
+        #expect(SaveLock.processLocksItsSave(10, in: dir))
+        withExtendedLifetime(registration) {}
+    }
+
+    @Test func aRegistrationThatCannotBeCreatedIsNotTrusted() throws {
+        let dir = try folder(); defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: dir.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path) }
+        #expect(SaveLock.registerProcess(10, in: dir) == nil)
+        #expect(!SaveLock.processLocksItsSave(10, in: dir))
+    }
 }

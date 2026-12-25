@@ -34,4 +34,33 @@ public final class SaveLock: @unchecked Sendable {
         close(descriptor)
         return error == EWOULDBLOCK ? .taken : .unavailable
     }
+
+    /// A live, process-specific lock distinguishes copies using save locks from older versions.
+    /// Keep the registration along with the save lock. A stale file is harmless: only a held lock counts.
+    public static func registerProcess() -> SaveLock? {
+        registerProcess(ProcessInfo.processInfo.processIdentifier, in: processDirectory)
+    }
+
+    public static func processLocksItsSave(_ pid: Int32) -> Bool {
+        processLocksItsSave(pid, in: processDirectory)
+    }
+
+    private static var processDirectory: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("dev.desktopvillage.save-locks", isDirectory: true)
+    }
+
+    // The directory is injectable so tests do not announce themselves as the running app.
+    static func registerProcess(_ pid: Int32, in directory: URL) -> SaveLock? {
+        if case .mine(let registration) = take(in: directory.appendingPathComponent(String(pid))) { return registration }
+        return nil
+    }
+
+    static func processLocksItsSave(_ pid: Int32, in directory: URL) -> Bool {
+        let path = directory.appendingPathComponent(String(pid)).appendingPathComponent(fileName).path
+        let descriptor = open(path, O_RDWR | O_CLOEXEC)
+        guard descriptor >= 0 else { return false }
+        defer { close(descriptor) }
+        if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return false }
+        return errno == EWOULDBLOCK
+    }
 }

@@ -5,8 +5,8 @@ import Testing
 @Suite struct LaunchTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    private func copy(_ pid: Int32, _ secondsLater: TimeInterval?) -> RunningCopy {
-        RunningCopy(pid: pid, launched: secondsLater.map { now.addingTimeInterval($0) })
+    private func copy(_ pid: Int32, _ secondsLater: TimeInterval?, locked: Bool = false) -> RunningCopy {
+        RunningCopy(pid: pid, launched: secondsLater.map { now.addingTimeInterval($0) }, locksItsSave: locked)
     }
 
     @Test func alone() {
@@ -33,6 +33,22 @@ import Testing
             #expect(Launch.makesWay(a, others: [b]) != Launch.makesWay(b, others: [a]))
         }
         #expect(!Launch.makesWay(copy(20, 0), others: [copy(10, 0.5)]))
+    }
+
+    @Test func aLockedSaveStillMakesWayForAnOlderVersion() {
+        #expect(Launch.makesWay(copy(20, 60, locked: true), others: [copy(10, 0)]))
+        #expect(Launch.makesWay(copy(20, 60, locked: true), others: [copy(10, nil)]))
+        #expect(Launch.makesWay(copy(20, 60, locked: true),
+                              others: [copy(30, 0, locked: true), copy(10, 0)]))
+    }
+
+    @Test func independentLockedSavesDoNotBlockOneAnother() {
+        #expect(!Launch.makesWay(copy(20, 60, locked: true), others: [copy(10, 0, locked: true)]))
+        #expect(!Launch.makesWay(copy(10, nil, locked: true), others: [copy(20, nil, locked: true)]))
+    }
+
+    @Test func anUnavailableSaveLockStillChecksEveryCopy() {
+        #expect(Launch.makesWay(copy(20, 60), others: [copy(10, 0, locked: true)]))
     }
 
     #if DV_RELEASE

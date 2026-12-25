@@ -15,27 +15,35 @@ MainActor.assumeIsolated {
     #endif
     // Before anything is read. A made-up village has no save.
     var lock: SaveLock?
+    var registration: SaveLock?
     if demo.village == nil {
         switch SaveLock.take(in: AppDelegate.saveDirectory) {
-        case .mine(let mine): lock = mine
+        case .mine(let mine):
+            lock = mine
+            registration = SaveLock.registerProcess()
         case .taken: exit(0)
-        case .unavailable: if anotherCopyCameFirst() { exit(0) }
+        case .unavailable: break
         }
+        if anotherCopyCameFirst(locksItsSave: lock != nil) { exit(0) }
     }
     let delegate = AppDelegate(demo: demo)
     app.delegate = delegate
-    withExtendedLifetime((delegate, lock)) { app.run() }
+    withExtendedLifetime((delegate, lock, registration)) { app.run() }
 }
 
-/// For a save folder that cannot be locked: any other copy counts, also one with a save of its own. Only copies of
-/// this user count: macOS does not list those of others.
-private func anotherCopyCameFirst() -> Bool {
+/// A save lock cannot rule out an older version, which never locked its save. With no save lock of our own,
+/// every other copy counts. Only copies of this user count: macOS does not list those of others.
+private func anotherCopyCameFirst(locksItsSave: Bool) -> Bool {
     guard let id = Bundle.main.bundleIdentifier else { return false }
     let me = NSRunningApplication.current
     let others = NSRunningApplication.runningApplications(withBundleIdentifier: id)
         .filter { $0.processIdentifier != me.processIdentifier && !$0.isTerminated }
-    func copy(_ app: NSRunningApplication) -> RunningCopy { RunningCopy(pid: app.processIdentifier, launched: app.launchDate) }
-    return Launch.makesWay(copy(me), others: others.map(copy))
+    let current = RunningCopy(pid: me.processIdentifier, launched: me.launchDate, locksItsSave: locksItsSave)
+    let copies = others.map {
+        RunningCopy(pid: $0.processIdentifier, launched: $0.launchDate,
+                    locksItsSave: SaveLock.processLocksItsSave($0.processIdentifier))
+    }
+    return Launch.makesWay(current, others: copies)
 }
 
 #if !DV_RELEASE
