@@ -53,7 +53,7 @@ def paper(img, x, y):
     for yy in range(7): img.putpixel((x + 4, y + yy), hexc('#d9cdb4'))
     for xx in range(5): img.putpixel((x + xx, y + 6), hexc('#d9cdb4'))
     img.putpixel((x + 4, y), (0, 0, 0, 0)); img.putpixel((x + 3, y + 1), hexc('#d9cdb4')); img.putpixel((x + 3, y), hexc('#e8dcc2'))
-    for yy in (2, 4): 
+    for yy in (2, 4):
         for xx in range(1, 3): img.putpixel((x + xx, y + yy), hexc('#b9a98a'))
 
 def night():
