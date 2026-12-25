@@ -18,16 +18,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var demoTimer: Timer?
     private var artStudyTimer: Timer?
     private var recheck: Timer?
+    /// Nil for a made-up village, which is never saved.
+    private let store: SaveStore?
 
     init(demo: DemoOptions) {
         self.demo = demo
         art = demo.makeArt()
         if let village = demo.village {
             // Made up: never saved, and the real save is not even read.
+            store = nil
             game = GameController(store: nil, state: GameState(villages: [village], activeVillageID: village.id),
                                   settings: AppSettings())
         } else {
             let store = SaveStore(directory: Self.saveDirectory)
+            self.store = store
             game = GameController(store: store, state: store.loadGame(), settings: store.loadSettings())
         }
         let login = LoginItem(live: demo.village == nil && Self.standInDirectory == nil,
@@ -93,6 +97,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if demo.dropsFiles { startDemoDrops() }
         if demo.cyclesResearchArt { startArtStudy() }
         #endif
+        tellAboutTheSave()
+    }
+
+    /// The user would otherwise only see a new village, and not know that the old one is still there.
+    private func tellAboutTheSave() {
+        guard let store, let message = SaveTrouble.message(store.troubles) else { return }
+        Self.log.error("the save could not all be loaded (\(store.troubles.count) problem(s))")
+        DispatchQueue.main.async { [self] in   // after the windows of the launch
+            let alert = Self.makeSaveAlert(message)
+            NSApp.activate()
+            let answer = alert.runModal()
+            if answer == .alertSecondButtonReturn, let name = message.backup {
+                NSWorkspace.shared.activateFileViewerSelecting([store.url(ofBackup: name)])
+            }
+            windows.handBackFocus()
+        }
+    }
+
+    static func makeSaveAlert(_ message: (title: String, text: String, backup: String?)) -> NSAlert {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = message.title
+        alert.informativeText = message.text
+        alert.addButton(withTitle: L10n.t(.saveOK))
+        if message.backup != nil { alert.addButton(withTitle: L10n.t(.saveShowFile)) }
+        return alert
     }
 
     /// Asks whether to go on from a place where much does not work.
@@ -234,7 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
-    private static var saveDirectory: URL { standInDirectory ?? usualDirectory }
+    static var saveDirectory: URL { standInDirectory ?? usualDirectory }
 
     private static var usualDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser

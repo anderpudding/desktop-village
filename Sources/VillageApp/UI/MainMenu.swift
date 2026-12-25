@@ -9,7 +9,9 @@ enum MainMenu {
 
         let app = add(to: main, .appName)
         app.addItem(withTitle: L10n.t(.settingsItem), action: settings, keyEquivalent: ",")
-        app.addItem(withTitle: L10n.t(.quit), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        // Quitting would take the village off the desktop, so Command-Q in one of our windows only closes it, like
+        // Command-W. To quit, there is the item in the status menu.
+        app.addItem(withTitle: L10n.t(.closeWindow), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "q")
 
         let edit = add(to: main, .editMenu)
         edit.addItem(withTitle: L10n.t(.undo), action: Selector(("undo:")), keyEquivalent: "z")

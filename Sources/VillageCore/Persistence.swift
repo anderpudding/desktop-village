@@ -45,6 +45,40 @@ public struct AppSettings: Codable, Equatable, Sendable {
     }
 }
 
+/// One of the two save files.
+public enum SaveFile: String, Equatable, Sendable {
+    case game = "state"
+    case settings
+}
+
+/// Something the user should hear about: what the app goes on with is not what was saved.
+public enum SaveTrouble: Equatable, Sendable {
+    /// It made no sense, so the app starts from scratch. The file was kept under `backupName`, in the same folder.
+    case setAside(SaveFile, backupName: String)
+    /// It is there but could not be read. Changes to that file are not saved until the app is started again.
+    case unreadable(SaveFile)
+}
+
+extension SaveTrouble {
+    /// What to tell the user about `troubles`, nil when there is nothing to tell. `backup` is the file to show.
+    public static func message(_ troubles: [SaveTrouble], in language: Language = L10n.language)
+        -> (title: String, text: String, backup: String?)? {
+        guard !troubles.isEmpty else { return nil }
+        var parts: [String] = [], backup: String?
+        for trouble in troubles {
+            switch trouble {
+            case .setAside(let file, let name):
+                parts.append(L10n.t(file == .game ? .saveSetAsideGame : .saveSetAsideSettings, name, in: language))
+                backup = backup ?? name
+            case .unreadable(let file):
+                let text = L10n.t(file == .game ? .saveUnreadableGame : .saveUnreadableSettings, in: language)
+                if !parts.contains(text) { parts.append(text) }
+            }
+        }
+        return (L10n.t(.saveTroubleTitle, in: language), parts.joined(separator: "\n\n"), backup)
+    }
+}
+
 /// Reads and writes `state.json` and `settings.json`. A file that exists but makes no sense
 /// is never overwritten or dropped: it is renamed to `<name>.unreadable-<timestamp>.json` first,
 /// and if that rename fails the save throws. A file that cannot even be read may be perfectly fine: it stays where
@@ -57,6 +91,7 @@ public final class SaveStore: @unchecked Sendable {
     private let lock = NSLock()
     /// Why files that are there could not be loaded. What the app goes on with instead must not replace them.
     private var loadErrors: [URL: Error] = [:]
+    private var found: [SaveTrouble] = []
 
     public init(directory: URL) {
         self.directory = directory
@@ -69,6 +104,15 @@ public final class SaveStore: @unchecked Sendable {
         self.now = now
     }
 
+    /// What went wrong so far, oldest first; each only once.
+    public var troubles: [SaveTrouble] {
+        lock.lock(); defer { lock.unlock() }
+        return found
+    }
+
+    /// Where `setAside` put a file.
+    public func url(ofBackup name: String) -> URL { directory.appendingPathComponent(name) }
+
     private var stateURL: URL { directory.appendingPathComponent("state.json") }
     private var settingsURL: URL { directory.appendingPathComponent("settings.json") }
 
@@ -76,7 +120,7 @@ public final class SaveStore: @unchecked Sendable {
 
     public func loadGame() -> GameState {
         lock.lock(); defer { lock.unlock() }
-        return load(stateURL, readGame) ?? .fresh()
+        return load(stateURL, .game, readGame) ?? .fresh()
     }
 
     public func saveGame(_ s: GameState) throws {
@@ -88,7 +132,7 @@ public final class SaveStore: @unchecked Sendable {
 
     public func loadSettings() -> AppSettings {
         lock.lock(); defer { lock.unlock() }
-        return load(settingsURL, readSettings) ?? AppSettings()
+        return load(settingsURL, .settings, readSettings) ?? AppSettings()
     }
 
     public func saveSettings(_ s: AppSettings) throws {
@@ -102,13 +146,18 @@ public final class SaveStore: @unchecked Sendable {
 
     private struct SchemaProbe: Decodable { var schemaVersion: Int }
 
-    private func load<T>(_ url: URL, _ read: () throws -> T?) -> T? {
+    private func load<T>(_ url: URL, _ file: SaveFile, _ read: () throws -> T?) -> T? {
         do {
             return try read()
         } catch {
             loadErrors[url] = error
+            note(.unreadable(file))
             return nil
         }
+    }
+
+    private func note(_ trouble: SaveTrouble) {
+        if !found.contains(trouble) { found.append(trouble) }
     }
 
     private func checkLoaded(_ url: URL) throws {
@@ -133,7 +182,7 @@ public final class SaveStore: @unchecked Sendable {
             state.schemaVersion = Self.currentSchemaVersion   // which is how it is saved from now on
             return state
         }
-        try moveAside(stateURL, stem: "state")
+        try moveAside(stateURL, .game)
         return nil
     }
 
@@ -142,7 +191,7 @@ public final class SaveStore: @unchecked Sendable {
         if let settings = try? JSONDecoder().decode(AppSettings.self, from: data) {
             return settings
         }
-        try moveAside(settingsURL, stem: "settings")
+        try moveAside(settingsURL, .settings)
         return nil
     }
 
@@ -167,9 +216,9 @@ public final class SaveStore: @unchecked Sendable {
     }
 
     /// Renames `url` to a name that does not exist yet; `moveItem` never overwrites.
-    private func moveAside(_ url: URL, stem: String) throws {
+    private func moveAside(_ url: URL, _ file: SaveFile) throws {
         let fm = FileManager.default
-        let base = "\(stem).unreadable-\(timestamp())"
+        let base = "\(file.rawValue).unreadable-\(timestamp())"
         var lastError: Error?
         for n in 0..<1000 {
             let name = n == 0 ? "\(base).json" : "\(base)-\(n).json"
@@ -177,6 +226,7 @@ public final class SaveStore: @unchecked Sendable {
             if fm.fileExists(atPath: target.path) { continue }
             do {
                 try fm.moveItem(at: url, to: target)
+                note(.setAside(file, backupName: name))
                 return
             } catch {
                 lastError = error

@@ -117,7 +117,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
         if !quitting { handBackFocus() }
     }
 
-    /// Without windows the app must not stay in front: Command-Q meant for another app would quit the village.
+    /// Without windows the app must not stay in front: keys meant for another app, such as Command-Q, would come here.
     func handBackFocus() {
         DispatchQueue.main.async { [self] in   // another window may be opening in its place
             // The updater has windows too.

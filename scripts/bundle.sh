@@ -61,6 +61,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/$PRODUCT" "$BIN"
 cp -R "$BIN_DIR/DesktopVillage_VillageResources.bundle" "$APP/Contents/Resources/"
+cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"   # made by scripts/art/make_app_icon.py
 
 # The two flavours share a build folder, so make sure that the right one came out of it.
 has_switches=false

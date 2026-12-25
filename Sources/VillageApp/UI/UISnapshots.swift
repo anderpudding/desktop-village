@@ -83,6 +83,11 @@ enum UISnapshots {
             let move = AppDelegate.makeMoveAlert()
             move.layout()
             save(move.window, appearance, "\(prefix)move-\(suffix)")
+            let troubles: [SaveTrouble] = [.setAside(.game, backupName: "state.unreadable-20261221-091500.json"),
+                                           .unreadable(.settings)]
+            let saveAlert = AppDelegate.makeSaveAlert(SaveTrouble.message(troubles)!)
+            saveAlert.layout()
+            save(saveAlert.window, appearance, "\(prefix)save-trouble-\(suffix)")
         }
     }
 
