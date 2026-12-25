@@ -50,6 +50,7 @@ import VillageCore
         #expect(AtlasArt(rootURL:root).chimneyOutlets(for:.house(variant:2,tall:true),landmark:landmark).isEmpty)
     }
 
+    #if !DV_RELEASE
     @Test func researchArtStudyUsesTheDisplayedChimneyRatherThanTheSavedLevel() {
         let art = AtlasArt(), study = ResearchArtStudy(art:AtlasArt(),level:8)
         let requested = PlacedKind.building(.tech,level:2)
@@ -58,6 +59,7 @@ import VillageCore
         #expect(study.chimneyOutlets(for:requested,landmark:landmark)
                 != art.chimneyOutlets(for:requested,landmark:landmark))
     }
+    #endif
 
     @Test func rearHouseOutletFollowsItsMovedRoofAndForegroundOccludesTheWisps() throws {
         let art = AtlasArt()

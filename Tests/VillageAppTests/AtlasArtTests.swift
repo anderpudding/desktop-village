@@ -150,6 +150,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
         }
     }
 
+    #if !DV_RELEASE // The art study and its switches are left out of release builds.
     @Test func researchStudyUsesTheSameImagesAndWidthsWithoutChangingTheVillage() throws {
         let options = DemoOptions(environment: ["DV_DEMO_LEVEL": "4", "DV_DEMO_LEADER": "mystic", "DV_DEMO_RESEARCH_ART": "4"])
         let village = try #require(options.village)
@@ -182,6 +183,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
             #expect(options.makeArt() is AtlasArt)
         }
     }
+    #endif
 
     @Test(arguments:["skyline","cottage"]) func allFortyEightPNGsAreVisibleWithCurrentAndPreviousStageHalls(edition:String) throws {
         let art = AtlasArt(edition:edition)
@@ -239,6 +241,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
         }
     }
 
+    #if !DV_RELEASE
     @Test func studyCyclesAllEightLevelsWithoutMutatingGameProgress() throws {
         let options = DemoOptions(environment: ["DV_DEMO_LEVEL": "4", "DV_DEMO_RESEARCH_ART": "1", "DV_DEMO_RESEARCH_CYCLE": "1"])
         #expect(options.cyclesResearchArt)
@@ -266,6 +269,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
         let updated = try #require(view.picture(scale: 1)?.render()?.dataProvider?.data) as Data
         #expect(updated != first)
     }
+    #endif
 
     private func temporaryArt() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

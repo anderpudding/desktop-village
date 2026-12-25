@@ -52,7 +52,6 @@ private typealias Category = VillageCore.Category
         #expect(RelicGrade.ofRelic(id: "no such relic") == .common)
     }
 
-    #if !DV_RELEASE
     @Test func demoVillageHasTheRequestedLevel() {
         for level in 1...8 {
             for leader in Category.allCases {
@@ -68,5 +67,4 @@ private typealias Category = VillageCore.Category
         #expect(Village.demo(level: -1).level == 1)
         #expect(Village.demo(level: 5).id == Village.demo(level: 5).id)
     }
-    #endif
 }

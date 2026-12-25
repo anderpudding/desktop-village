@@ -1,8 +1,8 @@
-#if !DV_RELEASE
 import Foundation
 
 extension Village {
-    /// A made-up village of the given level (clamped to 1...8), for looking at the art. Never saved.
+    /// A made-up village of the given level (clamped to 1...8), for looking at the art and for tests. Never saved.
+    /// Also in release builds, so the tests can run against them; the switches that show it are not.
     public static func demo(level: Int, leader: Category = .art) -> Village {
         let level = min(max(level, 1), Progression.villageThresholds.count)
         let order = [leader] + Category.allCases.filter { $0 != leader }
@@ -26,4 +26,3 @@ extension Village {
             placedRelics: Array(relics.prefix(level * 5 / 2)))
     }
 }
-#endif

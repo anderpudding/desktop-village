@@ -525,7 +525,8 @@ final class VillageView: NSView, FrameDriven {
         }
     }
 
-    #if !DV_RELEASE
+    // For snapshots and tests. They only look, and stay in release builds so the tests can run against them.
+
     /// The files about just now, for choosing the moment of a snapshot.
     var filesInTown: [FileState] { sim?.files ?? [] }
     var residentsInTown: [VillagerState] { sim?.villagers ?? [] }
@@ -546,5 +547,4 @@ final class VillageView: NSView, FrameDriven {
         layer?.render(in: ctx)
         return ctx.makeImage()!
     }
-    #endif
 }

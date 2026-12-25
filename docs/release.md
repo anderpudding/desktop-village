@@ -105,8 +105,11 @@ git switch main
 git pull
 git status --short
 swift test
+swift test -Xswiftc -DDV_RELEASE --scratch-path .build/release-flavour
 git push
 ```
+
+두 번째 `swift test`는 개발용 스위치를 뺀 출시용 설정으로 같은 테스트를 돌린다. 개발용 기능만 시험하는 테스트는 빠지므로 개수가 조금 적다.
 
 ### 2-1. 이번 버전 정하기
 
@@ -372,7 +375,7 @@ codesign -d -r- build/DesktopVillage.app
 출시할 때마다 위에서 아래로 확인한다.
 
 **빌드**
-- [ ] `main`에 있고, `git status --short`에 아무것도 없고, `swift test`가 통과하고, push했다
+- [ ] `main`에 있고, `git status --short`에 아무것도 없고, `swift test`가 두 설정에서 모두 통과하고, push했다
 - [ ] `DV_VERSION`을 정했고, **`DV_BUILD`를 지난번보다 올렸다**
 - [ ] 개발용 앱을 종료했다
 - [ ] `bundle.sh` 마지막 줄에 `release`, `x86_64 arm64`, `updates from …`가 있고 `WARNING`이 없다
