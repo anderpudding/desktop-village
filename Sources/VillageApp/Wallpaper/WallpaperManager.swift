@@ -353,7 +353,7 @@ final class WallpaperManager: ObservableObject {
             return DisplayWallpaper(key: key, url: current(screen), isShown: shown.contains(key))
         }
         return WallpaperRules(displays: displays, settings: game.settings, development: development, agreed: yes ?? agreed,
-                              tries: tries, ourFolders: ourFolders, fileExists: files.exists)
+                              tries: tries, ourFolders: ourFolders, fileExists: files.exists, fileIsPending: files.isPending)
     }
 
     /// Brings what `rules` knows about the user's pictures up to date, if they can be looked at in reasonable time.

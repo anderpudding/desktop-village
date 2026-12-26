@@ -18,9 +18,9 @@ private func agreedSettings() -> AppSettings {
 }
 
 private func rules(_ displays: DisplayWallpaper..., settings: AppSettings = agreedSettings(), agreed: [String: URL] = [:],
-                   development: [String: String] = [:]) -> WallpaperRules {
+                   development: [String: String] = [:], fileIsPending: @escaping (URL) -> Bool = { _ in false }) -> WallpaperRules {
     WallpaperRules(displays: displays, settings: settings, development: DevelopmentRun(environment: development),
-                   agreed: agreed, ourFolders: [folder], fileExists: { $0 != gone })
+                   agreed: agreed, ourFolders: [folder], fileExists: { $0 != gone }, fileIsPending: fileIsPending)
 }
 
 /// A Mac with several displays, and an app that goes by the rules the way WallpaperManager does.
@@ -652,6 +652,36 @@ private struct FakeMac {
         let end = r.finishingRestore()
         #expect(end.byHand == ["A"] && end.settings.originalWallpapers == ["A": picture("a")])
         #expect(end.settings.pendingWallpaperRestores.isEmpty)
+    }
+
+    @Test func aFileStillBeingLookedForKeepsItsRestoreRequest() {
+        var s = AppSettings()
+        s.answerWallpaper(sync: false)
+        s.originalWallpapers = ["A": picture("a"), "B": picture("b"), "C": moving]
+        s.pendingWallpaperRestores = ["A", "B", "C"]
+        var r = rules(on("A", ours("A-a")), on("B", picture("b")), on("C", ours("C-a")), settings: s,
+                      fileIsPending: { $0 == picture("a") })
+        #expect(r.nextRestore() == .finished)
+        let end = r.finishingRestore()
+        #expect(end.settings.pendingWallpaperRestores == ["A"])
+        #expect(end.settings.originalWallpapers == ["A": picture("a"), "C": moving])
+        #expect(end.byHand == ["C"])
+
+        var waiting = rules(on("A", ours("A-a")), settings: end.settings, fileIsPending: { _ in true })
+        #expect(waiting.nextRestore() == .nothing)
+        // Once the file answers, the same saved request is actionable again.
+        var back = rules(on("A", ours("A-a")), settings: end.settings)
+        #expect(back.nextRestore() == .putBack("A", picture("a")))
+    }
+
+    @Test func aUserChosenWallpaperDoesNotWaitForAnUnusedOriginal() {
+        var s = AppSettings()
+        s.answerWallpaper(sync: false)
+        s.originalWallpapers = ["A": picture("a")]
+        s.pendingWallpaperRestores = ["A"]
+        var r = rules(on("A", picture("new")), settings: s, fileIsPending: { _ in true })
+        #expect(r.nextRestore() == .finished)
+        #expect(r.finishingRestore().settings.pendingWallpaperRestores.isEmpty)
     }
 
     /// Restoring A could overwrite what the user has picked on B, where the village is off.

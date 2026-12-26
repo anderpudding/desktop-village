@@ -83,9 +83,11 @@ public struct WallpaperRules {
 
     private let ourFolders: [URL]
     private let fileExists: (URL) -> Bool
+    private let fileIsPending: (URL) -> Bool
 
     public init(displays: [DisplayWallpaper], settings: AppSettings, development: DevelopmentRun, agreed: [String: URL],
-                tries: [String: Int] = [:], ourFolders: [URL], fileExists: @escaping (URL) -> Bool) {
+                tries: [String: Int] = [:], ourFolders: [URL], fileExists: @escaping (URL) -> Bool,
+                fileIsPending: @escaping (URL) -> Bool = { _ in false }) {
         self.displays = displays
         self.settings = settings
         self.development = development
@@ -93,6 +95,7 @@ public struct WallpaperRules {
         self.tries = tries
         self.ourFolders = ourFolders
         self.fileExists = fileExists
+        self.fileIsPending = fileIsPending
     }
 
     /// The pictures that `fileExists` can be asked about.
@@ -295,9 +298,11 @@ public struct WallpaperRules {
         guard !settings.wallpaperSync, displays.contains(where: { isPending($0) && $0.url != nil }) else { return .nothing }
         let wrong = displays.filter(needsPuttingBack)
         for display in wrong { tries[display.key] = tries[display.key] ?? 0 }
-        let next = wrong.filter { tries[$0.key, default: 0] < 2 && kind(settings.originalWallpapers[$0.key]) == .restorable }
+        let next = wrong.filter { !awaitsFile($0) && tries[$0.key, default: 0] < 2 && kind(settings.originalWallpapers[$0.key]) == .restorable }
             .min { (tries[$0.key, default: 0], $0.key) < (tries[$1.key, default: 0], $1.key) }
-        guard let next, let original = settings.originalWallpapers[next.key] else { return .finished }
+        guard let next, let original = settings.originalWallpapers[next.key] else {
+            return displays.contains { isPending($0) && $0.url != nil && !awaitsFile($0) } ? .finished : .nothing
+        }
         let stoppers = stoppers(changing: next.key)
         guard stoppers.isEmpty else { return .stopped(by: stoppers) }
         tries[next.key, default: 0] += 1
@@ -308,7 +313,7 @@ public struct WallpaperRules {
     /// say, as after quitting, whether another display's wallpaper came with the restore.
     public func finishingRestore() -> (settings: AppSettings, byHand: [String]) {
         var new = settings, byHand: [String] = []
-        for display in displays where isPending(display) && display.url != nil {
+        for display in displays where isPending(display) && display.url != nil && !awaitsFile(display) {
             new.pendingWallpaperRestores.removeAll { $0 == display.key }
             if needsPuttingBack(display) || showsAnothers(display) {
                 byHand.append(display.key)
@@ -328,6 +333,11 @@ public struct WallpaperRules {
 
     private func isPending(_ display: DisplayWallpaper) -> Bool {
         settings.pendingWallpaperRestores.contains(display.key)
+    }
+
+    /// Leave its request intact until the lookup answers, even if its caller has stopped waiting.
+    private func awaitsFile(_ display: DisplayWallpaper) -> Bool {
+        needsPuttingBack(display) && settings.originalWallpapers[display.key].map(fileIsPending) == true
     }
 
     private func hasItsOwn(_ display: DisplayWallpaper) -> Bool {

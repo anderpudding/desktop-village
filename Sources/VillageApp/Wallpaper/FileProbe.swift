@@ -26,6 +26,9 @@ final class FileProbe {
 
     func knows(_ urls: Set<URL>) -> Bool { urls.allSatisfy { answers[$0] != nil } }
 
+    /// A timeout is not a missing file: its lookup is still running.
+    func isPending(_ url: URL) -> Bool { running.contains(url) }
+
     /// Looks again. Returns when all have answered, or have had the time to.
     func refresh(_ urls: Set<URL>) async {
         for url in urls.subtracting(running) { start(url) }

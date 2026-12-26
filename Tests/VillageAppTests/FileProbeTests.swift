@@ -1,6 +1,7 @@
 import Foundation
 import os
 import Testing
+import VillageCore
 @testable import VillageApp
 
 /// A drive that does not answer until it is told to.
@@ -63,6 +64,33 @@ private final class Drive: Sendable {
         drive.isBack.signal()
         _ = await (one, two)
         #expect(probe.exists(far) && probe.exists(here) && drive.looks == 2)
+    }
+
+    @Test func aTimedOutOriginalCanStillBeRestoredWhenItAnswers() async {
+        let drive = Drive(), probe = FileProbe(patience: 0.05, look: drive.look)
+        await probe.refresh([far])
+        #expect(!probe.exists(far) && probe.isPending(far))
+        let folder = URL(fileURLWithPath: "/tmp/dv-test-wallpapers", isDirectory: true)
+        var settings = AppSettings()
+        settings.answerWallpaper(sync: false)
+        settings.originalWallpapers = ["A": far]
+        settings.pendingWallpaperRestores = ["A"]
+        func rules() -> WallpaperRules {
+            WallpaperRules(displays: [DisplayWallpaper(key: "A", url: folder.appendingPathComponent("A-a.png"), isShown: true)],
+                           settings: settings, development: DevelopmentRun(environment: [:]), agreed: [:],
+                           ourFolders: [folder], fileExists: probe.exists, fileIsPending: probe.isPending)
+        }
+        var waiting = rules()
+        #expect(waiting.nextRestore() == .nothing)
+        settings = waiting.finishingRestore().settings
+        #expect(settings.pendingWallpaperRestores == ["A"])
+        await withCheckedContinuation { late in
+            probe.onLateAnswer = { late.resume() }
+            drive.isBack.signal()
+        }
+        #expect(probe.exists(far) && !probe.isPending(far))
+        var back = rules()
+        #expect(back.nextRestore() == .putBack("A", far))
     }
 
     @Test func aFolderIsNoPicture() throws {
