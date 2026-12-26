@@ -6,15 +6,19 @@ import VillageCore
 
 private final class WallpaperDrive: Sendable {
     let answer = DispatchSemaphore(value: 0)
-    private let blocked = OSAllocatedUnfairLock(initialState: false)
+    private let state = OSAllocatedUnfairLock(initialState: (blocked: false, available: true))
     var isBlocked: Bool {
-        get { blocked.withLock { $0 } }
-        set { blocked.withLock { $0 = newValue } }
+        get { state.withLock { $0.blocked } }
+        set { state.withLock { $0.blocked = newValue } }
+    }
+    var isAvailable: Bool {
+        get { state.withLock { $0.available } }
+        set { state.withLock { $0.available = newValue } }
     }
 
     @Sendable func look(_ url: URL) -> Bool {
-        if isBlocked { answer.wait(); return false }
-        return true
+        if isBlocked { answer.wait() }
+        return isAvailable
     }
 }
 
@@ -44,6 +48,7 @@ private final class WallpaperDrive: Sendable {
         await probe.refresh([photo])
         let (game, manager) = fixture(probe)
         drive.isBlocked = true
+        drive.isAvailable = false
         defer { drive.answer.signal() }
         manager.check()
         #expect(manager.notRestorable.map(\.key) == ["B"])
@@ -66,5 +71,23 @@ private final class WallpaperDrive: Sendable {
         consent.cancel()
         #expect(await consent.value == false)
         #expect(!game.settings.wallpaperSync)
+    }
+
+    @Test func aBlockedRefreshChecksAgainAfterTheFileReturns() async throws {
+        let drive = WallpaperDrive()
+        drive.isAvailable = false
+        let probe = FileProbe(look: drive.look)
+        await probe.refresh([photo])
+        let (game, manager) = fixture(probe)
+        game.settings.answerWallpaper(sync: true)
+        // The manager has no rendering targets, and the cache already knows this URL is missing.
+        drive.isAvailable = true
+        manager.note(.skyPhaseChanged)
+        let deadline = ContinuousClock.now + .seconds(2)
+        while !probe.exists(photo), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(probe.exists(photo))
+        #expect(manager.notRestorable.map(\.key) == ["B"])
     }
 }

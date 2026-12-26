@@ -71,13 +71,13 @@ final class WallpaperManager: ObservableObject {
         self.readDisplays = readDisplays
         folder = standInFolder ?? (development.dataDirectoryOverridden || development.demo ? nil : usualFolder)
         ourFolders = [usualFolder, standInFolder].compactMap { $0 }
-        self.files.onLateAnswer = { [weak self] in self?.heardLate() }
+        self.files.onRecovery = { [weak self] in self?.heardRecovery() }
     }
 
     func start() {
         let timer = Timer(timeInterval: 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.remember()
+                self?.check()
                 self?.refreshPending()
             }
         }
@@ -115,13 +115,14 @@ final class WallpaperManager: ObservableObject {
     func note(_ reason: SnapshotReason) {
         guard working || !filesAreKnown || !targets().isEmpty else {
             agreed = [:]   // an attempt, if not a successful one
+            if game.settings.wallpaperMatches { check() }
             return
         }
         if policy.shouldRefresh(reason, now: Date()) { refreshSoon("\(reason)") }
     }
 
-    /// A drive that did not answer is back. What it kept from happening may be possible now.
-    private func heardLate() {
+    /// A missing file or a drive that did not answer is back. What it prevented may be possible now.
+    private func heardRecovery() {
         check()
         if restoreIsDue { work() }
         note(.skyPhaseChanged)

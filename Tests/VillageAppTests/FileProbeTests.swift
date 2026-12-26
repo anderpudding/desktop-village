@@ -47,7 +47,7 @@ private final class Drive: Sendable {
         #expect(drive.looks == looks)
         // It is back.
         await withCheckedContinuation { late in
-            probe.onLateAnswer = { late.resume() }
+            probe.onRecovery = { late.resume() }
             drive.isBack.signal()
         }
         #expect(probe.exists(far))
@@ -85,7 +85,7 @@ private final class Drive: Sendable {
         settings = waiting.finishingRestore().settings
         #expect(settings.pendingWallpaperRestores == ["A"])
         await withCheckedContinuation { late in
-            probe.onLateAnswer = { late.resume() }
+            probe.onRecovery = { late.resume() }
             drive.isBack.signal()
         }
         #expect(probe.exists(far) && !probe.isPending(far))
@@ -101,5 +101,20 @@ private final class Drive: Sendable {
         #expect(!FileProbe.isFile(folder) && !FileProbe.isFile(file))
         try Data().write(to: file)
         #expect(FileProbe.isFile(file))
+    }
+
+    @Test func aMissingFileReportsRecoveryWhenItReappears() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png", isDirectory: false)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let probe = FileProbe()
+        var recoveries = 0
+        probe.onRecovery = { recoveries += 1 }
+        await probe.refresh([file])
+        #expect(!probe.exists(file) && recoveries == 0)
+        try Data().write(to: file)
+        await probe.refresh([file])
+        #expect(probe.exists(file) && recoveries == 1)
+        await probe.refresh([file])
+        #expect(recoveries == 1)   // an unchanged answer does not schedule more wallpaper work
     }
 }

@@ -4,8 +4,8 @@ import Foundation
 /// has gone away, looking at a file can take minutes.
 @MainActor
 final class FileProbe {
-    /// An answer came after nobody waited for it any more.
-    var onLateAnswer: (() -> Void)?
+    /// A file that was considered missing is available again, with or without a prior timeout.
+    var onRecovery: (() -> Void)?
 
     private let patience: TimeInterval
     private let look: @Sendable (URL) -> Bool
@@ -56,9 +56,10 @@ final class FileProbe {
 
     private func finish(_ url: URL, _ there: Bool) {
         running.remove(url)
-        let changed = answers[url] != there
+        let recovered = answers[url] == false && there
         answers[url] = there
-        if overdue.remove(url) != nil, changed { onLateAnswer?() }
+        overdue.remove(url)
+        if recovered { onRecovery?() }
         for i in waiting.indices { waiting[i].left.remove(url) }
         let ready = waiting.filter(\.left.isEmpty)
         waiting.removeAll(where: \.left.isEmpty)
