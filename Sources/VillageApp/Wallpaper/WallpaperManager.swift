@@ -43,7 +43,8 @@ final class WallpaperManager: ObservableObject {
     /// Where the pictures go. Nil writes none: a development run keeps out of the usual folder.
     private let folder: URL?
     private let ourFolders: [URL]
-    private let files = FileProbe()
+    private let files: FileProbe
+    private let readDisplays: (() -> [DisplayWallpaper])?
     private var screens: [Screen] = []
     private var policy = SnapshotPolicy()
     /// In memory only, and for the next attempt only.
@@ -62,12 +63,15 @@ final class WallpaperManager: ObservableObject {
     private var checked: (settings: AppSettings, screens: [String: ScreenContent])?
 
     /// `standInFolder` is where a development run may write its pictures.
-    init(game: GameController, development: DevelopmentRun, usualFolder: URL, standInFolder: URL?) {
+    init(game: GameController, development: DevelopmentRun, usualFolder: URL, standInFolder: URL?,
+         files: FileProbe? = nil, readDisplays: (() -> [DisplayWallpaper])? = nil) {
         self.game = game
         self.development = development
+        self.files = files ?? FileProbe()
+        self.readDisplays = readDisplays
         folder = standInFolder ?? (development.dataDirectoryOverridden || development.demo ? nil : usualFolder)
         ourFolders = [usualFolder, standInFolder].compactMap { $0 }
-        files.onLateAnswer = { [weak self] in self?.heardLate() }
+        self.files.onLateAnswer = { [weak self] in self?.heardLate() }
     }
 
     func start() {
@@ -246,8 +250,8 @@ final class WallpaperManager: ObservableObject {
 
     /// The user wants the village, whatever it costs the displays of the moment. False when the warning was out of
     /// date: then the right one shows now, and the question stands.
-    func match() -> Bool {
-        guard agree() else { return false }
+    func match() async -> Bool {
+        guard await agree() else { return false }
         if game.settings.wallpaperMatches {
             note(.settingsChanged)
         } else {
@@ -257,16 +261,18 @@ final class WallpaperManager: ObservableObject {
     }
 
     /// The same for a restore that was stopped; unless it has been called off since.
-    func goOnRestoring() -> Bool {
+    func goOnRestoring() async -> Bool {
         guard !game.settings.wallpaperSync else { return true }
-        guard agree() else { return false }
+        guard await agree() else { return false }
         work()
         return true
     }
 
-    private func agree() -> Bool {
+    private func agree() async -> Bool {
         let warned = notRestorable
-        check()
+        await lookAtFiles()
+        tell()
+        guard !Task.isCancelled else { return false }
         guard notRestorable.allSatisfy(warned.contains) else { return false }
         agreed = rules().agreement
         return true
@@ -342,7 +348,7 @@ final class WallpaperManager: ObservableObject {
     private func rules(_ yes: [String: URL]? = nil) -> WallpaperRules {
         let keys = NSScreen.displayKeys(for: NSScreen.screens)
         let shown = Set(screens.filter { $0.content != .off }.map(\.key))
-        let displays = NSScreen.screens.map { screen in
+        let displays = readDisplays?() ?? NSScreen.screens.map { screen in
             let key = keys[screen.displayID] ?? "display-\(screen.displayID)"
             return DisplayWallpaper(key: key, url: current(screen), isShown: shown.contains(key))
         }
