@@ -21,6 +21,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
     private let updater: Updater
     private var open: [Kind: NSWindow] = [:]
     private var wallpaperQuestion = WallpaperQuestion.match
+    private var wallpaperAnswer: Task<Void, Never>?
     /// The guide is being closed with one of its own buttons.
     private var guideButtonPressed = false
     /// Known when the relic book was last closed, or when the app started.
@@ -50,6 +51,7 @@ final class AppWindows: NSObject, NSWindowDelegate {
 
     /// Whatever the question was about before.
     func askAboutWallpaper(_ question: WallpaperQuestion = .match) {
+        wallpaperAnswer?.cancel()
         open.removeValue(forKey: .wallpaper)?.close()   // not the user's doing
         wallpaperQuestion = question
         show(.wallpaper)
@@ -111,7 +113,9 @@ final class AppWindows: NSObject, NSWindowDelegate {
         switch kind {
         case .guide: guideClosed()
         case .relicBook: seenRelics = game.state.foundRelics
-        case .wallpaper: if !quitting, wallpaperQuestion == .match { game.settings.dismissWallpaperQuestion() }
+        case .wallpaper:
+            wallpaperAnswer?.cancel()
+            if !quitting, wallpaperQuestion == .match { game.settings.dismissWallpaperQuestion() }
         case .settings: break
         }
         if !quitting { handBackFocus() }
@@ -127,14 +131,27 @@ final class AppWindows: NSObject, NSWindowDelegate {
     }
 
     private func answerWallpaper(_ yes: Bool) {
-        switch (wallpaperQuestion, yes) {
-        case (.match, true): guard wallpaper.match() else { return }
-        // Asked because of a display that stands in the way, a no leaves things as they are.
-        case (.match, false): if !game.settings.wallpaperMatches { game.settings.answerWallpaper(sync: false) }
-        case (.restore, true): guard wallpaper.goOnRestoring() else { return }
-        case (.restore, false): wallpaper.cancelRestore()
+        if !yes {
+            wallpaperAnswer?.cancel()
+            switch wallpaperQuestion {
+            // Asked because of a display that stands in the way, a no leaves things as they are.
+            case .match: if !game.settings.wallpaperMatches { game.settings.answerWallpaper(sync: false) }
+            case .restore: wallpaper.cancelRestore()
+            }
+            open[.wallpaper]?.performClose(nil)
+            return
         }
-        open[.wallpaper]?.performClose(nil)
+        guard wallpaperAnswer == nil else { return }
+        wallpaperAnswer = Task { [self] in
+            defer { wallpaperAnswer = nil }
+            guard !Task.isCancelled else { return }
+            switch wallpaperQuestion {
+            case .match: guard await wallpaper.match() else { return }
+            case .restore: guard await wallpaper.goOnRestoring() else { return }
+            }
+            guard !Task.isCancelled else { return }
+            open[.wallpaper]?.performClose(nil)
+        }
     }
 
     private func closeGuide() {

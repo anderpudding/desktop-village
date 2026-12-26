@@ -15,6 +15,26 @@ public struct DisplayWallpaper: Equatable, Sendable {
     }
 }
 
+/// A display as it was when it was last connected.
+public struct SeenDisplay: Codable, Equatable, Sendable {
+    /// For telling people which one it is.
+    public var name: String
+    public var wallpaper: URL
+    public var look: WallpaperLook?
+    /// Whether the village, or only its sky, was on it.
+    public var isShown: Bool
+    /// Wallpapers were changed since, with this one on record: it may be gone already.
+    public var mayBeCovered: Bool
+
+    public init(name: String, wallpaper: URL, look: WallpaperLook? = nil, isShown: Bool, mayBeCovered: Bool = false) {
+        self.name = name
+        self.wallpaper = wallpaper
+        self.look = look
+        self.isShown = isShown
+        self.mayBeCovered = mayBeCovered
+    }
+}
+
 public enum WallpaperDecision: Equatable, Sendable {
     public enum Obstacle: Equatable, Sendable {
         case notAnswered, syncOff, syncOn, screenOff
@@ -49,7 +69,8 @@ public enum RestoreStep: Equatable, Sendable {
 }
 
 /// Everything that decides what happens to the wallpapers of this Mac. Changing the wallpaper of one display can
-/// change those of all the others too (macOS 27 was seen doing it), so the rules always look at all of them.
+/// change those of all the others too (macOS 27 was seen doing it), so the rules always look at all of them, and at
+/// what is known of those that are not connected.
 public struct WallpaperRules {
     /// All that are connected.
     public var displays: [DisplayWallpaper]
@@ -62,9 +83,11 @@ public struct WallpaperRules {
 
     private let ourFolders: [URL]
     private let fileExists: (URL) -> Bool
+    private let fileIsPending: (URL) -> Bool
 
     public init(displays: [DisplayWallpaper], settings: AppSettings, development: DevelopmentRun, agreed: [String: URL],
-                tries: [String: Int] = [:], ourFolders: [URL], fileExists: @escaping (URL) -> Bool) {
+                tries: [String: Int] = [:], ourFolders: [URL], fileExists: @escaping (URL) -> Bool,
+                fileIsPending: @escaping (URL) -> Bool = { _ in false }) {
         self.displays = displays
         self.settings = settings
         self.development = development
@@ -72,6 +95,17 @@ public struct WallpaperRules {
         self.tries = tries
         self.ourFolders = ourFolders
         self.fileExists = fileExists
+        self.fileIsPending = fileIsPending
+    }
+
+    /// The pictures that `fileExists` can be asked about.
+    public var files: Set<URL> {
+        let urls = displays.compactMap(\.url) + settings.originalWallpapers.values + settings.seenDisplays.values.map(\.wallpaper)
+        return Set(urls.filter { url in
+            var asks = false
+            _ = CurrentWallpaper(url, ourFolders: ourFolders) { _ in asks = true; return true }
+            return asks
+        })
     }
 
     // MARK: May it be changed?
@@ -103,7 +137,8 @@ public struct WallpaperRules {
     }
 
     private func stoppers(changing target: String) -> [String] {
-        displays.filter { !passes($0, changing: target) }.map(\.key).sorted()
+        (displays.filter { !passes($0, changing: target) }.map(\.key)
+            + unplugged.filter { !passes($0.key, $0.value) }.map(\.key)).sorted()
     }
 
     /// Whether the change of `target` may reach this display.
@@ -116,6 +151,13 @@ public struct WallpaperRules {
         // Put there by this restore, which can do it again.
         guard isPending(display), tries[display.key] != nil else { return false }
         return isMisplaced(display) || kind == .restorable && hasItsOwn(display)
+    }
+
+    /// The same for a display that is not connected.
+    private func passes(_ key: String, _ seen: SeenDisplay) -> Bool {
+        let kind = kind(seen.wallpaper)
+        return seen.mayBeCovered || kind == .ours || kind == .restorable && seen.isShown
+            || isSame(seen.wallpaper, agreed[key]) || settings.unreachedDisplays.contains(key)
     }
 
     /// Displays that keep the village from some display it is on.
@@ -133,17 +175,38 @@ public struct WallpaperRules {
     // MARK: What the user is asked
 
     /// Displays whose own wallpaper the app could not bring back: what they show now or, where that is ours, what
-    /// was recorded.
+    /// was recorded. Of those that are not connected, only the ones that still have something to lose.
     public var byHand: [String] {
-        displays.filter { display in
+        let connected = displays.filter { display in
             let own = kind(display.url) == .ours ? settings.originalWallpapers[display.key] : display.url
             return kind(own) != .restorable
-        }.map(\.key).sorted()
+        }.map(\.key)
+        let others = unplugged.filter { !$0.value.mayBeCovered && kind($0.value.wallpaper) == .unrestorable }.map(\.key)
+        return (connected + others).sorted()
     }
 
     /// What a yes covers: the wallpapers of the moment.
     public var agreement: [String: URL] {
-        Dictionary(displays.compactMap { d in d.url.map { (d.key, $0) } }, uniquingKeysWith: { a, _ in a })
+        Dictionary(displays.compactMap { d in d.url.map { (d.key, $0) } } + unplugged.map { ($0.key, $0.value.wallpaper) },
+                   uniquingKeysWith: { a, _ in a })
+    }
+
+    // MARK: Displays that are not connected
+
+    private var unplugged: [String: SeenDisplay] {
+        settings.seenDisplays.filter { key, _ in !displays.contains { $0.key == key } }
+    }
+
+    /// What to remember of the connected displays, in case they are unplugged. Not to be asked right after a change,
+    /// when macOS may still say what was there before.
+    public func seeing(names: [String: String], looks: [String: WallpaperLook]) -> [String: SeenDisplay] {
+        var seen = settings.seenDisplays
+        for display in displays {
+            guard let url = display.url else { continue }
+            seen[display.key] = SeenDisplay(name: names[display.key] ?? display.key, wallpaper: url,
+                                            look: looks[display.key], isShown: display.isShown)
+        }
+        return seen
     }
 
     // MARK: Before a change
@@ -155,6 +218,12 @@ public struct WallpaperRules {
         for display in displays where kind(display.url) != .ours && !hasItsOwn(display) && !isMisplaced(display) {
             new[display.key] = display.url
         }
+        for (key, seen) in unplugged where !seen.mayBeCovered && kind(seen.wallpaper) != .ours {
+            let display = DisplayWallpaper(key: key, url: seen.wallpaper, isShown: seen.isShown)
+            // Unplugged in the middle of a restore, it may have been given that of another display.
+            if hasItsOwn(display) || isPending(display) && showsAnothers(display) { continue }
+            new[key] = seen.wallpaper
+        }
         return new
     }
 
@@ -162,7 +231,10 @@ public struct WallpaperRules {
     public func recording(_ looks: [String: WallpaperLook]) -> AppSettings {
         var new = settings
         new.originalWallpapers.merge(toRecord) { $1 }
-        for key in toRecord.keys { new.originalWallpaperLooks[key] = looks[key] }
+        let unplugged = unplugged
+        for key in toRecord.keys {
+            new.originalWallpaperLooks[key] = unplugged[key].map(\.look) ?? looks[key]
+        }
         // The user may have changed only that since. While restoring, it may be that of another display.
         if settings.wallpaperSync {
             for display in displays where hasItsOwn(display) {
@@ -176,6 +248,7 @@ public struct WallpaperRules {
 
     /// Takes in what a look a few seconds after a change teaches. `before` is what was there right before it.
     public mutating func learn(from before: [DisplayWallpaper], changing target: String, to url: URL) {
+        for key in unplugged.keys { settings.seenDisplays[key]?.mayBeCovered = true }
         // Where the change cannot be seen yet, it does not say anything that it cannot be seen elsewhere.
         let isSeen = displays.contains { $0.key == target && isSame($0.url, url) }
         for display in displays where display.key != target {
@@ -225,9 +298,11 @@ public struct WallpaperRules {
         guard !settings.wallpaperSync, displays.contains(where: { isPending($0) && $0.url != nil }) else { return .nothing }
         let wrong = displays.filter(needsPuttingBack)
         for display in wrong { tries[display.key] = tries[display.key] ?? 0 }
-        let next = wrong.filter { tries[$0.key, default: 0] < 2 && kind(settings.originalWallpapers[$0.key]) == .restorable }
+        let next = wrong.filter { !awaitsFile($0) && tries[$0.key, default: 0] < 2 && kind(settings.originalWallpapers[$0.key]) == .restorable }
             .min { (tries[$0.key, default: 0], $0.key) < (tries[$1.key, default: 0], $1.key) }
-        guard let next, let original = settings.originalWallpapers[next.key] else { return .finished }
+        guard let next, let original = settings.originalWallpapers[next.key] else {
+            return displays.contains { isPending($0) && $0.url != nil && !awaitsFile($0) } ? .finished : .nothing
+        }
         let stoppers = stoppers(changing: next.key)
         guard stoppers.isEmpty else { return .stopped(by: stoppers) }
         tries[next.key, default: 0] += 1
@@ -238,7 +313,7 @@ public struct WallpaperRules {
     /// say, as after quitting, whether another display's wallpaper came with the restore.
     public func finishingRestore() -> (settings: AppSettings, byHand: [String]) {
         var new = settings, byHand: [String] = []
-        for display in displays where isPending(display) && display.url != nil {
+        for display in displays where isPending(display) && display.url != nil && !awaitsFile(display) {
             new.pendingWallpaperRestores.removeAll { $0 == display.key }
             if needsPuttingBack(display) || showsAnothers(display) {
                 byHand.append(display.key)
@@ -258,6 +333,11 @@ public struct WallpaperRules {
 
     private func isPending(_ display: DisplayWallpaper) -> Bool {
         settings.pendingWallpaperRestores.contains(display.key)
+    }
+
+    /// Leave its request intact until the lookup answers, even if its caller has stopped waiting.
+    private func awaitsFile(_ display: DisplayWallpaper) -> Bool {
+        needsPuttingBack(display) && settings.originalWallpapers[display.key].map(fileIsPending) == true
     }
 
     private func hasItsOwn(_ display: DisplayWallpaper) -> Bool {

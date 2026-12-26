@@ -83,6 +83,7 @@ private func playedState() -> GameState {
     #expect(d.wallpaperAnswered == false)
     #expect(d.pendingWallpaperRestores.isEmpty)
     #expect(d.unreachedDisplays.isEmpty)
+    #expect(d.seenDisplays.isEmpty)
 }
 
 @Test func theLoginSettingOfAnEarlierVersionStays() throws {
@@ -318,6 +319,7 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     "originalWallpaperLooks":{"main":{"clips":false,"fill":[0,0.5,1,1],"scaling":3}},\
     "originalWallpapers":{"main":"file:///Users/x/a.heic"},"paused":true,"pendingWallpaperRestores":["s1"],\
     "screens":{"s1":{"village":{"_0":"11111111-1111-1111-1111-111111111111"}},"s2":{"skyOnly":{}},"s3":{"off":{}}},\
+    "seenDisplays":{"s2":{"isShown":true,"mayBeCovered":false,"name":"LG","wallpaper":"file:///Users/x/b.heic"}},\
     "skyMode":{"fixed":{"_0":"night"}},"unreachedDisplays":["s2"],"wallpaperAnswered":true,"wallpaperSync":false}
     """
     let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
@@ -330,6 +332,7 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     expected.paused = true
     expected.pendingWallpaperRestores = ["s1"]
     expected.unreachedDisplays = ["s2"]
+    expected.seenDisplays = ["s2": SeenDisplay(name: "LG", wallpaper: URL(string: "file:///Users/x/b.heic")!, isShown: true)]
     expected.wallpaperAnswered = true
     expected.screens = ["s1": .village(v1), "s2": .skyOnly, "s3": .off]
     expected.skyMode = .fixed(.night)
