@@ -68,7 +68,21 @@ final class AtlasArt: ArtProvider {
             }
         case .house(let variant, let tall):
             loaded = load("houses/house_\(variant)_\(tall ? "tall" : "low")", maximum: (32, 40))
-        case .tree, .relic:
+        case .relic(let id):
+            if let relic = RelicCatalog.relic(id: id) {
+                let grade: String
+                switch relic.grade {
+                case .common: grade = "common"
+                case .rare: grade = "rare"
+                case .epic: grade = "epic"
+                case .legendary: grade = "legendary"
+                }
+                loaded = load("relics/relic_\(id)", maximum: (13, 24))
+                    ?? load("relics/relic_\(grade)", maximum: (13, 24))
+            } else {
+                loaded = nil
+            }
+        case .tree:
             loaded = nil
         }
         return loaded ?? fallback.image(for: kind, landmark: landmark)

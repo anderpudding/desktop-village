@@ -1,0 +1,91 @@
+{
+  "approvedPNGsUnchanged": 30,
+  "bundleRelicsMatch": 30,
+  "bundlesChecked": [
+    ".build/debug/DesktopVillage_VillageResources.bundle/Contents/Resources/Art/meadow/cottage/relics",
+    ".build/debug/VillageAppTests.xctest/Contents/Resources/DesktopVillage_VillageResources.bundle/Contents/Resources/Art/meadow/cottage/relics",
+    "/private/tmp/desktop-village-relic-stage2-caj_w6ot/release-build/out/Products/Debug/DesktopVillage_VillageResources.bundle/Contents/Resources/Art/meadow/cottage/relics",
+    "/private/tmp/desktop-village-relic-stage2-caj_w6ot/release-build/out/Products/Debug/VillageAppTests.xctest/Contents/Resources/DesktopVillage_VillageResources.bundle/Contents/Resources/Art/meadow/cottage/relics"
+  ],
+  "tests": {
+    "debug": {
+      "tests": 419,
+      "suites": 53,
+      "parts": [
+        [
+          "331",
+          "34"
+        ],
+        [
+          "88",
+          "19"
+        ]
+      ]
+    },
+    "release": {
+      "tests": 411,
+      "suites": 52,
+      "parts": [
+        [
+          "328",
+          "33"
+        ],
+        [
+          "83",
+          "19"
+        ]
+      ]
+    }
+  },
+  "idThenGradeThenPlaceholder": true,
+  "unknownIDsUsePlaceholder": true,
+  "treeBehaviorUnchanged": true,
+  "temporaryData": "/private/tmp/desktop-village-relic-stage2-caj_w6ot/data",
+  "dummyTrash": "/private/tmp/desktop-village-relic-stage2-caj_w6ot/trash",
+  "existingAppNotTerminated": true,
+  "catalogAndOtherArtworkUnchanged": true,
+  "media": [
+    {
+      "file": "app/village-day.png",
+      "width": 1728,
+      "height": 1117,
+      "sha256": "18cf89ac731fe5417c224b5d5efd96472a32a44b9d6a26934ae69d0eb41aceb4"
+    },
+    {
+      "file": "app/village-night.png",
+      "width": 1728,
+      "height": 1117,
+      "sha256": "f9c0922c23f0a37aefd46c851c75ec6e0514f1b7594555ea37628516358fb1db"
+    },
+    {
+      "file": "app/loaded-sprites.png",
+      "width": 2160,
+      "height": 1540,
+      "sha256": "f90719403fadc7352b44e687128c94a280a4316951bf630ad3843cb2969f791a"
+    },
+    {
+      "file": "app/relics-all-ko-light.png",
+      "width": 860,
+      "height": 1928,
+      "sha256": "87837a67946571a9ec6dec1a570d7d2b1574421235a342d3417779f109b9fe57"
+    },
+    {
+      "file": "app/relics-all-ko-dark.png",
+      "width": 860,
+      "height": 1928,
+      "sha256": "c0b7e8f604b43bef088482972b48622b9ff6d0530eabb2cda9fe1850dcc13bce"
+    },
+    {
+      "file": "app/relics-all-en-light.png",
+      "width": 860,
+      "height": 1928,
+      "sha256": "adc4d55ef9e6483d49f7e562a2f791afe28b63682ecf861b3a2b186d4808f277"
+    },
+    {
+      "file": "app/relics-all-en-dark.png",
+      "width": 860,
+      "height": 1928,
+      "sha256": "ed53b45b5e503a62543902d07b0c8fd4f23020d312463536e920650edcc5ce07"
+    }
+  ]
+}

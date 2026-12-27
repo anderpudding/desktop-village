@@ -271,6 +271,102 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
     }
     #endif
 
+    @Test func allThirtyRelicsLoadTheirDistinctNativePNGsWithinGradeLimits() throws {
+        let art = AtlasArt()
+        var pictures = Set<Data>()
+        #expect(RelicCatalog.all.count == 30)
+        for relic in RelicCatalog.all {
+            let kind = PlacedKind.relic(id: relic.id)
+            let image = art.image(for: kind, landmark: mysticHall)
+            let url = ArtResources.rootURL.appendingPathComponent("meadow/cottage/relics/relic_\(relic.id).png")
+            let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+            let png = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+            let bytes = try #require(image.dataProvider?.data) as Data
+            #expect(image.width == png.width && image.height == png.height, "\(relic.id)")
+            #expect(bytes == png.dataProvider?.data as Data?, "\(relic.id) must come from its PNG")
+            #expect(pictures.insert(bytes).inserted, "\(relic.id) must have a unique picture")
+            #expect(art.width(of: kind, landmark: mysticHall) == png.width)
+            let cap: (Int, Int)
+            switch relic.grade {
+            case .common: cap = (11, 12)
+            case .rare: cap = (12, 16)
+            case .epic: cap = (13, 20)
+            case .legendary: cap = (13, 24)
+            }
+            #expect(image.width <= cap.0 && image.height <= cap.1, "\(relic.id)")
+        }
+        #expect(pictures.count == 30)
+    }
+
+    @Test(arguments: ["empty_box", "ancient_scroll", "endless_manuscript", "new_year_bell"])
+    func namedRelicPNGsPrecedeGradeArtAndInvalidNamedArtYieldsToTheGrade(id: String) throws {
+        let root = try temporaryArt()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let directory = root.appendingPathComponent("meadow/cottage/relics")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let grades = ["empty_box": "common", "ancient_scroll": "rare",
+                      "endless_manuscript": "epic", "new_year_bell": "legendary"]
+        let gradeName = try #require(grades[id])
+        let namedURL = directory.appendingPathComponent("relic_\(id).png")
+        let gradeURL = directory.appendingPathComponent("relic_\(gradeName).png")
+        let named = PixelCanvas(width: 3, height: 4), grade = PixelCanvas(width: 2, height: 3)
+        named.rect(0, 0, 3, 4, Pal.marble)
+        grade.rect(0, 0, 2, 3, Pal.gold)
+        try write(named.image(), to: namedURL)
+        try write(grade.image(), to: gradeURL)
+        let kind = PlacedKind.relic(id: id)
+        let preferred = AtlasArt(rootURL: root).image(for: kind, landmark: mysticHall)
+        #expect(preferred.width == 3 && preferred.height == 4)
+        try FileManager.default.removeItem(at: namedURL)
+        let byGrade = AtlasArt(rootURL: root).image(for: kind, landmark: mysticHall)
+        #expect(byGrade.width == 2 && byGrade.height == 3)
+        try Data("not a PNG".utf8).write(to: namedURL)
+        let afterBroken = AtlasArt(rootURL: root).image(for: kind, landmark: mysticHall)
+        #expect(afterBroken.width == 2 && afterBroken.height == 3)
+        for (width, height) in [(14, 24), (13, 25)] {
+            let oversized = PixelCanvas(width: width, height: height)
+            oversized.rect(0, 0, width, height, Pal.wood)
+            try write(oversized.image(), to: namedURL)
+            let result = AtlasArt(rootURL: root).image(for: kind, landmark: mysticHall)
+            #expect(result.width == 2 && result.height == 3)
+        }
+    }
+
+    @Test func absentUnknownAndInvalidRelicsKeepThePlaceholderAndTreesStayUnchanged() throws {
+        let root = try temporaryArt()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fallback = PlaceholderArt(), art = AtlasArt(rootURL: root, fallback: fallback)
+        for relic in RelicCatalog.all {
+            let kind = PlacedKind.relic(id: relic.id)
+            #expect(art.image(for: kind, landmark: mysticHall) === fallback.image(for: kind, landmark: mysticHall))
+        }
+        let directory = root.appendingPathComponent("meadow/cottage/relics")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let kind = PlacedKind.relic(id: "empty_box")
+        let gradeURL = directory.appendingPathComponent("relic_common.png")
+        let oversized = PixelCanvas(width: 13, height: 25)
+        oversized.rect(0, 0, 13, 25, Pal.gold)
+        try write(oversized.image(), to: gradeURL)
+        #expect(AtlasArt(rootURL: root, fallback: fallback).image(for: kind, landmark: mysticHall)
+                === fallback.image(for: kind, landmark: mysticHall))
+        try Data("not a PNG".utf8).write(to: gradeURL)
+        #expect(AtlasArt(rootURL: root, fallback: fallback).image(for: kind, landmark: mysticHall)
+                === fallback.image(for: kind, landmark: mysticHall))
+        let fixture = PixelCanvas(width: 2, height: 2)
+        fixture.rect(0, 0, 2, 2, Pal.wood)
+        try write(fixture.image(), to: gradeURL)
+        try write(fixture.image(), to: directory.appendingPathComponent("relic_unknown.png"))
+        let unknown = PlacedKind.relic(id: "unknown")
+        #expect(AtlasArt(rootURL: root, fallback: fallback).image(for: unknown, landmark: mysticHall)
+                === fallback.image(for: unknown, landmark: mysticHall))
+        let treeURL = root.appendingPathComponent("meadow/cottage/trees/tree_0.png")
+        try FileManager.default.createDirectory(at: treeURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try write(fixture.image(), to: treeURL)
+        let tree = PlacedKind.tree(variant: 0)
+        #expect(AtlasArt(rootURL: root, fallback: fallback).image(for: tree, landmark: mysticHall)
+                === fallback.image(for: tree, landmark: mysticHall))
+    }
+
     private func temporaryArt() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
