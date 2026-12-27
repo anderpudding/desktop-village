@@ -54,6 +54,10 @@ Apple Development 인증서가 없으면 `DV_SIGN_IDENTITY`를 빼도 돼요. �
 
 더 자세한 것은 [그림 형식](docs/art-format.md)과 [출시하는 법](docs/release.md)에 있어요.
 
+## 라이선스
+
+코드는 [MIT 라이선스](LICENSE)로 자유롭게 쓸 수 있어요. 그림과 앱 아이콘은 허락 없이 다른 곳에 쓸 수 없어요. 자세한 것은 [그림 사용 안내](LICENSE-ART.md)에 있어요.
+
 ---
 
 # Desktop Village
@@ -107,3 +111,7 @@ open build/DesktopVillage.app
 Without an Apple Development certificate, leave out `DV_SIGN_IDENTITY`. You'll then have to turn on Full Disk Access again after every build.
 
 More (in Korean): [art format](docs/art-format.md), [how to release](docs/release.md).
+
+## License
+
+The code is free to use under the [MIT License](LICENSE). The art and the app icon may not be used elsewhere without permission: see the [art license](LICENSE-ART.md).
