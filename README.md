@@ -6,7 +6,7 @@
 
 ![해 질 녘의 바탕화면 마을](docs/images/village.png)
 
-> **아직 공개 전이에요.** 내려받을 수 있는 앱은 아직 없고, 지금 그림은 임시예요.
+> **아직 공개 전이에요.** 내려받을 수 있는 앱은 아직 없어요.
 
 ## 마을이 보는 것, 하지 않는 것
 
@@ -60,7 +60,7 @@ Apple Development 인증서가 없으면 `DV_SIGN_IDENTITY`를 빼도 돼요. �
 
 Throw a file in the Trash and the villagers pick it up and study it. Little by little, the pixel village at the bottom of your desktop grows. There's nothing to manage: just use your Mac as usual.
 
-> **Not released yet.** There's no app to download so far, and the art is temporary.
+> **Not released yet.** There's no app to download so far.
 
 ## What it looks at, and what it never does
 
