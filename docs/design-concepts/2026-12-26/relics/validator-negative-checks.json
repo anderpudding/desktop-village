@@ -1,0 +1,26 @@
+[
+  {
+    "case": "missing",
+    "rejected": true
+  },
+  {
+    "case": "alpha",
+    "rejected": true
+  },
+  {
+    "case": "oversize",
+    "rejected": true
+  },
+  {
+    "case": "duplicate",
+    "rejected": true
+  },
+  {
+    "case": "reserved",
+    "rejected": true
+  },
+  {
+    "case": "crc",
+    "rejected": true
+  }
+]

@@ -1,0 +1,320 @@
+{
+  "relics": 30,
+  "uniquePictures": 30,
+  "uniqueSilhouettes": 30,
+  "catalogIDsMatch": true,
+  "gradeCaps": {
+    "common": [
+      11,
+      12
+    ],
+    "rare": [
+      12,
+      16
+    ],
+    "epic": [
+      13,
+      20
+    ],
+    "legendary": [
+      13,
+      24
+    ]
+  },
+  "gradeCounts": {
+    "common": 14,
+    "rare": 9,
+    "epic": 5,
+    "legendary": 2
+  },
+  "sRGB": true,
+  "rgbaBits": 8,
+  "binaryAlpha": true,
+  "tightBounds": true,
+  "groundContact": true,
+  "colorRange": [
+    3,
+    12
+  ],
+  "emissiveRelics": [
+    {
+      "id": "midnight_lantern",
+      "colors": [
+        "#ffd76a"
+      ],
+      "pixels": 3
+    }
+  ],
+  "records": [
+    {
+      "id": "ancient_scroll",
+      "grade": "rare",
+      "width": 11,
+      "height": 16,
+      "colors": 7,
+      "sha256": "02e0954f77886cb94adaf86169ad68c15575ef9975704590a70159bd6776a77a",
+      "silhouetteSHA256": "957473d80b4a5b4d6e7101026cc0325c9ec35f34f6384caa77dfa78421151cc5"
+    },
+    {
+      "id": "cassette_tape",
+      "grade": "common",
+      "width": 11,
+      "height": 7,
+      "colors": 6,
+      "sha256": "b198990bb1006ba720e8a33c22fd6cb53dfd380a5e98818bb814ffcf6b5bb288",
+      "silhouetteSHA256": "214317afabee39e33707ac14126ed181501a2e4556c73a1e25426fe617f3d240"
+    },
+    {
+      "id": "christmas_stocking",
+      "grade": "epic",
+      "width": 12,
+      "height": 20,
+      "colors": 11,
+      "sha256": "d363bbf988ad28b859adeffcc2ba2ce6f075efc04dcdcbbce76ec8c713a3e04c",
+      "silhouetteSHA256": "887b58030e93f60282dd538c2cf10fabd4bf222d9019aaab18f4ba6011ab1842"
+    },
+    {
+      "id": "dawn_dew",
+      "grade": "common",
+      "width": 8,
+      "height": 12,
+      "colors": 7,
+      "sha256": "8a9f924917092c816f6ee87aeede21bbdd397b516e78569aaa9fc1a6c02add59",
+      "silhouetteSHA256": "f5bb72bf45c5908eff72ba4a70253302cc1c9a24bea45c839e758d0e7b527f33"
+    },
+    {
+      "id": "dragons_hoard",
+      "grade": "epic",
+      "width": 13,
+      "height": 18,
+      "colors": 12,
+      "sha256": "93425db5df5dd8c0c86a79b7962045929069560c442545296100b4085dcfc68e",
+      "silhouetteSHA256": "1eb5d677136e6382315dd3a23d7c13029064ad7c96efea16393c96116c30abab"
+    },
+    {
+      "id": "dust_bunny",
+      "grade": "common",
+      "width": 9,
+      "height": 11,
+      "colors": 5,
+      "sha256": "d2e4a68f1ad24b1e083690ac3de80a9a822cb8f29ddb9455c99dd9d90fbe4668",
+      "silhouetteSHA256": "7c609e0de835cb056e0c307130727b0b74bbfe6ac19dfc60420194a40b7d55f2"
+    },
+    {
+      "id": "empty_box",
+      "grade": "common",
+      "width": 11,
+      "height": 10,
+      "colors": 6,
+      "sha256": "2607281bc6171189b18ac4636a12a8a8aca73498122ae78d564fef02ac1cf422",
+      "silhouetteSHA256": "7bd0a7cee16b1f9f82ec6bc3386e5da24d33bf75a00a761f49548edba34dc880"
+    },
+    {
+      "id": "endless_manuscript",
+      "grade": "epic",
+      "width": 12,
+      "height": 19,
+      "colors": 6,
+      "sha256": "27f0d0fde39b639d5dadb207346c8bffe627f90ebc33d9052f7919cb9afb20a7",
+      "silhouetteSHA256": "905cd342428aebe6821c3c2c965438f65802db38ddcb7cded30f2e775b71ca78"
+    },
+    {
+      "id": "expedition_supplies",
+      "grade": "rare",
+      "width": 12,
+      "height": 15,
+      "colors": 6,
+      "sha256": "d9bb0d9cd3d2bca072b40607d3b78903c7ed9c1302bea010fcda71bf71223060",
+      "silhouetteSHA256": "f3315285d286e75ed09eaae3598df5e672d00836c57f4461d8036bafd92abeba"
+    },
+    {
+      "id": "faded_album",
+      "grade": "rare",
+      "width": 12,
+      "height": 12,
+      "colors": 8,
+      "sha256": "2a00138cdc91ed83908ffde9266da49b45903823e20682aa2c30203ef74d3ff8",
+      "silhouetteSHA256": "4f89f49146d64775b078a704f9c8acf1d17041f0dffc34a62d15dd9e0d40105c"
+    },
+    {
+      "id": "friday_13th_phantom",
+      "grade": "legendary",
+      "width": 13,
+      "height": 23,
+      "colors": 6,
+      "sha256": "f26bec0d9fbcfc2c42b7884c2cbbd983a8a10987382f901ecff214f9f88bf9cb",
+      "silhouetteSHA256": "d0be5f0e26b2215d81c81fc9a121b1c809e16b3fe2444c1aa2bed6357a729de7"
+    },
+    {
+      "id": "giants_burden",
+      "grade": "rare",
+      "width": 12,
+      "height": 13,
+      "colors": 4,
+      "sha256": "d8f18f8d2a2e794ff010cd5ecc4bbf4a52426b962359d32ff4352ba912486fb7",
+      "silhouetteSHA256": "859b7bfd74ea53fe2f7a3615eb7eed6d9cf89bd379d6553831c7f56812795b5c"
+    },
+    {
+      "id": "great_cleanup",
+      "grade": "epic",
+      "width": 11,
+      "height": 19,
+      "colors": 8,
+      "sha256": "bb7ef7dd7b38d18a4cee96e0d433638dae8efcedb63979196d0bd145b80edfab",
+      "silhouetteSHA256": "52b19f7ec739884d509378493cf8b478c98063bd836b8dc2c96d8c4e2a67be9c"
+    },
+    {
+      "id": "hoarders_wagon",
+      "grade": "rare",
+      "width": 12,
+      "height": 16,
+      "colors": 8,
+      "sha256": "183913fd5d4d949359f611ac82f6341d9331c44e40f463b18f7e67034af986de",
+      "silhouetteSHA256": "d15363d3bae930ca4eed87f1ce6b508ff6648c96555ee4613c1d9acd2ca976b1"
+    },
+    {
+      "id": "last_word_quill",
+      "grade": "rare",
+      "width": 8,
+      "height": 16,
+      "colors": 8,
+      "sha256": "b91c1308077f474a18116790bd1457f71adffcd22ca987bc77ee704fa0a3443f",
+      "silhouetteSHA256": "90b9bdd73829d3fc7666b03c6f3f8acb4d1975690889e4d74205af32e04376d7"
+    },
+    {
+      "id": "leap_day_star",
+      "grade": "epic",
+      "width": 13,
+      "height": 19,
+      "colors": 5,
+      "sha256": "d4fb37a701db7879e68bca717cf4fc1afc5b5ffb1d122a4e90683d347103ddef",
+      "silhouetteSHA256": "baccaac534c8089282d5d7a8c4d8cd43d7879703dad40511eec2f9219fe1a74c"
+    },
+    {
+      "id": "midnight_lantern",
+      "grade": "common",
+      "width": 7,
+      "height": 12,
+      "colors": 7,
+      "sha256": "16d30f31f4b76a12118e0cfb59a53d66ad85b652c8286035ca85dfe7e397cde1",
+      "silhouetteSHA256": "88e879e50743f0e6b146141dd27fe51ad70d6c85cdebf9a36ed7dadebb4bcdd0"
+    },
+    {
+      "id": "monday_mug",
+      "grade": "common",
+      "width": 10,
+      "height": 12,
+      "colors": 8,
+      "sha256": "6a81ecc5860a3be1fed53592bd346b0900139004624aeb09b9fcfc960ea4efb8",
+      "silhouetteSHA256": "4ba601fc4de33902458eb03971123aa1cffd55e0356201a1918000930263ec9f"
+    },
+    {
+      "id": "moonlit_festival",
+      "grade": "rare",
+      "width": 8,
+      "height": 16,
+      "colors": 7,
+      "sha256": "19bf8fafdd434a694d7837068c55f790187e231ae789cd4ef7329334a9cfcc1d",
+      "silhouetteSHA256": "e56057aee05e1b3c980cb906c633c7a0e4c79a3666ba1b8ebc33b236e01d97a3"
+    },
+    {
+      "id": "new_year_bell",
+      "grade": "legendary",
+      "width": 13,
+      "height": 24,
+      "colors": 8,
+      "sha256": "57217bd361ebc30dab0be170a694a49994b57b20c5513974e4cd046d6768bce0",
+      "silhouetteSHA256": "4b4a72dc8b8eef59751691229f1f033924bf99073c4951b776e9ac51ca7bf257"
+    },
+    {
+      "id": "paper_boat",
+      "grade": "common",
+      "width": 11,
+      "height": 8,
+      "colors": 3,
+      "sha256": "8a88323b6833f63a6ccb327ae4312aec25507bbb7b4d0265e110ace34e8343b7",
+      "silhouetteSHA256": "9ecc328d9702d5fc00475d8896aadea691c696266b34a8f0b54bc4a4569b5b51"
+    },
+    {
+      "id": "payday_coin",
+      "grade": "common",
+      "width": 7,
+      "height": 10,
+      "colors": 3,
+      "sha256": "2936a861e3e750247bd7288be3405996cf40cae0f5c21b2d7a22ca6e9a670433",
+      "silhouetteSHA256": "b29667b632f32814497348e2059fcfc172f2c07372aa81d5a53408d47fee138f"
+    },
+    {
+      "id": "polaroid_frame",
+      "grade": "common",
+      "width": 8,
+      "height": 11,
+      "colors": 8,
+      "sha256": "09c08eff67d63a8b152a5806d17b1fdea0c83f6272a00accd05e9b9ca449b379",
+      "silhouetteSHA256": "0e5e359bdb2ef1ec1bc311a7d4589678b3a0dc7f2a4a6c3d37cd1d00a79b29ce"
+    },
+    {
+      "id": "screenshot_shell",
+      "grade": "common",
+      "width": 11,
+      "height": 10,
+      "colors": 4,
+      "sha256": "966cb3baf92148a7701b6c3ab56220329d1df01da9b74c0178b16d9982cdc7c8",
+      "silhouetteSHA256": "9b171fc19b537a6598c71985b8731c3616fb259eb99723e57129f73d387bf0fe"
+    },
+    {
+      "id": "sunday_picnic",
+      "grade": "common",
+      "width": 11,
+      "height": 11,
+      "colors": 5,
+      "sha256": "6d298904c8bd7513a1561f445048c9b0fdda7a62f88f05c02b348d6e2ed4244a",
+      "silhouetteSHA256": "0874012af47fd25d7e3fa7ade2c3e5b6ee5af099619e9b0b5a07fbfda338b560"
+    },
+    {
+      "id": "time_capsule",
+      "grade": "rare",
+      "width": 12,
+      "height": 10,
+      "colors": 8,
+      "sha256": "a1662d1802f33e20276671ea8eefd1d59d514b04b4d6f4c0450d6156f6d05738",
+      "silhouetteSHA256": "e4e1bc3c1ca60654c1c8bf1437de33f6158ed5c3d8137e2ebf8f184700efd5ad"
+    },
+    {
+      "id": "tiny_seed",
+      "grade": "common",
+      "width": 7,
+      "height": 10,
+      "colors": 6,
+      "sha256": "acdb157eb13ab2c87ba6ae23267e1531c5b183ac3b1749a91e287c269382bb4a",
+      "silhouetteSHA256": "eba7e84c704b091675708fa5b629068aa5b1b6d30458033f79ec2231c5a8e704"
+    },
+    {
+      "id": "treasure_chest",
+      "grade": "rare",
+      "width": 12,
+      "height": 13,
+      "colors": 8,
+      "sha256": "d7a0ef201a7234d6f0c902a61487d5fda1192a4d369c75b7c2c2db3d0d4ffe90",
+      "silhouetteSHA256": "19e7af6b0c140d9e0b275f1a2ec1d330a84c7cb97fdc10d5d5974711bc1a0f34"
+    },
+    {
+      "id": "twin_mirror",
+      "grade": "common",
+      "width": 11,
+      "height": 12,
+      "colors": 6,
+      "sha256": "0c2d4c50d94796773581067dde824652d4f0eff1b0ae94141abb6cac0729e876",
+      "silhouetteSHA256": "603b5b26fc139876a79474116d9296db8ff02bafb7ef4222d069676335608ffa"
+    },
+    {
+      "id": "untitled_pebble",
+      "grade": "common",
+      "width": 9,
+      "height": 7,
+      "colors": 7,
+      "sha256": "6e9c1ab4bee048cee83bb9108d11247c9e054d8e9a9818edddb321b9094560ae",
+      "silhouetteSHA256": "64b96770d834cac742c33b77cba87177b25f03abb707a3babb8f31395c6b7f50"
+    }
+  ]
+}
