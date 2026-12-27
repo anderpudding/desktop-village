@@ -5,3 +5,5 @@ build/
 .swiftpm/
 __pycache__/
 *.py[cod]
+# 출처와 라이선스를 몰라서 저장소에 넣지 않는다. 이 Mac에서만 쓴다.
+.agents/skills/pixel-art-sprites/

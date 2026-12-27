@@ -4,8 +4,10 @@
 
 | 스킬 | 이 프로젝트에서의 역할 |
 |---|---|
-| [pixel-art-sprites](../.agents/skills/pixel-art-sprites/SKILL.md) | 네이티브 픽셀 규격, 실루엣·색면·팔레트, PNG와 픽셀 포즈 제작·검토 |
+| `pixel-art-sprites` | 네이티브 픽셀 규격, 실루엣·색면·팔레트, PNG와 픽셀 포즈 제작·검토 |
 | [pixelcore](../.agents/skills/pixelcore/SKILL.md) | 레이어·형태·재질·조명·움직임으로 장면을 분해하고, 새 시안과 효과를 구상·검토하는 보조 |
+
+`pixel-art-sprites`는 출처와 라이선스를 알 수 없어서 저장소에 넣지 않는다. 가지고 있는 컴퓨터에서만 함께 참조하고, 없으면 [art-format.md](art-format.md)의 규칙과 `pixelcore`만 따른다.
 
 ## 기준과 적용
 
