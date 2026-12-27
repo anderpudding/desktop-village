@@ -49,6 +49,10 @@
 | 주민 | 7×11 | 12가지 옷차림. 서기·눈깜빡임·둘러보기·독서·잎 살피기·걷기·들기·수레 끌기·손 인사·대화·고개 반응. 왼쪽은 앱이 뒤집는다. 이전 PNG API는 5×9 두 프레임 유지 |
 | 파일 / 묶음(수레) | 5×7 / 13×11 | 분야 색 표시 |
 
+유물은 승인된 30종의 물건별 PNG를 사용한다. 등급별 최대 폭×높이는 일반 `11×12`, 희귀 `12×16`, EPIC `13×20`, 전설 `13×24`다. 같은 받침대에 장식만 바꾸지 않으며, 상자·종이류도 물건 자체의 외곽으로 구분한다. 왼쪽 위의 빛을 기준으로 재질별 명암 단계를 쓰고, 현재 원본은 물건당 3–12색이다. 글자·숫자·로고·깃발을 넣지 않는다. 투명도는 0/255만 쓰고 모든 테두리의 빈 여백을 잘라 가장 아래 픽셀이 지면에 닿게 한다.
+
+금화·금 장식에는 `#f2c14e` 계열, 종이·대리석에는 `#ece5d6`, 목재에는 `#7a4b2a` 계열을 쓴다. 현재 유물의 발광색은 한밤의 등불 불꽃의 `#ffd76a` 3픽셀뿐이다. 물방울·조개·유령·금색 별의 밝은 반사에는 `Pal.lights`와 다른 색을 쓴다. 유물의 ID·이름·등급·확률·조건은 `Relics.swift`가 관리하며 아트 작업에서 변경하지 않는다.
+
 건물 방문은 같은 7×11 주민 캔버스 안의 몸 돌리기·안쪽 뒷모습·문틀 가림 포즈를 사용한다. `cottage/anchors.json`에 PNG별 문 중심과 굴뚝 출구를 기록한다. 주택 16종과 연구동 48종 모두 5×7 아치형 문을 가지며 열린 문은 위쪽 모서리의 회벽을 보존한다. 로더는 실제 PNG의 손잡이·문틀과 굴뚝 끝 픽셀을 확인한다. 실내 주민은 그리지 않으며 출입구와 주민 레이어를 화면과 배경화면 저장에 동일하게 적용한다. 이전 세트의 직사각형 문도 지원한다.
 
 주민의 방문 목적지와 실내 체류 시간은 화면에 표시된 시간대를 따른다. 낮은 연구동, 밤은 집 방문을 우선하며 새벽·노을은 중간 패턴을 사용한다. 방문 중인 주민은 진행을 마친 뒤 새 패턴을 따르고, 최소 75%가 바깥에 남도록 인구별 방문 상한을 둔다. 자세한 현재 수치는 [생활 패턴 설계](design-concepts/2026-12-11/woodland-routines/DECISIONS.md)에 있다.
@@ -64,7 +68,7 @@
 | `landmark_accent_<category>_<stage>.png` | stage: 2–8. 골격 위에 얹는 장식. 골격과 **같은 크기의 캔버스**, 같은 원점 |
 | `house_<variant>_<low\|tall>.png` | variant: 0–7 |
 | `tree_<variant>.png` | variant: 0–2 |
-| `relic_<id>.png`, 없으면 `relic_<grade>.png` | grade: `common rare epic legendary`. 모르는 id는 `common` |
+| `relic_<id>.png`, 없으면 `relic_<grade>.png` | 알려진 ID의 그림 → 해당 등급 그림 → 기존 임시 그림. grade: `common rare epic legendary`. 모르는 ID는 기존 임시 그림 |
 | `villager_<n>_<frame>.png` | n: 0–5, frame: 0–1 |
 | `file_<category>.png`, `bundle_<category>.png` | |
 
@@ -75,7 +79,7 @@
 ```
 Resources/Art/<region>/        # 지금은 meadow 하나
   cottage/                   # 활성 기와집 마을 세트
-    buildings/  landmarks/  houses/  anchors.json
+    buildings/  landmarks/  houses/  relics/  anchors.json
   skyline/                   # 이전 수평 마을 세트
     buildings/  landmarks/  houses/
   woodland-v2/               # 이전 개정 자산
@@ -108,3 +112,5 @@ Resources/Art/<region>/        # 지금은 meadow 하나
 `DV_DEMO_SNAPSHOT=<폴더>/`를 주고 앱 실행 파일을 돌리면 창을 열지 않고 모든 단계·하늘·건물 그림을 PNG로 저장하고, 대표 건물 크기 규칙을 검사한다. 다른 스위치는 `Sources/VillageApp/Demo.swift` 위쪽에 있다.
 
 현재 건물은 `python3 scripts/art/make_cozy_cottages.py`로 재생성하고 `python3 scripts/art/validate_cozy_cottages.py`로 PNG 바이트·색·여백·성장·출입구·굴뚝을 독립 검증한다. 연구동의 간판 없는 48종과 회관의 단색 실루엣도 출력한다. 카탈로그와 결과는 `docs/design-concepts/2026-12-12/cozy-civic-heart/`에 있다. 연구동 48개와 주택 16개는 직전 분야별 개편과 바이트가 일치하며, 회관은 단계별 7개 이름이 같은 그림을 가리킨다.
+
+유물은 `python3 -B scripts/art/make_relics.py`로 `cottage/relics/relic_<id>.png` 30개를 재생성한다. `--no-sheets`는 Python 표준 라이브러리만으로 원본을 만들며, 기본 실행은 macOS의 Swift·CoreText 도구로 이름을 붙인 8배 컬러·실루엣 시트도 만든다. `python3 -B scripts/art/validate_relics.py`는 생성 스크립트를 가져오지 않고 실제 PNG를 읽어 ID·등급별 크기·CRC·sRGB/RGBA·투명도·테두리·그림/실루엣 고유성·발광색을 검증한다. [승인한 아트와 시트](design-concepts/2026-12-26/relics/preview.html), [앱 연결 검토](design-concepts/2026-12-26/relics/integration.html)를 참고한다. 등급별 대체 PNG는 선택 사항이며 현재는 ID별 원본만 제공한다. 로더는 13×24를 넘거나 읽을 수 없는 그림을 건너뛰고 다음 대체 경로를 사용한다.
