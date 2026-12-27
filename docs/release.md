@@ -359,7 +359,7 @@ codesign -d -r- build/DesktopVillage.app
 처음 공개하기 전에 한 번 끝내야 하는 일이다.
 
 - [ ] **Developer ID 인증서**를 만들었다 (1-1)
-- [ ] **최종 픽셀 아트**가 들어갔다 ([art-format.md](art-format.md))
+- [x] **최종 픽셀 아트**가 들어갔다 ([art-format.md](art-format.md))
 - [x] **앱 아이콘**이 있다 (`scripts/art/make_app_icon.py`가 `Resources/AppIcon.icns`를 만든다. 그림을 바꾸면 다시 실행한다)
 - [ ] **LICENSE**를 정했다 (지금은 없다. 정하지 않으면 다른 사람이 코드를 쓸 수 없다)
 - [ ] **폴더를 돌아가며 보여 주는 배경화면**과 **단색 배경화면**일 때 macOS가 무엇을 알려 주는지 확인했다. 앱이 "되돌릴 수 있다"고 잘못 판단하면 사용자의 배경화면을 잃는다
