@@ -124,10 +124,10 @@ private struct AlwaysZero: RandomNumberGenerator {
         }
         let batch = DeletionBatch(items: Array(repeating: item(), count: 101), startedAt: wed)
         var rng = AlwaysZero()
-        let ids = RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)
-        #expect(ids == ["great_cleanup"])
+        let find = RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)
+        #expect(find?.id == "great_cleanup")
         let small = DeletionBatch(items: Array(repeating: item(), count: 100), startedAt: wed)
-        #expect(RelicRoller.roll(batch: small, alreadyFound: [], calendar: seoul(), rng: &rng).isEmpty)
+        #expect(RelicRoller.roll(batch: small, alreadyFound: [], calendar: seoul(), rng: &rng) == nil)
         // Item-level and batch-level conditions over all relics: only great_cleanup on the batch context.
         let firing = RelicCatalog.all.filter { $0.condition(ctx(nil, batch: 101)) }.map(\.id)
         #expect(firing == ["great_cleanup"])
@@ -136,22 +136,22 @@ private struct AlwaysZero: RandomNumberGenerator {
     @Test func rollerRespectsFound() {
         let batch = DeletionBatch(items: Array(repeating: item(), count: 101), startedAt: wed)
         var rng = SeededRNG(seed: 1)
-        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng) == ["great_cleanup"])
-        #expect(RelicRoller.roll(batch: batch, alreadyFound: ["great_cleanup"], calendar: seoul(), rng: &rng) == [])
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)?.id == "great_cleanup")
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: ["great_cleanup"], calendar: seoul(), rng: &rng) == nil)
     }
 
     @Test func rollerNeverReturnsGrantedOnly() {
         var rng = AlwaysZero()
         let batch = DeletionBatch(items: [item()], startedAt: wed)
-        let ids = RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)
-        #expect(!ids.contains("expedition_supplies"))
+        let find = RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)
+        #expect(find?.id != "expedition_supplies")
     }
 
     @Test func rollerMaxOnePerBatch() {
         let midnight = date(2027, 1, 1, 0, 5)
         let batch = DeletionBatch(items: Array(repeating: item(), count: 101), startedAt: midnight)
         var rng = SeededRNG(seed: 7)
-        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng) == ["new_year_bell"])
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)?.id == "new_year_bell")
     }
 
     @Test func newYearRelicUsesEachFilesArrivalTime() throws {
@@ -162,7 +162,26 @@ private struct AlwaysZero: RandomNumberGenerator {
         let pending = batcher.flush(now: midnight.addingTimeInterval(3))
         let batch = try #require(pending)
         var rng = AlwaysZero()
-        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng) == ["new_year_bell"])
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)?.id == "new_year_bell")
+    }
+
+    @Test func aRelicBelongsToTheFileThatHeldIt() {
+        var rng = AlwaysZero()
+        let batch = DeletionBatch(items: [item(category: .art), item(category: .art), item(size: 0, category: .mystic)],
+                                  startedAt: wed)
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng)
+                == RelicFind(id: "empty_box", category: .mystic))
+    }
+
+    @Test func aRelicOfTheWholeBatchGoesToTheLargestCategory() {
+        func find(_ tech: Int, _ art: Int) -> RelicFind? {
+            var rng = AlwaysZero()
+            let files = Array(repeating: item(category: .tech), count: tech) + Array(repeating: item(category: .art), count: art)
+            return RelicRoller.roll(batch: DeletionBatch(items: files, startedAt: wed), alreadyFound: [],
+                                    calendar: seoul(), rng: &rng)
+        }
+        #expect(find(61, 60) == RelicFind(id: "great_cleanup", category: .tech))
+        #expect(find(60, 60) == RelicFind(id: "great_cleanup", category: .art))   // a tie: declaration order
     }
 
     @Test func rollerHonorsChance() {
@@ -170,9 +189,9 @@ private struct AlwaysZero: RandomNumberGenerator {
         struct AlwaysMax: RandomNumberGenerator { mutating func next() -> UInt64 { .max } }
         var rng = AlwaysMax()
         let batch = DeletionBatch(items: [item(size: 0)], startedAt: wed)
-        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng).isEmpty)
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &rng) == nil)
         var zero = AlwaysZero()
-        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &zero) == ["empty_box"])
+        #expect(RelicRoller.roll(batch: batch, alreadyFound: [], calendar: seoul(), rng: &zero)?.id == "empty_box")
     }
 
     @Test func rollsOncePerMatchingFile() {
@@ -184,9 +203,9 @@ private struct AlwaysZero: RandomNumberGenerator {
         let empty = item(size: 0) // only empty_box (chance 0.5) matches this
         var two = FailThenPass()
         let both = DeletionBatch(items: [empty, empty], startedAt: wed)
-        #expect(RelicRoller.roll(batch: both, alreadyFound: [], calendar: seoul(), rng: &two) == ["empty_box"])
+        #expect(RelicRoller.roll(batch: both, alreadyFound: [], calendar: seoul(), rng: &two)?.id == "empty_box")
         var one = FailThenPass()
         let single = DeletionBatch(items: [empty], startedAt: wed)
-        #expect(RelicRoller.roll(batch: single, alreadyFound: [], calendar: seoul(), rng: &one).isEmpty)
+        #expect(RelicRoller.roll(batch: single, alreadyFound: [], calendar: seoul(), rng: &one) == nil)
     }
 }

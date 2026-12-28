@@ -268,28 +268,46 @@ public enum RelicCatalog {
     ]
 }
 
+public struct RelicFind: Equatable, Sendable {
+    public var id: String
+    public var category: Category      // whose study brings it to light
+
+    public init(id: String, category: Category) {
+        self.id = id
+        self.category = category
+    }
+}
+
 public enum RelicRoller {
     /// `chance` is a per-file probability: every satisfied item context rolls independently, plus one
     /// roll for the batch context, so deleting files together has the same odds as one by one.
     /// Evaluates every eligible relic against each item context and one batch context;
-    /// each satisfied context rolls `chance`. Returns at most one id (highest grade wins;
+    /// each satisfied context rolls `chance`. Returns at most one find (highest grade wins;
     /// ties go to catalog order). Already-found and granted-only relics are skipped.
+    /// Its category is the winning file's; a batch-context win takes the batch's most common one
+    /// (ties go to declaration order).
     public static func roll(batch: DeletionBatch, alreadyFound: Set<String>, calendar: Calendar,
-                            rng: inout some RandomNumberGenerator) -> [String] {
+                            rng: inout some RandomNumberGenerator) -> RelicFind? {
         let size = batch.items.count
         var contexts = batch.items.map {
             RelicContext(item: $0, batchSize: size, deletedAt: $0.receivedAt ?? batch.startedAt, calendar: calendar)
         }
         contexts.append(RelicContext(item: nil, batchSize: size, deletedAt: batch.startedAt, calendar: calendar))
 
-        var best: Relic?
+        var best: (relic: Relic, category: Category?)?
         for relic in RelicCatalog.all where !relic.isGrantedOnly && !alreadyFound.contains(relic.id) {
             for ctx in contexts where relic.condition(ctx) {
                 guard Double.random(in: 0..<1, using: &rng) < relic.chance else { continue }
-                if best == nil || relic.grade > best!.grade { best = relic }
+                if best == nil || relic.grade > best!.relic.grade { best = (relic, ctx.item?.category) }
                 break
             }
         }
-        return best.map { [$0.id] } ?? []
+        return best.map { RelicFind(id: $0.relic.id, category: $0.category ?? largestCategory(of: batch)) }
+    }
+
+    private static func largestCategory(of batch: DeletionBatch) -> Category {
+        let counts = Dictionary(batch.items.map { ($0.category, 1) }, uniquingKeysWith: +)
+        // max(by:) keeps the first of equals.
+        return Category.allCases.max { counts[$0, default: 0] < counts[$1, default: 0] }!
     }
 }

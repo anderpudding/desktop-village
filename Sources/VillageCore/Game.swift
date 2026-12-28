@@ -183,7 +183,7 @@ public struct Game: Sendable {
 
         let found = RelicRoller.roll(batch: batch, alreadyFound: state.foundRelics,
                                      calendar: calendar, rng: &rng)
-        for id in found {
+        if let id = found?.id {
             village.placedRelics.append(id)
             state.foundRelics.insert(id)
             events.append(.relicFound(id: id, village: vid))
