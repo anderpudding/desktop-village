@@ -31,19 +31,22 @@ public struct Village: Codable, Equatable, Identifiable, Sendable {
     public var landmarkHistory: [Category]
     public var leader: Category?
     public var placedRelics: [String]
+    public var studies: [Category: Study]
 
     public init(id: UUID = UUID(), region: RegionID, points: [Category: Double] = [:],
-                landmarkHistory: [Category] = [], leader: Category? = nil, placedRelics: [String] = []) {
+                landmarkHistory: [Category] = [], leader: Category? = nil, placedRelics: [String] = [],
+                studies: [Category: Study] = [:]) {
         self.id = id
         self.region = region
         self.points = points
         self.landmarkHistory = landmarkHistory
         self.leader = leader
         self.placedRelics = placedRelics
+        self.studies = studies
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, region, points, landmarkHistory, leader, placedRelics
+        case id, region, points, landmarkHistory, leader, placedRelics, studies
     }
 
     public init(from decoder: Decoder) throws {
@@ -54,6 +57,8 @@ public struct Village: Codable, Equatable, Identifiable, Sendable {
         landmarkHistory = try c.decodeIfPresent([Category].self, forKey: .landmarkHistory) ?? []
         leader = try c.decodeIfPresent(Category.self, forKey: .leader)
         placedRelics = try c.decodeIfPresent([String].self, forKey: .placedRelics) ?? []
+        // Losing research under way is better than losing the village with it.
+        studies = (try? c.decodeIfPresent([Category: Study].self, forKey: .studies)) ?? [:]
     }
 
     public var totalPoints: Double { points.values.reduce(0, +) }

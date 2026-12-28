@@ -271,6 +271,28 @@ private func level8Game() -> Game {
         #expect(s.villages[0].points.isEmpty)
         #expect(s.foundRelics.isEmpty)
         #expect(!s.expeditionWaiting)
+        #expect(s.villages[0].studies.isEmpty)
+    }
+
+    @Test func studiesSurviveASave() throws {
+        var state = GameState.fresh()
+        var study = Study(startedAt: wed, fixedDuration: 60)
+        study.add(.full)
+        study.relics = ["empty_box"]
+        state.villages[0].studies[.art] = study
+        let data = try JSONEncoder().encode(state)
+        #expect(try JSONDecoder().decode(GameState.self, from: data) == state)
+    }
+
+    @Test func unreadableStudiesDoNotCostTheVillage() throws {
+        let id = UUID().uuidString
+        let json = """
+        {"schemaVersion":1,"activeVillageID":"\(id)","villages":[{"id":"\(id)","points":{"art":42},\
+        "studies":{"alchemy":{"startedAt":"soon"}}}]}
+        """
+        let state = try JSONDecoder().decode(GameState.self, from: Data(json.utf8))
+        #expect(state.villages[0].points[.art] == 42)
+        #expect(state.villages[0].studies.isEmpty)
     }
 
     @Test func decodeRejectsMissingActiveVillage() {

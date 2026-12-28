@@ -23,12 +23,29 @@ public struct DailyCounter: Codable, Equatable, Sendable {
 }
 
 public enum Scoring {
-    public static func weight(forNthFileOfDay n: Int) -> Double {
-        switch n {
-        case ...30: return 1.0
-        case 31...100: return 0.3
-        default: return 0.1
+    /// A study stores how many files fell in each tier, not the weights themselves.
+    public enum Tier: CaseIterable, Sendable {
+        case full, reduced, minimal
+
+        public var weight: Double {
+            switch self {
+            case .full: return 1.0
+            case .reduced: return 0.3
+            case .minimal: return 0.1
+            }
         }
+    }
+
+    public static func tier(forNthFileOfDay n: Int) -> Tier {
+        switch n {
+        case ...30: return .full
+        case 31...100: return .reduced
+        default: return .minimal
+        }
+    }
+
+    public static func weight(forNthFileOfDay n: Int) -> Double {
+        tier(forNthFileOfDay: n).weight
     }
 }
 
