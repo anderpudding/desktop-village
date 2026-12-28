@@ -65,6 +65,7 @@ A free idle pixel game that lives in your Mac's desktop wallpaper.
 
 ## What's New
 
+- **[v0.1.1: a new name, Tucktown](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.1)**
 - **[v0.1.0: the first release](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.0)**
 
 [All releases →](https://github.com/anderpudding/desktop-village/releases)
