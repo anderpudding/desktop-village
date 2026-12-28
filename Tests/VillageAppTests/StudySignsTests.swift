@@ -38,7 +38,8 @@ private let a = UUID(), b = UUID(), t0 = Date(timeIntervalSince1970: 0), t1 = Da
     }
 }
 
-@MainActor @Suite struct StudySignsInTheVillageTests {
+/// One at a time: all at once they keep the main actor busy past the deadlines of other tests.
+@MainActor @Suite(.serialized) struct StudySignsInTheVillageTests {
     private let art = AtlasArt()
 
     private func view(reduced: Bool = false) -> VillageView {
@@ -51,6 +52,19 @@ private let a = UUID(), b = UUID(), t0 = Date(timeIntervalSince1970: 0), t1 = Da
         village.placedRelics = []
         for c in studying { village.studies[c] = Study(startedAt: t0) }
         return village
+    }
+
+    /// Where the view puts everything.
+    private func items(of town: Village) -> [PlacedItem] {
+        VillageFraming.compute(width: 640, metrics: art).layout(
+            level: town.level,
+            buildingLevels: Dictionary(uniqueKeysWithValues: Category.allCases.map { ($0, town.buildingLevel($0)) }),
+            leader: town.leader, landmark: Landmark.appearance(stage: town.level, history: town.landmarkHistory),
+            relics: [], metrics: art)
+    }
+
+    private func door(_ c: Category, in town: Village) throws -> Double {
+        try #require(VillageLayout.deliveryX(for: c, leader: town.leader, items: items(of: town)))
     }
 
     private func run(_ view: VillageView, seconds: Int) {
@@ -83,16 +97,81 @@ private let a = UUID(), b = UUID(), t0 = Date(timeIntervalSince1970: 0), t1 = Da
     }
 
     @Test func aFinishedStudyBurstsOnce() {
-        let view = view()
+        let view = view(reduced: true)   // no repeating sparkles; the single burst stays
         view.show(village: village(studying: [.art]), groundInset: 4, sky: .day)
         view.tick(dt: 0.1)
         #expect(view.studySignsInTown == [.art])
-        let before = view.sparklesInTown
         view.show(village: village(), groundInset: 4, sky: .day)
-        let burst = view.sparklesInTown
-        #expect(burst > before)
+        #expect(view.sparklesInTown == 0)
+        view.tick(dt: 0.1)
+        #expect(view.sparklesInTown == 14)
+        view.tick(dt: 0.1)
+        #expect(view.sparklesInTown == 14)
         view.show(village: village(), groundInset: 4, sky: .day)
-        #expect(view.sparklesInTown == burst)
+        view.tick(dt: 0.1)
+        #expect(view.sparklesInTown == 14)
+    }
+
+    /// Right after the tick that made them, the sparkles of a burst are less than two pixels from its middle.
+    private func burst(_ view: VillageView, at x: Double) -> Int {
+        view.sparkleXsInTown.filter { abs($0 - x) < 2 }.count
+    }
+
+    @Test func sixStudiesEndingTogetherAllBurst() throws {
+        let view = view()
+        view.show(village: village(studying: Set(Category.allCases)), groundInset: 4, sky: .day)
+        view.show(village: village(), groundInset: 4, sky: .day)
+        view.tick(dt: 0.1)
+        for c in Category.allCases { #expect(burst(view, at: try door(c, in: village())) == 14) }
+    }
+
+    @Test func studiesThatEndUnseenBurstOncePerBuilding() throws {
+        let view = view()
+        for _ in 0..<3 {
+            view.show(village: village(studying: [.art, .tech]), groundInset: 4, sky: .day)
+            view.show(village: village(studying: [.tech]), groundInset: 4, sky: .day)
+            view.show(village: village(), groundInset: 4, sky: .day)
+        }
+        view.tick(dt: 0.1)
+        #expect(view.sparklesInTown == 28)
+        for c in [Category.art, .tech] { #expect(burst(view, at: try door(c, in: village())) == 14) }
+    }
+
+    @Test func aBurstDoesNotPlayOverAnotherVillage() {
+        let view = view()
+        func other(studying: Set<Category> = []) -> Village {
+            var other = village(studying: studying)
+            other.id = b
+            return other
+        }
+        // Not yet played.
+        view.show(village: village(studying: [.art]), groundInset: 4, sky: .day)
+        view.show(village: village(), groundInset: 4, sky: .day)
+        view.show(village: other(), groundInset: 4, sky: .day)
+        view.tick(dt: 0.1)
+        #expect(view.sparklesInTown == 0)
+        // Playing.
+        view.show(village: other(studying: [.art]), groundInset: 4, sky: .day)
+        view.show(village: other(), groundInset: 4, sky: .day)
+        view.tick(dt: 0.1)
+        #expect(view.sparklesInTown == 14)
+        view.show(village: village(), groundInset: 4, sky: .day)
+        #expect(view.sparklesInTown == 0)
+    }
+
+    @Test func theBurstIsAtTheNewBuilding() throws {
+        var before = village(studying: [.art]), after = village()
+        before.points[.art] = 0
+        after.points[.art] = 1
+        #expect(before.buildingLevel(.art) == 0 && after.buildingLevel(.art) == 1)
+        let old = try door(.art, in: before), new = try door(.art, in: after)
+        #expect(abs(old - new) > 4)
+        let view = view()
+        view.show(village: before, groundInset: 4, sky: .day)
+        view.tick(dt: 0.1)
+        view.show(village: after, groundInset: 4, sky: .day)
+        view.tick(dt: 0.1)
+        #expect(burst(view, at: new) == 14)
     }
 
     @Test(arguments: [false, true])
@@ -110,11 +189,7 @@ private let a = UUID(), b = UUID(), t0 = Date(timeIntervalSince1970: 0), t1 = Da
 
     @Test func atNightTheStudyKeepsItsWindowsWarm() throws {
         let view = view(), town = village(studying: [.art])
-        let items = VillageFraming.compute(width: 640, metrics: art).layout(
-            level: town.level,
-            buildingLevels: Dictionary(uniqueKeysWithValues: Category.allCases.map { ($0, town.buildingLevel($0)) }),
-            leader: town.leader, landmark: Landmark.appearance(stage: town.level, history: town.landmarkHistory),
-            relics: [], metrics: art)
+        let items = items(of: town)
         let building = try #require(VillageLayout.deliveryIndex(for: .art, leader: town.leader, items: items))
         view.show(village: town, groundInset: 4, sky: .night)
         run(view, seconds: 5)

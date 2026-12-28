@@ -28,7 +28,7 @@ struct VillagePicture: @unchecked Sendable {   // a CGImage never changes
 final class VillageView: NSView, FrameDriven {
     /// Height of the visible strip of ground above the Dock (or the screen edge), in logical pixels.
     private static let groundStrip = 10
-    private static let maxSparkles = 60
+    private static let maxSparkles = 100   // six studies can end at once, with 14 each
     /// Seconds between updates when nothing is falling.
     private static let calmStep = 0.06
 
@@ -51,6 +51,8 @@ final class VillageView: NSView, FrameDriven {
     /// Kept apart from the residents' light: the wallpaper must not show it.
     private var studyWarmth = ResidentWindowWarmth()
     private var studySigns = StudySigns()
+    /// Ended studies whose burst is still to come: a hidden screen has no ticks.
+    private var endedStudies: Set<Category> = []
     /// Seconds until the next sparkle.
     private var studyWaits: [Category: Double] = [:]
     private let reduceAmbientMotion: () -> Bool
@@ -139,6 +141,7 @@ final class VillageView: NSView, FrameDriven {
 
     /// `groundInset` is in points.
     func show(village: Village, groundInset: CGFloat, sky: SkyPhase) {
+        if shown?.village?.id != village.id { forgetBursts() }
         shown = (village, groundInset, sky)
         refresh()
         followStudies()
@@ -146,20 +149,24 @@ final class VillageView: NSView, FrameDriven {
 
     /// Scenery without a village.
     func showScenery(groundInset: CGFloat, sky: SkyPhase) {
+        forgetBursts()
         shown = (nil, groundInset, sky)
         refresh()
         followStudies()
     }
 
-    /// Only after `refresh`: a building that has just appeared is where its study ends.
     private func followStudies() {
         let village = shown?.village
-        let ended = studySigns.follow(village: village?.id, studies: village?.studies.mapValues(\.startedAt) ?? [:])
+        endedStudies.formUnion(studySigns.follow(village: village?.id, studies: village?.studies.mapValues(\.startedAt) ?? [:]))
+    }
+
+    /// Bursts belong to the village they happened in.
+    private func forgetBursts() {
+        endedStudies = []
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for c in ended {
-            if let x = doors[c] { burst(at: x, color: Pal.category(c), count: 14) }
-        }
+        sparkles.forEach { $0.layer.removeFromSuperlayer() }
+        sparkles = []
         CATransaction.commit()
     }
 
@@ -304,6 +311,10 @@ final class VillageView: NSView, FrameDriven {
         let dt = min(pending, FramePolicy.maxDT)
         pending = 0
         clock += dt
+        for c in endedStudies {
+            if let x = doors[c] { burst(at: x, color: Pal.category(c), count: 14) }
+        }
+        endedStudies = []
         for case .delivered(let category, let count, let x) in sim!.step(dt: dt, buildingX: { doors[$0] }) {
             burst(at: x, color: Pal.category(category), count: count > 1 ? 14 : 8)
         }
@@ -523,8 +534,6 @@ final class VillageView: NSView, FrameDriven {
         l.bounds = CGRect(x: 0, y: 0, width: 1, height: 1)
         l.backgroundColor = CGColor(srgbRed: CGFloat((color >> 16) & 0xff) / 255, green: CGFloat((color >> 8) & 0xff) / 255,
                                     blue: CGFloat(color & 0xff) / 255, alpha: 1)
-        // `show` adds some between ticks, and only a tick moves them.
-        l.position = CGPoint(x: Int(x.rounded()), y: Int(y.rounded()) + (baked?.groundY ?? 0))
         actors.addSublayer(l)
         sparkles.append(Sparkle(layer: l, x: x, y: y + Double(baked?.groundY ?? 0), vx: vx, vy: vy, life: life))
     }
@@ -582,6 +591,7 @@ final class VillageView: NSView, FrameDriven {
     var studySignsInTown: Set<Category> { studySigns.showing }
     var studyWindowWarmth: [Int: Double] { studyWarmth.values }
     var sparklesInTown: Int { sparkles.count }
+    var sparkleXsInTown: [Double] { sparkles.map(\.x) }
 
     /// The scene as it looks now, at the screen's own pixel size.
     func snapshot() -> CGImage {
