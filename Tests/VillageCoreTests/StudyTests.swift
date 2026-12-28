@@ -17,3 +17,13 @@ func researchTime(files: Int, minutes: Int) {
     study.fixedDuration = 60
     #expect(study.endsAt == start.addingTimeInterval(60))
 }
+
+/// Only a damaged save can hold these.
+@Test func negativeCountsAreNone() {
+    var study = Study(startedAt: Date(timeIntervalSince1970: 1_800_000_000))
+    study.full = -3
+    study.reduced = 2
+    study.minimal = -1
+    #expect(study.fileCount == 2)
+    #expect(study.weights == [0.3, 0.3])
+}

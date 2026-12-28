@@ -38,7 +38,7 @@ private func playedState() -> GameState {
                          identity: 1)
     var cal = Calendar(identifier: .gregorian)
     cal.timeZone = TimeZone(identifier: "UTC")!
-    _ = g.apply(DeletionBatch(items: [it, it, it], startedAt: fixedNow), calendar: cal, rng: &rng)
+    _ = g.applyAndFinish(DeletionBatch(items: [it, it, it], startedAt: fixedNow), calendar: cal, rng: &rng)
     return g.state
 }
 
@@ -301,8 +301,9 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
     #expect(items.count == 1)
     var game = Game(state: .fresh())
     var rng = SeededRNG(seed: 5)
-    _ = game.apply(DeletionBatch(items: items, startedAt: fixedNow),
+    _ = game.apply(DeletionBatch(items: items, startedAt: fixedNow), now: fixedNow,
                    calendar: Calendar(identifier: .gregorian), rng: &rng)
+    #expect(game.state.villages[0].studies.count == 1)   // saved while it is under way
     let s = store(sb)
     try s.saveGame(game.state)
     try s.saveSettings(AppSettings())
@@ -310,6 +311,9 @@ func aFileThatCannotBeReadStaysAsItIs(name: String) throws {
         let text = String(decoding: try Data(contentsOf: sb.dir.appendingPathComponent(name)), as: UTF8.self)
         #expect(!text.contains("비밀계획"))
     }
+    let saved = String(decoding: try Data(contentsOf: sb.dir.appendingPathComponent("state.json")), as: UTF8.self)
+    #expect(saved.contains("studies"))
+    for key in ["sizeBytes", "createdAt", "modifiedAt", "identity"] { #expect(!saved.contains(key)) }
 }
 
 @Test func settingsOnDiskFormatIsPinned() throws {

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Scores deletions and saves, on a queue of its own so that a huge batch never holds up the animation.
+/// Runs the research and saves, on a queue of its own so that a huge batch never holds up the animation.
 public final class GameKeeper: @unchecked Sendable {
     public struct Outcome: Sendable {
-        /// The village the files went to; the active one may be another by now.
+        /// The village the files went to, or the active one before studies were completed.
         public var village: UUID
         public var state: GameState
         public var events: [GameEvent]
@@ -31,8 +31,14 @@ public final class GameKeeper: @unchecked Sendable {
     }
 
     /// `then` is called on an arbitrary thread, after saving.
-    public func apply(_ batch: DeletionBatch, calendar: Calendar, then: @escaping @Sendable (Outcome) -> Void) {
-        queue.async { then(self.score(batch, calendar)) }
+    public func apply(_ batch: DeletionBatch, now: Date, calendar: Calendar,
+                      then: @escaping @Sendable (Outcome) -> Void) {
+        queue.async { then(self.score(batch, now, calendar)) }
+    }
+
+    /// `then` is called on an arbitrary thread, after saving.
+    public func completeStudies(now: Date, then: @escaping @Sendable (Outcome) -> Void) {
+        queue.async { then(self.change { $0.completeStudies(now: now) }) }
     }
 
     public func save(_ new: AppSettings) {
@@ -51,24 +57,18 @@ public final class GameKeeper: @unchecked Sendable {
         }
     }
 
-    public func checkExpedition(available: [RegionID]) -> Outcome {
+    /// Completes what ended while the app was off, and lets a waiting expedition leave.
+    public func startup(now: Date, available: [RegionID]) -> Outcome {
         queue.sync {
-            let village = game.state.activeVillageID
-            let before = game.state
-            let events = game.checkExpedition(available: available)
-            if game.state != before {
-                gameUnsaved = true
-                saveChanges()
-            }
-            return Outcome(village: village, state: game.state, events: events)
+            change { $0.completeStudies(now: now) + $0.checkExpedition(available: available) }
         }
     }
 
-    /// Scores and saves everything still pending before it returns. For quitting.
+    /// Begins the studies for everything still pending, and saves, before it returns. For quitting.
     @discardableResult
-    public func finish(_ batch: DeletionBatch?, calendar: Calendar) -> GameState {
+    public func finish(_ batch: DeletionBatch?, now: Date, calendar: Calendar) -> GameState {
         queue.sync {
-            if let batch { _ = score(batch, calendar) } else { saveChanges() }
+            if let batch { _ = score(batch, now, calendar) } else { saveChanges() }
             return game.state
         }
     }
@@ -77,12 +77,23 @@ public final class GameKeeper: @unchecked Sendable {
         queue.sync {}
     }
 
-    private func score(_ batch: DeletionBatch, _ calendar: Calendar) -> Outcome {
-        let village = game.state.activeVillageID
-        let events = game.apply(batch, calendar: calendar, rng: &rng)
+    private func score(_ batch: DeletionBatch, _ now: Date, _ calendar: Calendar) -> Outcome {
+        let events = game.apply(batch, now: now, calendar: calendar, rng: &rng)
         gameUnsaved = true
         saveChanges()
-        return Outcome(village: village, state: game.state, events: events)
+        // Studies that end first can found a new village, and then the files go there.
+        return Outcome(village: game.state.activeVillageID, state: game.state, events: events)
+    }
+
+    /// Saves only if something has changed.
+    private func change(_ body: (inout Game) -> [GameEvent]) -> Outcome {
+        let before = game.state
+        let events = body(&game)
+        if game.state != before {
+            gameUnsaved = true
+            saveChanges()
+        }
+        return Outcome(village: before.activeVillageID, state: game.state, events: events)
     }
 
     private func saveChanges() {

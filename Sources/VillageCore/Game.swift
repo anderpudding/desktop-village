@@ -111,6 +111,11 @@ public struct GameState: Codable, Equatable, Sendable {
         let village = Village(region: .meadow)
         return GameState(villages: [village], activeVillageID: village.id)
     }
+
+    /// Also true when a study began in the future: the clock was set back, and its wait has to start again.
+    public func hasDueStudy(now: Date) -> Bool {
+        villages.contains { $0.studies.values.contains { $0.endsAt <= now || $0.startedAt > now } }
+    }
 }
 
 public enum GameEvent: Equatable, Sendable {
@@ -133,34 +138,78 @@ public struct Game: Sendable {
         state.villages.firstIndex { $0.id == state.activeVillageID }
     }
 
-    public mutating func apply(_ batch: DeletionBatch, calendar: Calendar,
+    /// Begins a study for each kind of file, or adds to the one under way. Returns the events of studies
+    /// that had already ended, as those take no more files.
+    public mutating func apply(_ batch: DeletionBatch, now: Date, calendar: Calendar,
                                rng: inout some RandomNumberGenerator) -> [GameEvent] {
-        guard let idx = activeIndex else { return [] }
-        let vid = state.villages[idx].id
+        let events = completeStudies(now: now)
+        // Only now: completing studies can found a new village.
+        guard let idx = activeIndex else { return events }
         var village = state.villages[idx]
         var daily = state.daily
-        var events: [GameEvent] = []
-        var gained: [Category: Double] = [:]
-        var levelUps: [GameEvent] = []
-        var villageLevelUps: [GameEvent] = []
-
-        var totalPoints = village.totalPoints
-        var villageLevel = village.level
+        let isFirstTidy = village.totalPoints == 0 && village.studies.isEmpty
+        let newStudy = Study(startedAt: now, fixedDuration: isFirstTidy ? ResearchTime.firstTidy : nil)
         for item in batch.items {
             let n = daily.next(at: item.receivedAt ?? batch.startedAt, calendar: calendar)
-            let w = Scoring.weight(forNthFileOfDay: n)
-            let c = item.category
-            let before = Progression.buildingLevel(points: village.points[c] ?? 0)
+            village.studies[item.category, default: newStudy].add(Scoring.tier(forNthFileOfDay: n))
+        }
+
+        // Rolled now, as the conditions need the files, which are not saved.
+        let waiting = state.villages.flatMap { $0.studies.values.flatMap(\.relics) }
+        if let find = RelicRoller.roll(batch: batch, alreadyFound: state.foundRelics.union(waiting),
+                                       calendar: calendar, rng: &rng) {
+            village.studies[find.category, default: newStudy].relics.append(find.id)
+        }
+
+        state.villages[idx] = village
+        state.daily = daily
+        return events
+    }
+
+    /// Grants what every study that has ended brought to light, in all villages.
+    public mutating func completeStudies(now: Date) -> [GameEvent] {
+        var due: [(village: Int, order: Int, category: Category, study: Study)] = []
+        for idx in state.villages.indices {
+            for (order, c) in Category.allCases.enumerated() {
+                guard var study = state.villages[idx].studies[c] else { continue }
+                if study.startedAt > now {
+                    // The clock was set back: wait again rather than for days.
+                    study.startedAt = now
+                    state.villages[idx].studies[c] = study
+                }
+                if study.endsAt <= now { due.append((idx, order, c, study)) }
+            }
+        }
+        guard !due.isEmpty else { return [] }
+        due.sort { ($0.study.endsAt, $0.order) < ($1.study.endsAt, $1.order) }
+
+        var events: [GameEvent] = []
+        for d in due { events += complete(d.study, of: d.category, inVillageAt: d.village) }
+        return events + checkExpedition(available: RegionCatalog.shipped)
+    }
+
+    private mutating func complete(_ study: Study, of c: Category, inVillageAt idx: Int) -> [GameEvent] {
+        var village = state.villages[idx]
+        let vid = village.id
+        village.studies[c] = nil
+
+        var gained = 0.0
+        var levelUps: [GameEvent] = []
+        var villageLevelUps: [GameEvent] = []
+        var totalPoints = village.totalPoints
+        var villageLevel = village.level
+        for w in study.weights {
+            let before = village.buildingLevel(c)
             village.points[c, default: 0] += w
-            gained[c, default: 0] += w
-            let after = Progression.buildingLevel(points: village.points[c] ?? 0)
+            gained += w
+            let after = village.buildingLevel(c)
             if after > before {
                 for lv in (before + 1)...after {
                     levelUps.append(.buildingLevelUp(village: vid, category: c, level: lv))
                 }
             }
 
-            // A later file in this batch must not rewrite who led at an earlier level-up.
+            // A later file in this study must not rewrite who led at an earlier level-up.
             village.leader = Leader.leader(points: village.points, previous: village.leader)
             totalPoints += w
             let nextLevel = Progression.villageLevel(totalPoints: totalPoints)
@@ -173,25 +222,15 @@ public struct Game: Sendable {
             }
         }
 
-        for c in Category.allCases {
-            if let amount = gained[c], amount > 0 {
-                events.append(.researched(village: vid, category: c, amount: amount))
-            }
-        }
+        var events: [GameEvent] = []
+        if gained > 0 { events.append(.researched(village: vid, category: c, amount: gained)) }
         events += levelUps
         events += villageLevelUps
-
-        let found = RelicRoller.roll(batch: batch, alreadyFound: state.foundRelics,
-                                     calendar: calendar, rng: &rng)
-        if let id = found?.id {
+        for id in study.relics where state.foundRelics.insert(id).inserted {
             village.placedRelics.append(id)
-            state.foundRelics.insert(id)
             events.append(.relicFound(id: id, village: vid))
         }
-
         state.villages[idx] = village
-        state.daily = daily
-        events += checkExpedition(available: RegionCatalog.shipped)
         return events
     }
 

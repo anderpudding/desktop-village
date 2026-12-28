@@ -40,8 +40,8 @@ private func level8Game() -> Game {
     var day = 0
     while g.state.villages[0].totalPoints < 1800 {
         day += 1
-        _ = g.apply(batch(30, .tech, at: wed.addingTimeInterval(Double(day) * 86_400)),
-                    calendar: seoul(), rng: &rng)
+        _ = g.applyAndFinish(batch(30, .tech, at: wed.addingTimeInterval(Double(day) * 86_400)),
+                             calendar: seoul(), rng: &rng)
     }
     return g
 }
@@ -61,7 +61,7 @@ private func level8Game() -> Game {
     @Test func applyScoresActiveVillage() {
         var g = freshGame()
         var rng = SeededRNG(seed: 1)
-        let events = g.apply(batch(3, .art), calendar: seoul(), rng: &rng)
+        let events = g.applyAndFinish(batch(3, .art), calendar: seoul(), rng: &rng)
         let v = g.state.villages[0]
         #expect(v.points[.art] == 3.0)
         #expect(events.contains(.buildingLevelUp(village: v.id, category: .art, level: 1)))
@@ -84,7 +84,7 @@ private func level8Game() -> Game {
         let pending = intake.flush(now: midnight.addingTimeInterval(3))
         let batch = try #require(pending)
         var rng = SeededRNG(seed: 1)
-        _ = game.apply(batch, calendar: seoul(), rng: &rng)
+        _ = game.applyAndFinish(batch, calendar: seoul(), rng: &rng)
 
         #expect(game.state.villages[0].points[.art] == 0.1)
         #expect(game.state.villages[0].points[.tech] == 10)
@@ -94,18 +94,18 @@ private func level8Game() -> Game {
     @Test func landmarkHistoryRecordsLeaderPerLevelUp() {
         var g = freshGame()
         var rng = SeededRNG(seed: 1)
-        let e1 = g.apply(batch(6, .art), calendar: seoul(), rng: &rng)
+        let e1 = g.applyAndFinish(batch(6, .art), calendar: seoul(), rng: &rng)
         #expect(g.state.villages[0].level == 2)
         #expect(g.state.villages[0].landmarkHistory == [.art])
         #expect(e1.contains(.villageLevelUp(village: g.state.villages[0].id, level: 2)))
 
         // Same day: 60 tech with decay -> 6 + 24 + 10.8... = 40.8, still Lv2.
-        _ = g.apply(batch(60, .tech), calendar: seoul(), rng: &rng)
+        _ = g.applyAndFinish(batch(60, .tech), calendar: seoul(), rng: &rng)
         #expect(g.state.villages[0].level == 2)
         #expect(g.state.villages[0].landmarkHistory == [.art])
 
         // Next day: 60 more tech at full-ish weight -> Lv3, leader is now tech.
-        let e3 = g.apply(batch(60, .tech, at: wed.addingTimeInterval(86_400)), calendar: seoul(), rng: &rng)
+        let e3 = g.applyAndFinish(batch(60, .tech, at: wed.addingTimeInterval(86_400)), calendar: seoul(), rng: &rng)
         #expect(g.state.villages[0].level == 3)
         #expect(g.state.villages[0].landmarkHistory == [.art, .tech])
         #expect(e3.contains(.villageLevelUp(village: g.state.villages[0].id, level: 3)))
@@ -115,14 +115,14 @@ private func level8Game() -> Game {
         var g = freshGame()
         var rng = SeededRNG(seed: 1)
         // 200 files in one batch: 30 + 21 + 10 = 61 points -> Lv1 to Lv3, two level-ups at once.
-        let events = g.apply(batch(200, .music), calendar: seoul(), rng: &rng)
+        let events = g.applyAndFinish(batch(200, .music), calendar: seoul(), rng: &rng)
         #expect(g.state.villages[0].level == 3)
         #expect(g.state.villages[0].landmarkHistory == [.music, .music])
         #expect(events.filter { if case .villageLevelUp = $0 { true } else { false } }.count == 2)
 
         var h = freshGame()
         h.state.villages[0].points[.tech] = 50
-        let ev = h.apply(batch(30, .music), calendar: seoul(), rng: &rng)
+        let ev = h.applyAndFinish(batch(30, .music), calendar: seoul(), rng: &rng)
         // 50 -> 80: crosses 60 only (Lv2 -> Lv3); leader is tech (50 > 30).
         #expect(h.state.villages[0].level == 3)
         #expect(h.state.villages[0].landmarkHistory == [.tech])
@@ -134,10 +134,10 @@ private func level8Game() -> Game {
         var combined = Game(state: initial), split = Game(state: initial)
         var combinedRNG = SeededRNG(seed: 1), splitRNG = SeededRNG(seed: 1)
         let art = items(5, .art), tech = items(195, .tech)
-        let events = combined.apply(DeletionBatch(items: art + tech, startedAt: wed),
-                                    calendar: seoul(), rng: &combinedRNG)
-        _ = split.apply(DeletionBatch(items: art, startedAt: wed), calendar: seoul(), rng: &splitRNG)
-        _ = split.apply(DeletionBatch(items: tech, startedAt: wed), calendar: seoul(), rng: &splitRNG)
+        let events = combined.applyAndFinish(DeletionBatch(items: art + tech, startedAt: wed),
+                                             calendar: seoul(), rng: &combinedRNG)
+        _ = split.applyAndFinish(DeletionBatch(items: art, startedAt: wed), calendar: seoul(), rng: &splitRNG)
+        _ = split.applyAndFinish(DeletionBatch(items: tech, startedAt: wed), calendar: seoul(), rng: &splitRNG)
 
         let village = combined.state.villages[0]
         #expect(village.level == 3)
@@ -149,14 +149,14 @@ private func level8Game() -> Game {
                            .villageLevelUp(village: village.id, level: 3)])
     }
 
-    @Test func aTieAtTheEndOfABatchKeepsTheEarlierLeader() {
+    @Test func studiesThatEndTogetherCountInDeclarationOrder() {
         var game = freshGame()
         var rng = SeededRNG(seed: 1)
         let batch = DeletionBatch(items: items(3, .tech) + items(3, .art), startedAt: wed)
-        _ = game.apply(batch, calendar: seoul(), rng: &rng)
+        _ = game.applyAndFinish(batch, calendar: seoul(), rng: &rng)
 
-        #expect(game.state.villages[0].leader == .tech)
-        #expect(game.state.villages[0].landmarkHistory == [.tech])
+        #expect(game.state.villages[0].leader == .art)
+        #expect(game.state.villages[0].landmarkHistory == [.art])
     }
 
     @Test func expeditionWaitsWithoutRegion() {
@@ -165,8 +165,8 @@ private func level8Game() -> Game {
         #expect(g.state.expeditionWaiting)
         #expect(g.state.villages[0].level == 8)
         let before = g.state.villages[0].totalPoints
-        let events = g.apply(batch(10, .tech, at: wed.addingTimeInterval(500 * 86_400)),
-                             calendar: seoul(), rng: &rng)
+        let events = g.applyAndFinish(batch(10, .tech, at: wed.addingTimeInterval(500 * 86_400)),
+                                      calendar: seoul(), rng: &rng)
         #expect(!events.contains(.expeditionWaiting))
         #expect(g.state.villages[0].totalPoints > before)
         #expect(g.state.villages[0].level == 8)
@@ -180,11 +180,11 @@ private func level8Game() -> Game {
         var day = 0
         while g.state.villages[0].totalPoints < 1800 {
             day += 1
-            all += g.apply(batch(30, .tech, at: wed.addingTimeInterval(Double(day) * 86_400)),
-                           calendar: seoul(), rng: &rng)
+            all += g.applyAndFinish(batch(30, .tech, at: wed.addingTimeInterval(Double(day) * 86_400)),
+                                    calendar: seoul(), rng: &rng)
         }
-        all += g.apply(batch(5, .tech, at: wed.addingTimeInterval(Double(day + 1) * 86_400)),
-                       calendar: seoul(), rng: &rng)
+        all += g.applyAndFinish(batch(5, .tech, at: wed.addingTimeInterval(Double(day + 1) * 86_400)),
+                                calendar: seoul(), rng: &rng)
         #expect(all.filter { $0 == .expeditionWaiting }.count == 1)
     }
 
@@ -224,7 +224,7 @@ private func level8Game() -> Game {
         let growth = growth(from: 500, to: 2000) { n in
             var g = freshGame()
             var rng = SeededRNG(seed: 1)
-            _ = g.apply(batch(n, .tech), calendar: seoul(), rng: &rng)
+            _ = g.applyAndFinish(batch(n, .tech), calendar: seoul(), rng: &rng)
         }
         #expect(growth < 10)   // 4 would be in step with the files, 16 their square
     }
@@ -236,7 +236,7 @@ private func level8Game() -> Game {
         for seed in 0..<50 as Range<UInt64> {
             var g = freshGame()
             var r = SeededRNG(seed: seed)
-            let ev = g.apply(DeletionBatch(items: [empty], startedAt: wed), calendar: seoul(), rng: &r)
+            let ev = g.applyAndFinish(DeletionBatch(items: [empty], startedAt: wed), calendar: seoul(), rng: &r)
             if ev.contains(.relicFound(id: "empty_box", village: g.state.activeVillageID)) {
                 #expect(g.state.foundRelics.contains("empty_box"))
                 #expect(g.state.villages[0].placedRelics == ["empty_box"])
@@ -250,7 +250,7 @@ private func level8Game() -> Game {
     @Test func codableRoundTripAndShape() throws {
         var g = freshGame()
         var rng = SeededRNG(seed: 1)
-        _ = g.apply(batch(3, .art), calendar: seoul(), rng: &rng)
+        _ = g.applyAndFinish(batch(3, .art), calendar: seoul(), rng: &rng)
         let data = try JSONEncoder().encode(g.state)
         let back = try JSONDecoder().decode(GameState.self, from: data)
         #expect(back == g.state)

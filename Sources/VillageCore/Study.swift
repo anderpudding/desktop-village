@@ -36,13 +36,14 @@ public struct Study: Codable, Equatable, Sendable {
         }
     }
 
-    public var fileCount: Int { full + reduced + minimal }
+    // A damaged save can hold negative counts, and repeating a weight that often would crash.
+    public var fileCount: Int { max(0, full) + max(0, reduced) + max(0, minimal) }
 
     /// Largest first: the order in which files were dropped is not saved.
     public var weights: [Double] {
-        Array(repeating: Scoring.Tier.full.weight, count: full)
-            + Array(repeating: Scoring.Tier.reduced.weight, count: reduced)
-            + Array(repeating: Scoring.Tier.minimal.weight, count: minimal)
+        Array(repeating: Scoring.Tier.full.weight, count: max(0, full))
+            + Array(repeating: Scoring.Tier.reduced.weight, count: max(0, reduced))
+            + Array(repeating: Scoring.Tier.minimal.weight, count: max(0, minimal))
     }
 
     public var duration: TimeInterval { fixedDuration ?? ResearchTime.duration(files: fileCount) }

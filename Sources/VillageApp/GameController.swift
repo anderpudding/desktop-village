@@ -3,7 +3,7 @@ import Combine
 import os
 import VillageCore
 
-/// The game as it runs: watches the trash, scores what is thrown away, and owns the state and the settings.
+/// The game as it runs: watches the trash, has what is thrown away studied, and owns the state and the settings.
 @MainActor
 final class GameController: ObservableObject {
     nonisolated private static let log = Logger(subsystem: "dev.desktopvillage.app", category: "game")
@@ -50,13 +50,16 @@ final class GameController: ObservableObject {
     }
 
     func startup() {
-        // A new region arrives with an app update.
-        show(keeper.checkExpedition(available: RegionCatalog.shipped))
+        // Not when the save is read: relics found meanwhile have to count as new. A new region arrives with an app update.
+        show(keeper.startup(now: Date(), available: RegionCatalog.shipped))
 
         watcher.onLost = { [weak self] in self?.setWatching(false) }
         if !checkAccess() { Self.log.notice("observer mode: no access to the trash") }
         let timer = Timer(timeInterval: Self.accessInterval, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { _ = self?.checkAccess() }
+            MainActor.assumeIsolated {
+                self?.checkAccess()
+                self?.completeDueStudies()
+            }
         }
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
@@ -68,7 +71,7 @@ final class GameController: ObservableObject {
         accessTimer?.invalidate()
         flushTimer?.invalidate()
         watcher.stop()
-        keeper.finish(intake.flush(now: .distantFuture), calendar: .current)
+        keeper.finish(intake.flush(now: .distantFuture), now: Date(), calendar: .current)
     }
 
     /// The villagers come for the files right away; scoring waits until the whole cleanup has arrived.
@@ -123,7 +126,16 @@ final class GameController: ObservableObject {
         guard let batch = intake.flush(now: Date()) else { return }
         flushTimer?.invalidate()
         flushTimer = nil
-        keeper.apply(batch, calendar: .current) { [weak self] outcome in
+        keeper.apply(batch, now: Date(), calendar: .current) { [weak self] outcome in
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(outcome) } }
+        }
+    }
+
+    /// Research goes on while paused and without access to the trash.
+    private func completeDueStudies() {
+        let now = Date()
+        guard state.hasDueStudy(now: now) else { return }
+        keeper.completeStudies(now: now) { [weak self] outcome in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(outcome) } }
         }
     }
