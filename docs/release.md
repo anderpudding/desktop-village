@@ -386,6 +386,7 @@ codesign -d -r- build/Tucktown.app
 
 **빌드**
 - [ ] `main`에 있고, `git status --short`에 아무것도 없고, `swift test`가 두 설정에서 모두 통과하고, push했다
+- [ ] 두 README([영어](../README.md), [한국어](i18n/README.ko.md))의 새 소식에 이번 버전을 적었다
 - [ ] `DV_VERSION`을 정했고, **`DV_BUILD`를 지난번보다 올렸다**
 - [ ] 개발용 앱을 종료했다
 - [ ] `bundle.sh` 마지막 줄에 `release`, `x86_64 arm64`, `updates from …`가 있고 `WARNING`이 없다
