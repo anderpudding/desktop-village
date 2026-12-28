@@ -46,6 +46,19 @@ private func arguments(_ s: String) -> [Int] {
         #expect(!arguments(ko).contains(-1))
     }
 
+    @Test(arguments: L10n.Key.allCases)
+    func nothingStillSaysTheOldName(key: L10n.Key) {
+        for language in [Language.ko, .en] {
+            let text = L10n.t(key, in: language)
+            for old in ["DesktopVillage", "Desktop Village", "바탕화면 마을"] { #expect(!text.contains(old)) }
+        }
+    }
+
+    @Test func theAppHasOneNameInBothLanguages() {
+        #expect(L10n.t(.appName, in: .ko) == "Tucktown")
+        #expect(L10n.t(.appName, in: .en) == "Tucktown")
+    }
+
     @Test func argumentsGoWhereEachLanguageWantsThem() {
         #expect(L10n.t(.relicsFound, "3", "30", in: .ko) == "30개 중 3개를 찾았어요")
         #expect(L10n.t(.relicsFound, "3", "30", in: .en) == "Found 3 of 30")

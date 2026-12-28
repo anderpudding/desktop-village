@@ -1,6 +1,6 @@
 # 출시하는 법
 
-DesktopVillage를 다른 사람이 내려받을 수 있게 내보내는 순서다. 처음이면 1부터, 두 번째부터는 2부터 따라 한다. 맨 아래에 점검표가 있다.
+Tucktown을 다른 사람이 내려받을 수 있게 내보내는 순서다. 처음이면 1부터, 두 번째부터는 2부터 따라 한다. 맨 아래에 점검표가 있다.
 
 **첫 공개라면** 먼저 [첫 공개 전에](#첫-공개-전에)의 목록을 끝낸다.
 
@@ -45,7 +45,7 @@ security find-identity -v -p codesigning | grep -c "Developer ID Application"
 xcrun notarytool store-credentials "DesktopVillage" --apple-id "<Apple 계정 이메일>" --team-id P786RFNH6J
 ```
 
-암호는 키체인에 저장되고, 앞으로는 `DesktopVillage`라는 이름으로 불러 쓴다.
+암호는 키체인에 저장되고, 앞으로는 `DesktopVillage`라는 이름으로 불러 쓴다. (앱의 예전 이름이다. 이미 저장한 것을 계속 쓰려고 그대로 둔다.)
 
 ### 1-3. 업데이트 서명 키 만들기
 
@@ -139,7 +139,7 @@ export DV_FEED_URL="https://github.com/anderpudding/desktop-village/releases/lat
 export DV_SPARKLE_KEY="$(.build/artifacts/sparkle/Sparkle/bin/generate_keys -p)"
 export REPO="$(git rev-parse --show-toplevel)"
 export OUT="$REPO/build/release/$DV_VERSION"
-export DMG="$OUT/DesktopVillage-$DV_VERSION.dmg"
+export DMG="$OUT/Tucktown-$DV_VERSION.dmg"
 echo "$DV_VERSION ($DV_BUILD) 폴더: $REPO 키: $DV_SPARKLE_KEY"
 ```
 
@@ -162,8 +162,8 @@ Developer ID로 서명하면 자동으로 출시용이 된다: Intel과 Apple Si
 서명을 확인한다. `Developer ID Application`, `Timestamp=`, `flags=0x10000(runtime)`이 모두 보여야 한다.
 
 ```sh
-codesign --verify --deep --strict --verbose=2 build/DesktopVillage.app
-codesign -d --verbose=2 build/DesktopVillage.app 2>&1 | grep -E "Authority=Developer ID|Timestamp|flags"
+codesign --verify --deep --strict --verbose=2 build/Tucktown.app
+codesign -d --verbose=2 build/Tucktown.app 2>&1 | grep -E "Authority=Developer ID|Timestamp|flags"
 ```
 
 ### 2-3. DMG 만들기
@@ -171,9 +171,9 @@ codesign -d --verbose=2 build/DesktopVillage.app 2>&1 | grep -E "Authority=Devel
 ```sh
 cd "${REPO:?start again at 2-1}" && rm -rf "$REPO/build/release/${DV_VERSION:?start again at 2-1}" "$REPO/build/dmg" &&
 mkdir -p "$OUT" build/dmg &&
-ditto build/DesktopVillage.app build/dmg/DesktopVillage.app &&
+ditto build/Tucktown.app build/dmg/Tucktown.app &&
 ln -s /Applications build/dmg/Applications &&
-hdiutil create -volname "DesktopVillage" -srcfolder build/dmg -format UDZO -ov "$DMG" &&
+hdiutil create -volname "Tucktown" -srcfolder build/dmg -format UDZO -ov "$DMG" &&
 codesign --sign "$DV_SIGN_IDENTITY" --timestamp "$DMG" &&
 rm -rf "$REPO/build/dmg"
 ```
@@ -215,8 +215,8 @@ xcrun notarytool log "<id>" --keychain-profile "DesktopVillage"
 달라진 점을 적는다. 이 글이 앱의 업데이트 창과 GitHub에 함께 보인다.
 
 ```sh
-echo "- 여기에 달라진 점" > "$OUT/DesktopVillage-$DV_VERSION.md"
-open -e "$OUT/DesktopVillage-$DV_VERSION.md"
+echo "- 여기에 달라진 점" > "$OUT/Tucktown-$DV_VERSION.md"
+open -e "$OUT/Tucktown-$DV_VERSION.md"
 ```
 
 고치고 저장했으면 목록(`appcast.xml`)을 만든다.
@@ -233,7 +233,7 @@ grep -E "sparkle:version|shortVersionString|edSignature|enclosure" "$OUT/appcast
 먼저 초안으로 올린다. 초안은 나만 볼 수 있다.
 
 ```sh
-gh release create "v$DV_VERSION" "$DMG" "$OUT/appcast.xml" --draft --target "$(git rev-parse HEAD)" --title "DesktopVillage $DV_VERSION" --notes-file "$OUT/DesktopVillage-$DV_VERSION.md"
+gh release create "v$DV_VERSION" "$DMG" "$OUT/appcast.xml" --draft --target "$(git rev-parse HEAD)" --title "Tucktown $DV_VERSION" --notes-file "$OUT/Tucktown-$DV_VERSION.md"
 gh release view "v$DV_VERSION" --web
 ```
 
@@ -256,8 +256,8 @@ curl -sL "$DV_FEED_URL" | grep -E "sparkle:(version|shortVersionString)>"
 **공개된 DMG를 사용자처럼 받아 본다.** Safari로 <https://github.com/anderpudding/desktop-village/releases/latest>에서 DMG를 내려받는다. 만들어 둔 DMG가 아니라 이것을 써야 macOS의 검사를 사용자와 똑같이 거친다.
 
 ```sh
-xattr -p com.apple.quarantine ~/Downloads/"DesktopVillage-$DV_VERSION.dmg"
-spctl -a -vv -t open --context context:primary-signature ~/Downloads/"DesktopVillage-$DV_VERSION.dmg"
+xattr -p com.apple.quarantine ~/Downloads/"Tucktown-$DV_VERSION.dmg"
+spctl -a -vv -t open --context context:primary-signature ~/Downloads/"Tucktown-$DV_VERSION.dmg"
 ```
 
 첫 명령에 무엇이든 나와야 하고 (`No such xattr`이면 인터넷에서 받은 것으로 표시되지 않은 것이다), 두 번째에는 `accepted`가 나와야 한다. 그런 다음 열어서 아래 3의 순서대로 설치해 본다.
@@ -287,7 +287,7 @@ gh release edit "v<문제 버전>" --draft
 1. DMG를 열고 앱을 **응용 프로그램** 폴더로 끌어 놓는다. DMG 안이나 다운로드 폴더에서 바로 실행하면 앱이 먼저 옮겨 달라고 부탁한다. macOS가 앱을 임시 위치에서 돌리면 권한과 업데이트가 제대로 되지 않기 때문이다.
 2. 처음 열면 macOS가 인터넷에서 받은 앱을 열지 묻는다 → **열기**.
 3. 안내 창이 뜬다. 휴지통을 보려면 **전체 디스크 접근 권한**이 필요하다고 설명하고, **시스템 설정 열기** 버튼이 있다.
-4. 시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한 목록에서 **DesktopVillage**를 켠다. Touch ID나 Mac 암호를 묻는다. 목록에 없으면 **+** 로 앱을 고른다.
+4. 시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한 목록에서 **Tucktown**을 켠다. Touch ID나 Mac 암호를 묻는다. 목록에 없으면 **+** 로 앱을 고른다.
 5. macOS가 "종료하고 다시 열기"를 권하면 그렇게 한다. 안내 창이 "잘됐어요!"로 바뀌면 끝이다.
 
 권한을 켜지 않아도 마을은 보인다. 다만 자라지 않고, 메뉴에 "권한을 켜면 마을이 자라요"가 나온다.
@@ -312,13 +312,23 @@ macOS는 사용자가 켠 권한을 **"이 서명을 가진 이 앱"** 앞으로
 
 그래서 **출시한 뒤에는 두 가지를 바꾸지 않는다:** 번들 ID `dev.desktopvillage.app`, 팀 `P786RFNH6J`. 바꾸면 모든 사용자가 권한을 다시 켜야 한다.
 
+앱은 0.1.0까지 DesktopVillage였고 그 뒤로 Tucktown이다. 이름을 바꿀 때도 다음은 **예전 이름 그대로 두었다.** 앞으로도 바꾸지 않는다.
+
+| 그대로 둔 것 | 바꾸면 |
+|---|---|
+| 번들 ID `dev.desktopvillage.app` | 권한이 사라지고 업데이트되지 않는다 |
+| 저장 폴더 `~/Library/Application Support/DesktopVillage` | 마을을 찾지 못한다 |
+| 저장소 주소 `desktop-village` (업데이트 주소에 들어 있다) | 업데이트를 확인하지 못할 수 있다 |
+
+0.1.0에서 업데이트한 사람의 앱 파일 이름은 `DesktopVillage.app`으로 남는다. Sparkle이 앱을 원래 자리에서 갈아 치우기 때문이고, 동작에는 문제가 없다.
+
 Developer ID로 빌드한 다음 아래를 실행해 `identifier "dev.desktopvillage.app"`과 `subject.OU] = P786RFNH6J`가 나오는지 본다.
 
 ```sh
-codesign -d -r- build/DesktopVillage.app
+codesign -d -r- build/Tucktown.app
 ```
 
-**내 Mac에서** 개발용(Apple Development)을 쓰다가 출시용으로 바꾸면 서명이 달라지므로 권한을 한 번 다시 켜야 한다. 켜져 있다고 나오는데 동작하지 않으면 목록에서 DesktopVillage를 **−** 로 지우고 다시 추가한다.
+**내 Mac에서** 개발용(Apple Development)을 쓰다가 출시용으로 바꾸면 서명이 달라지므로 권한을 한 번 다시 켜야 한다. 켜져 있다고 나오는데 동작하지 않으면 목록에서 Tucktown을 **−** 로 지우고 다시 추가한다.
 
 ---
 

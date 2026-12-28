@@ -19,7 +19,7 @@ A free idle pixel game that lives in your Mac's desktop wallpaper.
 </div>
 
 > [!NOTE]
-> Tucktown is the new name of **Desktop Village**. Version 0.1.0 still uses the old one, so for now the app you download is called **DesktopVillage**.
+> Tucktown was called **Desktop Village** in version 0.1.0. If you updated from it, the app's file may still be named **DesktopVillage**. That's fine: it's the same app, and your village is still there.
 
 ## Screenshots
 
@@ -130,7 +130,7 @@ Click the house in the menu bar and open **Settings**.
 
 ### Option A: Download the app
 
-1. Get `DesktopVillage-….dmg` from the [latest release](https://github.com/anderpudding/desktop-village/releases/latest).
+1. Get the `.dmg` from the [latest release](https://github.com/anderpudding/desktop-village/releases/latest).
 2. Open it and move the app to your **Applications** folder.
 3. Open the app and follow the guide.
 
@@ -147,7 +147,7 @@ git clone https://github.com/anderpudding/desktop-village.git
 cd desktop-village
 swift test
 DV_SIGN_IDENTITY="Apple Development" scripts/bundle.sh
-open build/DesktopVillage.app
+open build/Tucktown.app
 ```
 
 Without an Apple Development certificate, leave out `DV_SIGN_IDENTITY`. You'll then have to turn on Full Disk Access again after every build.
