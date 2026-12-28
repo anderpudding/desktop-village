@@ -110,7 +110,7 @@ private final class Counter: @unchecked Sendable {
         #expect(await !saved(keeper(saves: false)))
     }
 
-    @Test func finishScoresTheLastBatchBeforeReturning() {
+    @Test func finishBeginsStudiesForTheLastBatchBeforeReturning() {
         defer { clean() }
         let k = keeper()
         k.apply(batch(2), now: noon, calendar: utc) { _ in }

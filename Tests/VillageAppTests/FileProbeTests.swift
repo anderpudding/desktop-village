@@ -21,10 +21,20 @@ private final class Drive: Sendable {
     }
 }
 
+/// Fails the test rather than hanging the suite, should what it waits for never happen.
+@MainActor
+private func wait(until done: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    let deadline = ContinuousClock.now + .seconds(60)
+    while !done() {
+        try #require(ContinuousClock.now < deadline, sourceLocation: sourceLocation)
+        try await Task.sleep(for: .milliseconds(10))
+    }
+}
+
 extension FileProbe {
     /// A refresh gives up after its patience, which a busy machine can exceed even for a file that is right there.
     func answered(_ url: URL) async throws {
-        while isPending(url) { try await Task.sleep(for: .milliseconds(10)) }
+        try await wait { !isPending(url) }
     }
 }
 
@@ -51,7 +61,7 @@ extension FileProbe {
         #expect(probe.exists(here) && !probe.exists(far) && probe.knows([far]))
         // Asked again, it is neither waited for nor looked at twice.
         // Its look may not have begun yet, and would then not be counted.
-        while drive.looks < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        try await wait { drive.looks >= 2 }
         let looks = drive.looks
         await probe.refresh([far])
         #expect(drive.looks == looks)
