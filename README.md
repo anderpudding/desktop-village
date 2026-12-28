@@ -31,6 +31,8 @@ macOS 14 이상이 필요해요. 지금은 아래의 [직접 빌드하기](#직�
 2. DMG를 열고 앱을 **응용 프로그램** 폴더로 옮겨요.
 3. 앱을 열고 안내를 따라 해요.
 
+**어디에서 확인했나요?** Apple Silicon Mac의 macOS 27에서만 써 봤어요. Intel Mac과 macOS 14~26에서도 돌아가게 만들었지만 아직 직접 확인하지 못했어요. 네트워크 드라이브에 있는 사진을 배경화면으로 쓸 때도 마찬가지예요. 문제가 있으면 [Issues](https://github.com/anderpudding/desktop-village/issues)에 알려 주세요.
+
 ## 지우기
 
 1. 메뉴 막대의 집 아이콘 → **설정**을 열어요.
@@ -88,6 +90,8 @@ Needs macOS 14 or later. For now, the only way is to [build it yourself](#buildi
 1. Get the DMG from [Releases](https://github.com/anderpudding/desktop-village/releases).
 2. Open it and move the app to your **Applications** folder.
 3. Open the app and follow the guide.
+
+**Where has it been tested?** Only on an Apple silicon Mac with macOS 27. It's built to run on Intel Macs and on macOS 14 to 26 too, but that hasn't been tried yet. The same goes for a wallpaper kept on a network drive. If something goes wrong, please open an [issue](https://github.com/anderpudding/desktop-village/issues).
 
 ## Uninstalling
 
