@@ -175,6 +175,14 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
         }
     }
 
+    @Test func theStudySwitchTakesOnlyAPositiveNumber() {
+        #expect(DemoOptions(environment: ["DV_DEMO_STUDY_SECONDS": "40"]).studySeconds == 40)
+        #expect(DemoOptions(environment: [:]).studySeconds == nil)
+        for invalid in ["0", "-1", "inf", "oops", ""] {
+            #expect(DemoOptions(environment: ["DV_DEMO_STUDY_SECONDS": invalid]).studySeconds == nil, "\(invalid)")
+        }
+    }
+
     @Test func researchStudyRequiresADemoVillageAndAValidLevel() {
         #expect(DemoOptions(environment: ["DV_DEMO_RESEARCH_ART": "4"]).researchArtLevel == nil)
         for invalid in ["0", "9", "oops"] {

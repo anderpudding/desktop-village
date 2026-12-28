@@ -24,6 +24,7 @@ import VillageCore
 ///     DV_UI_SNAPSHOT=<prefix> debug builds: write PNGs of the windows, in both languages, and quit (see UISnapshots)
 ///     DV_TRASH_DIR=<folder>   watch this folder instead of the trash; several with ":" (see TrashAccess)
 ///     DV_DATA_DIR=<folder>    keep the save here instead of in Application Support (see AppDelegate)
+///     DV_DEMO_STUDY_SECONDS=<n>  every study takes n seconds; use it with DV_DATA_DIR
 ///
 /// With DV_DATA_DIR or any DV_DEMO_... the Mac's own wallpaper is never changed (see WallpaperDecision).
 struct DemoOptions {
@@ -43,6 +44,7 @@ struct DemoOptions {
     var visitStudy = false
     var routineStudy = false
     var windowWarmthStudy = false
+    var studySeconds: TimeInterval?
 
     init(environment env: [String: String]) {
         dropsFiles = env["DV_DEMO"] == "1"
@@ -53,6 +55,8 @@ struct DemoOptions {
         }
         cyclesResearchArt = researchArtLevel != nil && env["DV_DEMO_RESEARCH_CYCLE"] == "1"
         sky = env["DV_DEMO_SKY"].flatMap(SkyPhase.init(rawValue:))
+        // An endless study could not be written to the save.
+        studySeconds = env["DV_DEMO_STUDY_SECONDS"].flatMap(Double.init).flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
         snapshotPath = env["DV_DEMO_SNAPSHOT"].flatMap { $0.isEmpty ? nil : $0 }
         treeStudy = snapshotPath != nil && env["DV_DEMO_TREE_STUDY"] == "1"
         ambientStudy = snapshotPath != nil && env["DV_DEMO_AMBIENT_STUDY"] == "1"

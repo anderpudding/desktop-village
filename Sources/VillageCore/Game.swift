@@ -129,9 +129,11 @@ public enum GameEvent: Equatable, Sendable {
 
 public struct Game: Sendable {
     public var state: GameState
+    private let fixedDuration: TimeInterval?
 
-    public init(state: GameState = .fresh()) {
+    public init(state: GameState = .fresh(), fixedDuration: TimeInterval? = nil) {
         self.state = state
+        self.fixedDuration = fixedDuration
     }
 
     private var activeIndex: Int? {
@@ -148,7 +150,7 @@ public struct Game: Sendable {
         var village = state.villages[idx]
         var daily = state.daily
         let isFirstTidy = village.totalPoints == 0 && village.studies.isEmpty
-        let newStudy = Study(startedAt: now, fixedDuration: isFirstTidy ? ResearchTime.firstTidy : nil)
+        let newStudy = Study(startedAt: now, fixedDuration: fixedDuration ?? (isFirstTidy ? ResearchTime.firstTidy : nil))
         for item in batch.items {
             let n = daily.next(at: item.receivedAt ?? batch.startedAt, calendar: calendar)
             village.studies[item.category, default: newStudy].add(Scoring.tier(forNthFileOfDay: n))

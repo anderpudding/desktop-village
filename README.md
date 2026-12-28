@@ -102,6 +102,8 @@ The first 30 files of a day count the most, so there's no need to throw away mor
 🗑️ You throw a file away &nbsp;→&nbsp; 🚶 A villager picks it up &nbsp;→&nbsp; 🔎 A research building studies it &nbsp;→&nbsp; 🏘️ The village grows
 </p>
 
+A study takes from 10 minutes to 2 hours, depending on how many files there are. It carries on while your Mac sleeps or the app is closed, and there's nothing to collect.
+
 Now and then, a relic turns up among the files. The villagers set it out in the village, and it gets a page in your Relic Book.
 
 ### What it looks at, and what it never does

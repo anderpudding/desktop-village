@@ -24,15 +24,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     init(demo: DemoOptions) {
         self.demo = demo
         art = demo.makeArt()
+        #if DV_RELEASE
+        let studySeconds: TimeInterval? = nil
+        #else
+        let studySeconds = demo.studySeconds
+        #endif
         if let village = demo.village {
             // Made up: never saved, and the real save is not even read.
             store = nil
             game = GameController(store: nil, state: GameState(villages: [village], activeVillageID: village.id),
-                                  settings: AppSettings())
+                                  settings: AppSettings(), fixedDuration: studySeconds)
         } else {
             let store = SaveStore(directory: Self.saveDirectory)
             self.store = store
-            game = GameController(store: store, state: store.loadGame(), settings: store.loadSettings())
+            game = GameController(store: store, state: store.loadGame(), settings: store.loadSettings(),
+                                  fixedDuration: studySeconds)
         }
         let login = LoginItem(live: demo.village == nil && Self.standInDirectory == nil,
                               isOn: game.settings.launchAtLogin)

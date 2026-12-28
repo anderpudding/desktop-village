@@ -22,12 +22,12 @@ public final class GameKeeper: @unchecked Sendable {
 
     /// Without a store nothing is ever saved. A save that fails is tried again with the next change;
     /// `onSaveError` is called on an arbitrary thread.
-    public init(store: SaveStore?, state: GameState, settings: AppSettings,
+    public init(store: SaveStore?, state: GameState, settings: AppSettings, fixedDuration: TimeInterval? = nil,
                 onSaveError: @escaping @Sendable (Error) -> Void) {
         self.store = store
         self.settings = settings
         self.onSaveError = onSaveError
-        game = Game(state: state)
+        game = Game(state: state, fixedDuration: fixedDuration)
     }
 
     /// `then` is called on an arbitrary thread, after saving.

@@ -153,3 +153,13 @@ private func throwAway(_ game: inout Game, _ batch: DeletionBatch, at: Date) -> 
     #expect(g.state.villages[0].points[.art] == 1)
     #expect(g.state.villages[1].points.isEmpty)
 }
+
+@Test func aFixedDurationReplacesEveryOther() {
+    var state = GameState.fresh()
+    state.villages[0].points[.trade] = 1
+    for start in [state, .fresh()] {
+        var g = Game(state: start, fixedDuration: 15)
+        _ = throwAway(&g, batch(40, .art), at: wed)
+        #expect(g.state.villages[0].studies[.art]?.duration == 15)
+    }
+}

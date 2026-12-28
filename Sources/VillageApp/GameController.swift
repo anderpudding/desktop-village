@@ -39,10 +39,10 @@ final class GameController: ObservableObject {
     private var accessTimer: Timer?
 
     /// Without a store nothing is ever saved.
-    init(store: SaveStore?, state: GameState, settings: AppSettings) {
+    init(store: SaveStore?, state: GameState, settings: AppSettings, fixedDuration: TimeInterval? = nil) {
         self.state = state
         self.settings = settings
-        keeper = GameKeeper(store: store, state: state, settings: settings) { error in
+        keeper = GameKeeper(store: store, state: state, settings: settings, fixedDuration: fixedDuration) { error in
             // Domain and code only: a description can contain a path.
             let e = error as NSError
             Self.log.error("save failed (\(e.domain, privacy: .public) \(e.code)), trying again with the next change")
