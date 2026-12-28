@@ -1,99 +1,161 @@
-# 바탕화면 마을 (DesktopVillage)
+<div align="center">
 
-[English below](#desktop-village)
+<h1>🏘️ Tucktown</h1>
 
-파일을 휴지통에 버리면 주민들이 주워 가서 연구해요. 연구가 쌓이면 바탕화면 아래쪽의 작은 픽셀 마을이 조금씩 자라요. 따로 할 일은 없어요. 평소처럼 Mac을 쓰면 돼요.
+<p><strong>Take out the trash. A tiny town grows.</strong></p>
 
-![해 질 녘의 바탕화면 마을](docs/images/village.png)
+[![Latest release](https://img.shields.io/github/v/release/anderpudding/desktop-village?label=Version&style=for-the-badge&logo=github&logoColor=white)](https://github.com/anderpudding/desktop-village/releases/latest)
+[![macOS 14 or later](https://img.shields.io/badge/macOS-14%2B-263238?style=for-the-badge&logo=apple&logoColor=white)](#quick-start)
+[![Made with Swift](https://img.shields.io/badge/Swift-F05138?style=for-the-badge&logo=swift&logoColor=white)](Package.swift)
+[![Code license: MIT](https://img.shields.io/badge/code-MIT-green?style=for-the-badge)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=for-the-badge&logo=github&logoColor=white)](#contributing)
 
-**[최신 버전 내려받기](https://github.com/anderpudding/desktop-village/releases/latest)** (무료, macOS 14 이상)
+A free idle pixel game that lives in your Mac's desktop wallpaper.
 
-## 마을이 보는 것, 하지 않는 것
+[⬇️ Download](https://github.com/anderpudding/desktop-village/releases/latest) · [✨ What's New](#whats-new) · [🔒 Privacy](#what-it-looks-at-and-what-it-never-does) · [💬 Report a problem](https://github.com/anderpudding/desktop-village/issues)
 
-**보는 것**
-- 휴지통에 새로 들어온 파일의 종류, 크기, 날짜
-- 파일 이름도 잠깐 (이름에 따라 나오는 유물이 있어요)
+**English** · [한국어](docs/i18n/README.ko.md)
 
-**하지 않는 것**
-- 파일을 열어 내용을 보지 않아요.
-- 버린 파일의 이름은 저장하거나 보여 주지 않아요.
-- 업데이트를 확인하고 받을 때 말고는 인터넷을 쓰지 않아요.
+</div>
 
-## 왜 '전체 디스크 접근 권한'이 필요한가요?
+> [!NOTE]
+> Tucktown is the new name of **Desktop Village**. Version 0.1.0 still uses the old one, so for now the app you download is called **DesktopVillage**.
 
-macOS에는 휴지통만 허용하는 방법이 없어요. 휴지통에 무엇이 들어왔는지 알려면 이 권한이 필요해요. 그래도 마을은 휴지통만 봐요. 권한을 켜지 않아도 마을을 구경할 수 있지만, 자라지는 않아요.
+## Screenshots
 
-## 설치하기
+<table>
+<tr>
+<td width="50%">
+<p align="center"><strong>Sunset</strong></p>
+<img src="docs/images/village.png" alt="The village at sunset, along the bottom of the desktop" />
+</td>
+<td width="50%">
+<p align="center"><strong>Night</strong></p>
+<img src="docs/images/night.png" alt="The village at night, with lit windows, stars and a moon" />
+</td>
+</tr>
+</table>
 
-macOS 14 이상이 필요해요.
+<details>
+<summary><strong>More screenshots</strong></summary>
+<br>
+<table>
+<tr>
+<td width="50%" valign="top">
+<p align="center"><strong>Where it starts: level 1</strong></p>
+<img src="docs/images/level-1.png" alt="A small village with a hall and a few houses" />
+</td>
+<td width="50%" valign="top">
+<p align="center"><strong>Where it can go: level 8</strong></p>
+<img src="docs/images/level-8.png" alt="A wide village with a tall hall in the middle" />
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<p align="center"><strong>Relic Book</strong></p>
+<img src="docs/images/relic-book-en.png" alt="The Relic Book, with found relics and question marks for the rest" />
+</td>
+<td width="50%" valign="top">
+<p align="center"><strong>Progress in the menu bar</strong></p>
+<img src="docs/images/menu-en.png" alt="The village's level and the points of its six fields of research" />
+</td>
+</tr>
+</table>
+</details>
 
-1. [Releases](https://github.com/anderpudding/desktop-village/releases/latest)에서 `DesktopVillage-….dmg`를 받아요.
-2. DMG를 열고 앱을 **응용 프로그램** 폴더로 옮겨요.
-3. 앱을 열고 안내를 따라 해요.
+## What's New
 
-**어디에서 확인했나요?** Apple Silicon Mac의 macOS 27에서만 써 봤어요. Intel Mac과 macOS 14~26에서도 돌아가게 만들었지만 아직 직접 확인하지 못했어요. 네트워크 드라이브에 있는 사진을 배경화면으로 쓸 때도 마찬가지예요. 문제가 있으면 [Issues](https://github.com/anderpudding/desktop-village/issues)에 알려 주세요.
+- **[v0.1.0: the first release](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.0)**
 
-## 지우기
+[All releases →](https://github.com/anderpudding/desktop-village/releases)
 
-1. 메뉴 막대의 집 아이콘 → **설정**을 열어요.
-2. 배경화면을 마을로 맞췄다면 **원래 배경화면으로 되돌리기**를 먼저 눌러요.
-3. **로그인할 때 자동으로 시작**을 꺼요.
-4. 집 아이콘 → **종료**를 누르고 앱을 휴지통에 버려요.
+## Why Tucktown?
 
-마을은 `~/Library/Application Support/DesktopVillage`에 남아 있어요. 다시 설치하면 이어서 자라고, 이 폴더를 지우면 마을도 사라져요.
+Tidying up your files is a chore, and nothing happens when you do it. Here, something does: throw a file in the Trash and the villagers come out, carry it off and study it. Little by little, the village at the bottom of your desktop grows.
 
-## 직접 빌드하기
+There's nothing to manage and nothing to miss. Just use your Mac as usual.
 
-Xcode가 필요해요. 이 폴더에서 실행해요.
+- **🌱 Grows while you tidy up**: the village and its research buildings each grow through 8 levels, over months rather than minutes.
+- **🏛️ Becomes your own**: what you throw away decides which buildings rise and how the hall in the middle changes.
+- **🏺 Hides 30 relics**: unusual files sometimes turn out to be treasure. How to find them is up to you.
+- **🌅 Follows your day**: dawn, day, sunset and night, by the clock on your Mac.
+- **🖥️ Works with several displays**: choose the village, only the sky, or nothing for each one.
+- **🍃 Stays out of the way**: clicks go straight through to your desktop, there are no notifications, and drawing stops while your windows cover the whole screen.
 
-```sh
+### Every kind of file has its place
+
+| What you throw away | What it helps | For example |
+|---|---|---|
+| Images | 🎨 Art Research | `png` `jpg` `heic` `psd` |
+| Documents | 📜 History Research | `pdf` `docx` `pages` `txt` |
+| Music and video | 🎵 Music Research | `mp3` `wav` `mp4` `mov` |
+| Code and data | ⚙️ Tech Research | `swift` `py` `js` `json` |
+| Archives and installers | 📦 Trade Research | `zip` `dmg` `pkg` `iso` |
+| Everything else | 🔮 Mystic Research | anything without a place above |
+
+The first 30 files of a day count the most, so there's no need to throw away more than you would anyway.
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A[You throw a file away] --> B[A villager picks it up]
+    B --> C[A research building studies it]
+    C --> D[The village grows]
+    C -. now and then .-> E[A relic turns up]
+```
+
+### What it looks at, and what it never does
+
+| It looks at | It never |
+|---|---|
+| the kind, size and dates of files newly put in the Trash | opens your files to look inside |
+| their names, for a moment (some relics depend on them) | saves or shows the names of files you throw away |
+| | uses the internet, except to check for updates and get them |
+
+**Why does it need Full Disk Access?** macOS has no way to allow only the Trash, and the village has to know what lands in there. It still looks only at the Trash. Without access you can watch the village, but it won't grow.
+
+### What you can change
+
+Click the house in the menu bar and open **Settings**.
+
+| Setting | What it does |
+|---|---|
+| **Village height** | Keeps the village above the Dock, or puts it at the very bottom of the screen |
+| **Sky** | Follows the time of day, or stays at the one you like |
+| **Screens** | The village, only the sky, or nothing, for each display |
+| **Pause** | Files you throw away meanwhile don't count |
+| **Start when I log in** | Opens the app by itself |
+| **Match the Mac wallpaper to the village** | Shows the village in Mission Control and on the lock screen, too |
+
+## Quick Start
+
+### Option A: Download the app
+
+1. Get `DesktopVillage-….dmg` from the [latest release](https://github.com/anderpudding/desktop-village/releases/latest).
+2. Open it and move the app to your **Applications** folder.
+3. Open the app and follow the guide.
+
+The app is notarized by Apple and tells you when there's a new version.
+
+**Where has it been tested?** Only on an Apple silicon Mac with macOS 27. It's built to run on Intel Macs and on macOS 14 to 26 too, but that hasn't been tried yet. The same goes for a wallpaper kept on a network drive. If something goes wrong, please open an [issue](https://github.com/anderpudding/desktop-village/issues).
+
+### Option B: Build it yourself
+
+You need Xcode.
+
+```bash
+git clone https://github.com/anderpudding/desktop-village.git
+cd desktop-village
 swift test
 DV_SIGN_IDENTITY="Apple Development" scripts/bundle.sh
 open build/DesktopVillage.app
 ```
 
-Apple Development 인증서가 없으면 `DV_SIGN_IDENTITY`를 빼도 돼요. 다만 빌드할 때마다 전체 디스크 접근 권한을 다시 켜야 해요.
+Without an Apple Development certificate, leave out `DV_SIGN_IDENTITY`. You'll then have to turn on Full Disk Access again after every build.
 
-더 자세한 것은 [그림 형식](docs/art-format.md)과 [출시하는 법](docs/release.md)에 있어요.
-
-## 라이선스
-
-코드는 [MIT 라이선스](LICENSE)로 자유롭게 쓸 수 있어요. 그림과 앱 아이콘은 허락 없이 다른 곳에 쓸 수 없어요. 자세한 것은 [그림 사용 안내](LICENSE-ART.md)에 있어요.
-
----
-
-# Desktop Village
-
-Throw a file in the Trash and the villagers pick it up and study it. Little by little, the pixel village at the bottom of your desktop grows. There's nothing to manage: just use your Mac as usual.
-
-**[Download the latest version](https://github.com/anderpudding/desktop-village/releases/latest)** (free, macOS 14 or later)
-
-## What it looks at, and what it never does
-
-**It looks at**
-- the kind, size and dates of files newly put in the Trash
-- their names, for a moment (some relics depend on them)
-
-**It never**
-- opens your files to look inside
-- saves or shows the names of files you throw away
-- uses the internet, except to check for updates and get them
-
-## Why does it need Full Disk Access?
-
-macOS has no way to allow only the Trash, and the village has to know what lands in there. It still looks only at the Trash. Without access you can watch the village, but it won't grow.
-
-## Installing
-
-Needs macOS 14 or later.
-
-1. Get `DesktopVillage-….dmg` from [Releases](https://github.com/anderpudding/desktop-village/releases/latest).
-2. Open it and move the app to your **Applications** folder.
-3. Open the app and follow the guide.
-
-**Where has it been tested?** Only on an Apple silicon Mac with macOS 27. It's built to run on Intel Macs and on macOS 14 to 26 too, but that hasn't been tried yet. The same goes for a wallpaper kept on a network drive. If something goes wrong, please open an [issue](https://github.com/anderpudding/desktop-village/issues).
-
-## Uninstalling
+<details>
+<summary><strong>Uninstalling</strong></summary>
 
 1. Click the house in the menu bar and open **Settings**.
 2. If the village is your wallpaper, click **Restore My Original Wallpaper** first.
@@ -102,19 +164,32 @@ Needs macOS 14 or later.
 
 Your village stays in `~/Library/Application Support/DesktopVillage`. It carries on if you install the app again; delete that folder and the village is gone.
 
-## Building from source
+</details>
 
-You need Xcode. In this folder:
+## Documentation
 
-```sh
-swift test
-DV_SIGN_IDENTITY="Apple Development" scripts/bundle.sh
-open build/DesktopVillage.app
-```
+These are in Korean.
 
-Without an Apple Development certificate, leave out `DV_SIGN_IDENTITY`. You'll then have to turn on Full Disk Access again after every build.
+| Guide | What's in it |
+|---|---|
+| [Art format](docs/art-format.md) | How the pixel art is laid out, and how the app reads it |
+| [How to release](docs/release.md) | Signing, notarizing and publishing a new version |
 
-More (in Korean): [art format](docs/art-format.md), [how to release](docs/release.md).
+## Contributing
+
+Bug reports and ideas are welcome in [Issues](https://github.com/anderpudding/desktop-village/issues), in English or Korean.
+
+Pull requests for the code are welcome, too:
+
+1. For anything bigger than a small fix, open an issue first so we can talk it over.
+2. Run `swift test` before you send it.
+3. Please keep the promises above: no reading what's inside files, no saving their names, no new use of the internet.
+
+The art isn't open to pull requests, as it has [its own license](LICENSE-ART.md).
+
+## Acknowledgements
+
+- [Sparkle](https://sparkle-project.org) keeps the app up to date.
 
 ## License
 

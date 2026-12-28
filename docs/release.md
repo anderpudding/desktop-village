@@ -356,7 +356,7 @@ codesign -d -r- build/DesktopVillage.app
 
 ## 첫 공개 전에
 
-처음 공개하기 전에 한 번 끝내야 하는 일이다. 기기가 없어서 확인하지 못한 환경은 README의 "어디에서 확인했나요?"에 적고 공개한다. 확인하면 여기에 표시하고 README도 고친다.
+처음 공개하기 전에 한 번 끝내야 하는 일이다. 기기가 없어서 확인하지 못한 환경은 [README](../README.md)의 "Where has it been tested?"와 [한국어 README](i18n/README.ko.md)의 "어디에서 확인했나요?"에 적고 공개한다. 확인하면 여기에 표시하고 두 README도 고친다.
 
 - [x] **Developer ID 인증서**를 만들었다 (1-1)
 - [x] **최종 픽셀 아트**가 들어갔다 ([art-format.md](art-format.md))
