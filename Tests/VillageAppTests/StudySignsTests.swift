@@ -187,6 +187,24 @@ private let a = UUID(), b = UUID(), t0 = Date(timeIntervalSince1970: 0), t1 = Da
         #expect(reduced ? most == 0 : most > 0)
     }
 
+    /// A single pixel is easy to miss, so a study's sparkle opens into a small star and closes again.
+    @Test func aStudySparklesWithAStarEveryOtherSecond() {
+        let view = view()
+        view.show(village: village(studying: [.art]), groundInset: 4, sky: .day)
+        var stars = 0, wasOpen = false, closed = false
+        for _ in 0..<600 {   // a minute
+            view.tick(dt: 0.1)
+            let isOpen = view.starsInTown > 0
+            if isOpen, !wasOpen { stars += 1 }
+            if !isOpen, view.sparklesInTown > 0 { closed = true }
+            wasOpen = isOpen
+        }
+        #expect(stars >= 25 && closed)
+        view.show(village: village(), groundInset: 4, sky: .day)
+        run(view, seconds: 3)
+        #expect(view.starsInTown == 0 && view.sparklesInTown == 0)
+    }
+
     @Test func atNightTheStudyKeepsItsWindowsWarm() throws {
         let view = view(), town = village(studying: [.art])
         let items = items(of: town)

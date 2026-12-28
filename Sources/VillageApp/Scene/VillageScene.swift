@@ -29,6 +29,7 @@ final class VillageView: NSView, FrameDriven {
     /// Height of the visible strip of ground above the Dock (or the screen edge), in logical pixels.
     private static let groundStrip = 10
     private static let maxSparkles = 100   // six studies can end at once, with 14 each
+    private static let starLife = 1.2
     /// Seconds between updates when nothing is falling.
     private static let calmStep = 0.06
 
@@ -336,14 +337,15 @@ final class VillageView: NSView, FrameDriven {
     }
 
     private func sparkleStudies(_ dt: Double) {
-        func pause() -> Double { 3 * .random(in: 0.7...1.3) }
+        func pause() -> Double { 1.6 * .random(in: 0.7...1.3) }
         for c in studySigns.showing {
             guard let x = doors[c] else { continue }
             var wait = (studyWaits[c] ?? pause()) - dt
             if wait <= 0 {
                 wait = pause()
                 // Straight up: sideways motion would ask for the full frame rate.
-                addSparkle(x: x + .random(in: -5...5), y: .random(in: 8...20), vx: 0, vy: 3, life: 0.9, color: Pal.category(c))
+                addSparkle(x: x + .random(in: -7...7), y: .random(in: 10...24), vx: 0, vy: 6, life: Self.starLife,
+                           color: Pal.category(c), star: true)
             }
             studyWaits[c] = wait
         }
@@ -512,6 +514,8 @@ final class VillageView: NSView, FrameDriven {
 
     private struct Sparkle {
         let layer: CALayer
+        /// The four points of a star, in the sparkle's colour around a pale middle.
+        let points: CALayer?
         var x: Double, y: Double, vx: Double, vy: Double, life: Double
         var px = Int.min, py = Int.min
     }
@@ -526,22 +530,43 @@ final class VillageView: NSView, FrameDriven {
         }
     }
 
-    private func addSparkle(x: Double, y: Double, vx: Double, vy: Double, life: Double, color: RGB) {
+    private func addSparkle(x: Double, y: Double, vx: Double, vy: Double, life: Double, color: RGB,
+                            star: Bool = false) {
         guard sparkles.count < Self.maxSparkles else { return }
         let l = CALayer()
         l.anchorPoint = .zero
         l.zPosition = 3
         l.bounds = CGRect(x: 0, y: 0, width: 1, height: 1)
-        l.backgroundColor = CGColor(srgbRed: CGFloat((color >> 16) & 0xff) / 255, green: CGFloat((color >> 8) & 0xff) / 255,
-                                    blue: CGFloat(color & 0xff) / 255, alpha: 1)
+        func fill(_ c: RGB) -> CGColor {
+            CGColor(srgbRed: CGFloat((c >> 16) & 0xff) / 255, green: CGFloat((c >> 8) & 0xff) / 255,
+                    blue: CGFloat(c & 0xff) / 255, alpha: 1)
+        }
+        l.backgroundColor = fill(star ? 0xfff2b0 : color)
+        var points: CALayer?
+        if star {
+            let four = CALayer()
+            for (dx, dy) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+                let point = CALayer()
+                point.frame = CGRect(x: dx, y: dy, width: 1, height: 1)
+                point.backgroundColor = fill(color)
+                four.addSublayer(point)
+            }
+            four.isHidden = true
+            l.addSublayer(four)
+            points = four
+        }
         actors.addSublayer(l)
-        sparkles.append(Sparkle(layer: l, x: x, y: y + Double(baked?.groundY ?? 0), vx: vx, vy: vy, life: life))
+        sparkles.append(Sparkle(layer: l, points: points, x: x, y: y + Double(baked?.groundY ?? 0), vx: vx, vy: vy, life: life))
     }
 
     private func moveSparkles(_ dt: Double) {
         guard !sparkles.isEmpty else { return }
         for i in sparkles.indices {
             sparkles[i].life -= dt
+            if let points = sparkles[i].points {   // opens and closes again
+                let closed = !(0.2...(Self.starLife - 0.2)).contains(sparkles[i].life)
+                if points.isHidden != closed { points.isHidden = closed }
+            }
             if sparkles[i].vx != 0 { sparkles[i].vy -= 45 * dt }   // bursts fall back; glints drift up
             sparkles[i].x += sparkles[i].vx * dt
             sparkles[i].y += sparkles[i].vy * dt
@@ -591,6 +616,7 @@ final class VillageView: NSView, FrameDriven {
     var studySignsInTown: Set<Category> { studySigns.showing }
     var studyWindowWarmth: [Int: Double] { studyWarmth.values }
     var sparklesInTown: Int { sparkles.count }
+    var starsInTown: Int { sparkles.count { $0.points?.isHidden == false } }
     var sparkleXsInTown: [Double] { sparkles.map(\.x) }
 
     /// The scene as it looks now, at the screen's own pixel size.
