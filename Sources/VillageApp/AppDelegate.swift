@@ -266,6 +266,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     static var saveDirectory: URL { standInDirectory ?? usualDirectory }
 
+    /// Still under the name the app had up to 0.1.0, or people would lose their villages.
     private static var usualDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/DesktopVillage", isDirectory: true)

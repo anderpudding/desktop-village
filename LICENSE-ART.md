@@ -4,7 +4,7 @@
 
 Copyright (c) 2026 anderpudding. All rights reserved.
 
-바탕화면 마을의 코드는 [MIT 라이선스](LICENSE)로 자유롭게 쓸 수 있지만, **그림은 아니에요.** 아래에 허락한 것 말고 다르게 쓰고 싶으면 먼저 [이슈](https://github.com/anderpudding/desktop-village/issues)로 물어봐 주세요.
+Tucktown의 코드는 [MIT 라이선스](LICENSE)로 자유롭게 쓸 수 있지만, **그림은 아니에요.** 아래에 허락한 것 말고 다르게 쓰고 싶으면 먼저 [이슈](https://github.com/anderpudding/desktop-village/issues)로 물어봐 주세요.
 
 **그림에 들어가는 것**
 - `Resources/Art/`, `Resources/AppIcon.icns`
@@ -30,7 +30,7 @@ Copyright (c) 2026 anderpudding. All rights reserved.
 
 Copyright (c) 2026 anderpudding. All rights reserved.
 
-The code of Desktop Village is free to use under the [MIT License](LICENSE). **The art is not.** For anything not allowed below, please ask first by opening an [issue](https://github.com/anderpudding/desktop-village/issues).
+The code of Tucktown is free to use under the [MIT License](LICENSE). **The art is not.** For anything not allowed below, please ask first by opening an [issue](https://github.com/anderpudding/desktop-village/issues).
 
 **What counts as art**
 - `Resources/Art/` and `Resources/AppIcon.icns`

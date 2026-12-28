@@ -84,7 +84,7 @@ public enum L10n {
 
         fileprivate var text: (ko: String, en: String) {
             switch self {
-            case .appName: ("바탕화면 마을", "Desktop Village")
+            case .appName: ("Tucktown", "Tucktown")
 
             case .level: ("Lv %@", "Lv %@")
             case .point: ("%@점", "%@ pt")
@@ -105,8 +105,8 @@ public enum L10n {
 
             case .moveTitle: ("응용 프로그램 폴더로 옮겨 주세요", "Please Move Me to Applications")
             case .moveText: (
-                "여기에서 열면 휴지통 권한, 자동 시작, 업데이트가 제대로 되지 않을 수 있어요.\n\n앱을 종료하고 DesktopVillage를 응용 프로그램 폴더로 옮긴 다음, 거기에서 열어 주세요.",
-                "Opened from here, access to the Trash, starting at login and updates may not work properly.\n\nQuit, move DesktopVillage to your Applications folder, and open it from there.")
+                "여기에서 열면 휴지통 권한, 자동 시작, 업데이트가 제대로 되지 않을 수 있어요.\n\n앱을 종료하고 Tucktown을 응용 프로그램 폴더로 옮긴 다음, 거기에서 열어 주세요.",
+                "Opened from here, access to the Trash, starting at login and updates may not work properly.\n\nQuit, move Tucktown to your Applications folder, and open it from there.")
             case .moveOpenAnyway: ("그래도 열기", "Open Anyway")
 
             case .saveTroubleTitle: ("저장된 내용을 다 불러오지 못했어요", "Not Everything That Was Saved Could Be Loaded")
@@ -158,8 +158,8 @@ public enum L10n {
                 "Files you throw away meanwhile don't count. The village stays on screen.")
             case .launchAtLogin: ("로그인할 때 자동으로 시작", "Start when I log in")
             case .launchNeedsApproval: (
-                "macOS에서 한 번 더 허용해야 해요. 로그인 항목에서 DesktopVillage를 켜 주세요.",
-                "macOS needs your approval. Turn on DesktopVillage in Login Items.")
+                "macOS에서 한 번 더 허용해야 해요. 로그인 항목에서 Tucktown을 켜 주세요.",
+                "macOS needs your approval. Turn on Tucktown in Login Items.")
             case .openLoginItems: ("로그인 항목 열기", "Open Login Items")
             case .launchFailed: (
                 "바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.",
@@ -221,7 +221,7 @@ public enum L10n {
             case .relicNotFoundYet: ("아직 찾지 못한 유물", "Not found yet")
             case .relicNew: ("새로 찾음", "New")
 
-            case .guideTitle: ("바탕화면 마을에 오신 걸 환영해요", "Welcome to Desktop Village")
+            case .guideTitle: ("Tucktown에 오신 걸 환영해요", "Welcome to Tucktown")
             case .guideIntro: (
                 "파일을 휴지통에 버리면 주민들이 주워 가서 연구해요. 연구가 쌓이면 마을이 조금씩 자라요.",
                 "When you throw files away, the villagers pick them up and study them. Little by little, the village grows.")
@@ -246,7 +246,7 @@ public enum L10n {
                 "macOS에는 휴지통만 허용하는 방법이 없어서 ‘전체 디스크 접근 권한’이 필요해요. 그래도 마을은 휴지통만 봐요.",
                 "macOS has no way to allow only the Trash, so this needs Full Disk Access. The village still looks only at the Trash.")
             case .guideStep1: ("아래의 ‘시스템 설정 열기’를 눌러요.", "Click Open System Settings below.")
-            case .guideStep2: ("목록에서 DesktopVillage를 켜요.", "Turn on DesktopVillage in the list.")
+            case .guideStep2: ("목록에서 Tucktown을 켜요.", "Turn on Tucktown in the list.")
             case .guideStep3: (
                 "목록에 없으면 + 버튼을 누르고 이 앱을 골라 주세요.",
                 "Not in the list? Click the + button and choose this app.")

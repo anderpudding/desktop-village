@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Assemble and sign build/DesktopVillage.app.
+# Assemble and sign build/Tucktown.app.
 #
 # Environment:
 #   DV_BUNDLE_ID      bundle id (default dev.desktopvillage.app)
@@ -17,7 +17,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PRODUCT="VillageApp"
-APP_NAME="DesktopVillage"
+APP_NAME="Tucktown"
+# From when the app was called DesktopVillage. It must never change: macOS keeps permissions under it, and the
+# updater looks for it.
 BUNDLE_ID="${DV_BUNDLE_ID:-dev.desktopvillage.app}"
 SIGN_IDENTITY="${DV_SIGN_IDENTITY:--}"
 VERSION="${DV_VERSION:-0.1.0}"

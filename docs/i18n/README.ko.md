@@ -19,7 +19,7 @@ Mac 배경화면에서 혼자 굴러가는 무료 픽셀 게임이에요.
 </div>
 
 > [!NOTE]
-> Tucktown은 **바탕화면 마을(Desktop Village)** 의 새 이름이에요. 0.1.0에는 아직 예전 이름이 쓰여 있어서, 지금 내려받는 앱의 이름은 **DesktopVillage**예요.
+> Tucktown은 0.1.0까지 **바탕화면 마을(Desktop Village)** 이라는 이름이었어요. 0.1.0에서 업데이트했다면 앱 파일 이름은 아직 **DesktopVillage**일 수 있어요. 같은 앱이고, 마을도 그대로예요.
 
 ## 스크린샷
 
@@ -130,8 +130,8 @@ Mac 배경화면에서 혼자 굴러가는 무료 픽셀 게임이에요.
 
 ### 방법 A: 앱 내려받기
 
-1. [최신 버전](https://github.com/anderpudding/desktop-village/releases/latest)에서 `DesktopVillage-….dmg`를 받아요.
-2. DMG를 열고 앱을 **응용 프로그램** 폴더로 옮겨요.
+1. [최신 버전](https://github.com/anderpudding/desktop-village/releases/latest)에서 DMG를 받아요.
+2. 받은 DMG를 열고 앱을 **응용 프로그램** 폴더로 옮겨요.
 3. 앱을 열고 안내를 따라 해요.
 
 Apple의 공증을 받은 앱이고, 새 버전이 나오면 앱이 알려 줘요.
@@ -147,7 +147,7 @@ git clone https://github.com/anderpudding/desktop-village.git
 cd desktop-village
 swift test
 DV_SIGN_IDENTITY="Apple Development" scripts/bundle.sh
-open build/DesktopVillage.app
+open build/Tucktown.app
 ```
 
 Apple Development 인증서가 없으면 `DV_SIGN_IDENTITY`를 빼도 돼요. 다만 빌드할 때마다 전체 디스크 접근 권한을 다시 켜야 해요.

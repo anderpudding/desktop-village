@@ -4,7 +4,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP="$ROOT/build/DesktopVillage.app"
+APP="$ROOT/build/Tucktown.app"
 BIN="$APP/Contents/MacOS/VillageApp"
 case "${1:-cycle}" in
     cycle) ART_LEVEL=1; CYCLE=1 ;;
