@@ -102,7 +102,7 @@ flowchart LR
     A[You throw a file away] --> B[A villager picks it up]
     B --> C[A research building studies it]
     C --> D[The village grows]
-    C -. now and then .-> E[A relic turns up]
+    C -.-> E[Sometimes a relic turns up]
 ```
 
 ### What it looks at, and what it never does
