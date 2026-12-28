@@ -66,6 +66,34 @@ private func state(_ points: [Category: Double], waiting: Bool = false) -> GameS
         #expect(VillageStatus.remaining(17.700000000000003, in: .ko) == "17.7점")
     }
 
+    @Test(arguments: [
+        (-5.0, "연구 중 · 곧 끝나요", "Studying · almost done"),
+        (60, "연구 중 · 곧 끝나요", "Studying · almost done"),
+        (61, "연구 중 · 약 2분 남음", "Studying · about 2 min left"),
+        (3540, "연구 중 · 약 59분 남음", "Studying · about 59 min left"),
+        (3541, "연구 중 · 약 1시간 남음", "Studying · about 1 hr left"),
+        (4800, "연구 중 · 약 1시간 20분 남음", "Studying · about 1 hr 20 min left"),
+        (7200, "연구 중 · 약 2시간 남음", "Studying · about 2 hr left"),
+    ])
+    func timeLeft(seconds: Double, ko: String, en: String) {
+        #expect(VillageStatus.studying(seconds, in: .ko) == ko)
+        #expect(VillageStatus.studying(seconds, in: .en) == en)
+    }
+
+    @Test func aStudyShowsItsTimeInPlaceOfTheNextLevel() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var s = state([.art: 42, .history: 21])
+        var study = Study(startedAt: now)
+        study.add(.full)
+        s.villages[0].studies[.art] = study
+        let status = VillageStatus(s, now: now, in: .ko)
+        #expect(status.research[0].points == "42점")
+        #expect(status.research[0].next == "연구 중 · 약 10분 남음")
+        #expect(status.research[1].next == "다음 Lv까지 9점")
+        // Until the start is moved, a clock set back must not promise more than the study takes.
+        #expect(VillageStatus(s, now: now.addingTimeInterval(-86_400), in: .ko).research[0].next == "연구 중 · 약 10분 남음")
+    }
+
     @Test func pointsToNextBuildingLevel() {
         #expect(Progression.pointsToNextBuildingLevel(points: 0) == 1)
         #expect(Progression.pointsToNextBuildingLevel(points: 1) == 9)

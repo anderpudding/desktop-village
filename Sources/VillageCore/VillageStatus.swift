@@ -15,7 +15,7 @@ public struct VillageStatus: Equatable, Sendable {
     public var next: String
     public var research: [Research]
 
-    public init(_ state: GameState, in language: Language = L10n.language) {
+    public init(_ state: GameState, now: Date = Date(), in language: Language = L10n.language) {
         let village = state.villages.first { $0.id == state.activeVillageID } ?? Village(region: .meadow)
         stage = L10n.villageStage(village.level, in: language)
         level = L10n.t(.level, "\(village.level)", in: language)
@@ -27,14 +27,29 @@ public struct VillageStatus: Equatable, Sendable {
         research = Category.allCases.map { category in
             let points = village.points[category] ?? 0
             let left = Progression.pointsToNextBuildingLevel(points: points)
+            // Never more than the whole study: its start can lie ahead if the clock was set back.
+            let studying = village.studies[category].map {
+                Self.studying(min($0.endsAt.timeIntervalSince(now), $0.duration), in: language)
+            }
             return Research(
                 category: category,
                 name: category.name(in: language),
                 level: L10n.t(.level, "\(village.buildingLevel(category))", in: language),
                 points: Self.points(points, in: language),
-                next: left.map { L10n.t(.toNextLevel, Self.remaining($0, in: language), in: language) }
+                next: studying
+                    ?? left.map { L10n.t(.toNextLevel, Self.remaining($0, in: language), in: language) }
                     ?? L10n.t(.topLevel, in: language))
         }
+    }
+
+    /// Minutes are rounded up, so that a wait is never promised shorter than it is.
+    static func studying(_ left: TimeInterval, in language: Language) -> String {
+        guard left > 60 else { return L10n.t(.studyingSoon, in: language) }
+        let total = Int((left / 60).rounded(.up))
+        let (hours, minutes) = (total / 60, total % 60)
+        if hours == 0 { return L10n.t(.studyingMinutes, "\(minutes)", in: language) }
+        if minutes == 0 { return L10n.t(.studyingHours, "\(hours)", in: language) }
+        return L10n.t(.studyingHoursMinutes, "\(hours)", "\(minutes)", in: language)
     }
 
     /// Points come in tenths but add up inexactly, hence the nudges before rounding.

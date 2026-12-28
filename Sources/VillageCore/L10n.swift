@@ -55,6 +55,7 @@ public enum L10n {
         case appName
         // Status
         case level, point, points, toNextStage, toNextLevel, topLevel, expeditionWaiting, pausedNote
+        case studyingSoon, studyingMinutes, studyingHours, studyingHoursMinutes
         // Status menu
         case observerHint, relicBookItem, newRelics, settingsItem, checkForUpdates, getUpdate, quit
         // In the wrong folder
@@ -94,6 +95,11 @@ public enum L10n {
             case .topLevel: ("최고 단계", "Top level")
             case .expeditionWaiting: ("원정대가 길을 찾는 중", "The expedition is finding its way")
             case .pausedNote: ("일시정지 중이라 버린 파일을 세지 않아요", "Paused: files you throw away don't count")
+
+            case .studyingSoon: ("연구 중 · 곧 끝나요", "Studying · almost done")
+            case .studyingMinutes: ("연구 중 · 약 %@분 남음", "Studying · about %@ min left")
+            case .studyingHours: ("연구 중 · 약 %@시간 남음", "Studying · about %@ hr left")
+            case .studyingHoursMinutes: ("연구 중 · 약 %1$@시간 %2$@분 남음", "Studying · about %1$@ hr %2$@ min left")
 
             case .observerHint: ("권한을 켜면 마을이 자라요", "Allow access and your village will grow")
             case .relicBookItem: ("유물 도감…", "Relic Book…")

@@ -103,6 +103,7 @@ enum UISnapshots {
         dump("observer mode", midGame, watching: false)
         dump("paused", midGame, watching: true, settings: paused)
         dump("expedition waiting", waiting, watching: true)
+        dump("two studies under way", studying, watching: true)
         let found = Updater(feed: nil)
         found.pretend(waitingVersion: "1.2.0")
         dump("a new version found", midGame, watching: true, updater: found)
@@ -171,6 +172,16 @@ enum UISnapshots {
         relics: ["empty_box", "paper_boat", "monday_mug", "ancient_scroll", "giants_burden", "endless_manuscript",
                  "great_cleanup", "new_year_bell"])
     private static let waiting = game(points: [.art: 1200, .tech: 700, .trade: 12], relics: [], waiting: true)
+
+    private static var studying: GameState {
+        var state = midGame
+        for (category, files) in [(Category.art, 10), (.music, 1)] {
+            var study = Study(startedAt: Date())
+            for _ in 0..<files { study.add(.full) }
+            state.villages[0].studies[category] = study
+        }
+        return state
+    }
 
     private static func game(points: [Category: Double], relics: Set<String>, waiting: Bool = false) -> GameState {
         let village = Village(region: .meadow, points: points)
