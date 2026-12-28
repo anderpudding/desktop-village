@@ -66,7 +66,7 @@ final class GameController: ObservableObject {
         accessTimer = timer
     }
 
-    /// Scores and saves what is still pending. Call once, when quitting.
+    /// Begins studies for what is still pending, and saves. Call once, when quitting.
     func shutdown() {
         accessTimer?.invalidate()
         flushTimer?.invalidate()

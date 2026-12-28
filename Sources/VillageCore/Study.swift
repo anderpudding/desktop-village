@@ -11,6 +11,10 @@ public enum ResearchTime {
 
 /// Research under way. Only counts and relic ids are kept: nothing about the deleted files.
 public struct Study: Codable, Equatable, Sendable {
+    /// Far beyond real use: a number past these comes from a damaged save and can crash or never end.
+    public static let maxFiles = 1_000_000   // of each tier
+    public static let maxFixedDuration: TimeInterval = 86_400
+
     public var startedAt: Date
     public var full: Int
     public var reduced: Int
@@ -28,15 +32,37 @@ public struct Study: Codable, Equatable, Sendable {
         self.relics = []
     }
 
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func count(_ key: CodingKeys) throws -> Int {
+            let n = try c.decode(Int.self, forKey: key)
+            guard (0...Self.maxFiles).contains(n) else {
+                throw DecodingError.dataCorruptedError(forKey: key, in: c, debugDescription: "count out of range")
+            }
+            return n
+        }
+        startedAt = try c.decode(Date.self, forKey: .startedAt)
+        full = try count(.full)
+        reduced = try count(.reduced)
+        minimal = try count(.minimal)
+        fixedDuration = try c.decodeIfPresent(TimeInterval.self, forKey: .fixedDuration)
+        if let seconds = fixedDuration, !(0...Self.maxFixedDuration).contains(seconds) {
+            throw DecodingError.dataCorruptedError(forKey: .fixedDuration, in: c,
+                                                   debugDescription: "duration out of range")
+        }
+        relics = try c.decode([String].self, forKey: .relics)
+    }
+
     public mutating func add(_ tier: Scoring.Tier) {
+        // Never more than can be read back.
         switch tier {
-        case .full: full += 1
-        case .reduced: reduced += 1
-        case .minimal: minimal += 1
+        case .full: if full < Self.maxFiles { full += 1 }
+        case .reduced: if reduced < Self.maxFiles { reduced += 1 }
+        case .minimal: if minimal < Self.maxFiles { minimal += 1 }
         }
     }
 
-    // A damaged save can hold negative counts, and repeating a weight that often would crash.
+    // The counts can be set to anything in memory, and repeating a weight that often would crash.
     public var fileCount: Int { max(0, full) + max(0, reduced) + max(0, minimal) }
 
     /// Largest first: the order in which files were dropped is not saved.

@@ -55,8 +55,9 @@ struct DemoOptions {
         }
         cyclesResearchArt = researchArtLevel != nil && env["DV_DEMO_RESEARCH_CYCLE"] == "1"
         sky = env["DV_DEMO_SKY"].flatMap(SkyPhase.init(rawValue:))
-        // An endless study could not be written to the save.
-        studySeconds = env["DV_DEMO_STUDY_SECONDS"].flatMap(Double.init).flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+        // A longer study could not be read back from the save.
+        studySeconds = env["DV_DEMO_STUDY_SECONDS"].flatMap(Double.init)
+            .flatMap { $0 > 0 && $0 <= Study.maxFixedDuration ? $0 : nil }
         snapshotPath = env["DV_DEMO_SNAPSHOT"].flatMap { $0.isEmpty ? nil : $0 }
         treeStudy = snapshotPath != nil && env["DV_DEMO_TREE_STUDY"] == "1"
         ambientStudy = snapshotPath != nil && env["DV_DEMO_AMBIENT_STUDY"] == "1"

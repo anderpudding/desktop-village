@@ -178,7 +178,8 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
     @Test func theStudySwitchTakesOnlyAPositiveNumber() {
         #expect(DemoOptions(environment: ["DV_DEMO_STUDY_SECONDS": "40"]).studySeconds == 40)
         #expect(DemoOptions(environment: [:]).studySeconds == nil)
-        for invalid in ["0", "-1", "inf", "oops", ""] {
+        #expect(DemoOptions(environment: ["DV_DEMO_STUDY_SECONDS": "86400"]).studySeconds == 86_400)
+        for invalid in ["0", "-1", "86401", "1e300", "inf", "oops", ""] {
             #expect(DemoOptions(environment: ["DV_DEMO_STUDY_SECONDS": invalid]).studySeconds == nil, "\(invalid)")
         }
     }
