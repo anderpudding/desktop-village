@@ -436,3 +436,24 @@ func anUnreadableFileOnlyDisablesAndWarnsAboutItsOwnSaving(file: SaveFile) throw
     #expect(message.text.contains(L10n.t(.saveUnreadableGame, in: .en)))
     #expect(message.text.contains(L10n.t(.saveUnreadableSettings, in: .en)))
 }
+
+/// The largest count used to stop the app at the next file of that day.
+@Test(arguments: [Int.max, -5]) func aDamagedDailyCountStillCounts(count: Int) {
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(identifier: "UTC")!
+    var counter = DailyCounter(day: "2027-01-15", count: count)   // the day of `fixedNow`
+    #expect(counter.next(at: fixedNow, calendar: utc) == (count < 0 ? 1 : .max))
+    #expect(counter.next(at: fixedNow.addingTimeInterval(86_400), calendar: utc) == 1)
+}
+
+@Test(arguments: ["1e300", "9223372036854775808", "\"many\"", "null"])
+func anUnreadableDailyCountCostsOnlyTheCount(count: String) throws {
+    var state = playedState()
+    state.daily = DailyCounter(day: "2027-01-15", count: 77)
+    let json = String(decoding: try JSONEncoder().encode(state), as: UTF8.self)
+    #expect(json.contains("\"count\":77"))
+    let damaged = json.replacingOccurrences(of: "\"count\":77", with: "\"count\":\(count)")
+    let read = try JSONDecoder().decode(GameState.self, from: Data(damaged.utf8))
+    #expect(read.daily == DailyCounter())
+    #expect(read.villages == state.villages && read.foundRelics == state.foundRelics)
+}

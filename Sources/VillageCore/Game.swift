@@ -97,7 +97,8 @@ public struct GameState: Codable, Equatable, Sendable {
         schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
         villages = try c.decode([Village].self, forKey: .villages)
         activeVillageID = try c.decode(UUID.self, forKey: .activeVillageID)
-        daily = try c.decodeIfPresent(DailyCounter.self, forKey: .daily) ?? DailyCounter()
+        // Counting today's files afresh is better than losing the villages.
+        daily = (try? c.decodeIfPresent(DailyCounter.self, forKey: .daily)) ?? DailyCounter()
         foundRelics = try c.decodeIfPresent(Set<String>.self, forKey: .foundRelics) ?? []
         expeditionWaiting = try c.decodeIfPresent(Bool.self, forKey: .expeditionWaiting) ?? false
         guard villages.contains(where: { $0.id == activeVillageID }) else {

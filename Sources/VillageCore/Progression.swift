@@ -17,7 +17,9 @@ public struct DailyCounter: Codable, Equatable, Sendable {
             day = key
             count = 0
         }
-        count += 1
+        // A damaged save can hold any number.
+        count = max(0, count)
+        if count < .max { count += 1 }
         return count
     }
 }
