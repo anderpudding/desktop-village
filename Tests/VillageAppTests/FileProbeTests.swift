@@ -21,6 +21,13 @@ private final class Drive: Sendable {
     }
 }
 
+extension FileProbe {
+    /// A refresh gives up after its patience, which a busy machine can exceed even for a file that is right there.
+    func answered(_ url: URL) async throws {
+        while isPending(url) { try await Task.sleep(for: .milliseconds(10)) }
+    }
+}
+
 @MainActor
 @Suite struct FileProbeTests {
     private let here = URL(fileURLWithPath: "/Users/x/a.jpg", isDirectory: false)
@@ -37,11 +44,14 @@ private final class Drive: Sendable {
     }
 
     /// The drive is gone: the app goes on, and takes the picture for missing until it hears otherwise.
-    @Test func aDriveThatDoesNotAnswerHoldsNothingUp() async {
+    @Test func aDriveThatDoesNotAnswerHoldsNothingUp() async throws {
         let drive = Drive(), probe = FileProbe(patience: 0.1, look: drive.look)
         await probe.refresh([here, far])
+        try await probe.answered(here)
         #expect(probe.exists(here) && !probe.exists(far) && probe.knows([far]))
         // Asked again, it is neither waited for nor looked at twice.
+        // Its look may not have begun yet, and would then not be counted.
+        while drive.looks < 2 { try await Task.sleep(for: .milliseconds(10)) }
         let looks = drive.looks
         await probe.refresh([far])
         #expect(drive.looks == looks)
@@ -51,8 +61,11 @@ private final class Drive: Sendable {
             drive.isBack.signal()
         }
         #expect(probe.exists(far))
+        // The next look can time out too and recover again; the continuation is spent.
+        probe.onRecovery = nil
         drive.isBack.signal()
         await probe.refresh([far])
+        try await probe.answered(far)
         #expect(probe.exists(far) && drive.looks == looks + 1)
     }
 

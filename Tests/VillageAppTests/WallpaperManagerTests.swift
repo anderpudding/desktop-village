@@ -42,10 +42,11 @@ private final class WallpaperDrive: Sendable {
         return (game, manager)
     }
 
-    @Test func consentWaitsForFilesAndRejectsANewWarning() async {
+    @Test func consentWaitsForFilesAndRejectsANewWarning() async throws {
         let drive = WallpaperDrive()
         let probe = FileProbe(patience: 0.05, look: drive.look)
         await probe.refresh([photo])
+        try await probe.answered(photo)
         let (game, manager) = fixture(probe)
         drive.isBlocked = true
         drive.isAvailable = false
@@ -78,12 +79,14 @@ private final class WallpaperDrive: Sendable {
         drive.isAvailable = false
         let probe = FileProbe(look: drive.look)
         await probe.refresh([photo])
+        try await probe.answered(photo)
         let (game, manager) = fixture(probe)
         game.settings.answerWallpaper(sync: true)
         // The manager has no rendering targets, and the cache already knows this URL is missing.
         drive.isAvailable = true
         manager.note(.skyPhaseChanged)
-        let deadline = ContinuousClock.now + .seconds(2)
+        // Only there to fail instead of hanging.
+        let deadline = ContinuousClock.now + .seconds(60)
         while !probe.exists(photo), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
