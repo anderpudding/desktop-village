@@ -43,13 +43,17 @@ public enum VillageLayout {
     private static func clampLevel(_ level: Int) -> Int { min(max(level, 1), 8) }
 
     /// Where a file of `category` is taken: its own building, or while it has none the leader's, or the
-    /// landmark. The middle of that item; nil only when none of them is in `items`.
-    public static func deliveryX(for category: Category, leader: Category?, items: [PlacedItem]) -> Double? {
-        func building(_ c: Category?) -> PlacedItem? {
-            items.first { if case .building(let placed, _) = $0.kind { return placed == c }; return false }
+    /// landmark. The index of that item; nil only when none of them is in `items`.
+    public static func deliveryIndex(for category: Category, leader: Category?, items: [PlacedItem]) -> Int? {
+        func building(_ c: Category?) -> Int? {
+            items.firstIndex { if case .building(let placed, _) = $0.kind { return placed == c }; return false }
         }
-        let target = building(category) ?? building(leader) ?? items.first { $0.kind == .landmark }
-        return target.map { Double($0.x) + Double($0.width) / 2 }
+        return building(category) ?? building(leader) ?? items.firstIndex { $0.kind == .landmark }
+    }
+
+    /// The middle of the item at `deliveryIndex`.
+    public static func deliveryX(for category: Category, leader: Category?, items: [PlacedItem]) -> Double? {
+        deliveryIndex(for: category, leader: leader, items: items).map { Double(items[$0].x) + Double(items[$0].width) / 2 }
     }
 
     /// Layout rules: the landmark stands in the centre with a plaza margin; the leader's building is directly

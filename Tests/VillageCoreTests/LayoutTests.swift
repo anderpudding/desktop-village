@@ -217,4 +217,18 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
         #expect(x(.art, leader: nil, items) == 125)
         #expect(x(.art, leader: .tech, []) == nil)
     }
+
+    @Test func filesGoToTheSamePlaceAsTheirStudy() {
+        let items = [PlacedItem(kind: .building(.music, level: 1), x: 10, width: 20),
+                     PlacedItem(kind: .landmark, x: 100, width: 50),
+                     PlacedItem(kind: .building(.tech, level: 1), x: 200, width: 15)]
+        func index(_ c: Category, leader: Category?, _ items: [PlacedItem]) -> Int? {
+            VillageLayout.deliveryIndex(for: c, leader: leader, items: items)
+        }
+        #expect(index(.music, leader: .tech, items) == 0)       // its own building
+        #expect(index(.art, leader: .tech, items) == 2)         // none yet: the leader's
+        #expect(index(.art, leader: .history, items) == 1)      // the leader has none either: the landmark
+        #expect(index(.art, leader: nil, items) == 1)
+        #expect(index(.art, leader: .tech, []) == nil)
+    }
 }

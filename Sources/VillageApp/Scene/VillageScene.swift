@@ -48,11 +48,18 @@ final class VillageView: NSView, FrameDriven {
     private var ambientClock = 0.0
     private var ambientPending = 0.0
     private var windowWarmth = ResidentWindowWarmth()
+    /// Kept apart from the residents' light: the wallpaper must not show it.
+    private var studyWarmth = ResidentWindowWarmth()
+    private var studySigns = StudySigns()
+    /// Seconds until the next sparkle.
+    private var studyWaits: [Category: Double] = [:]
     private let reduceAmbientMotion: () -> Bool
     var hasAmbientMotion: Bool { ambience?.hasMotion ?? false }
     private var sim: TownSim?
     private var range: ClosedRange<Double> = 0...0
     private var doors: [Category: Double] = [:]
+    /// Where `doors` are, as indices into the items on screen.
+    private var doorItems: [Category: Int] = [:]
     private var entrancePlan: [VillageEntrances.Entry] = []
     private var openDoorImages: [Int:CGImage] = [:]
     /// Files come from the upper right of the screen; the town only knows its own stretch of ground, so a
@@ -134,12 +141,26 @@ final class VillageView: NSView, FrameDriven {
     func show(village: Village, groundInset: CGFloat, sky: SkyPhase) {
         shown = (village, groundInset, sky)
         refresh()
+        followStudies()
     }
 
     /// Scenery without a village.
     func showScenery(groundInset: CGFloat, sky: SkyPhase) {
         shown = (nil, groundInset, sky)
         refresh()
+        followStudies()
+    }
+
+    /// Only after `refresh`: a building that has just appeared is where its study ends.
+    private func followStudies() {
+        let village = shown?.village
+        let ended = studySigns.follow(village: village?.id, studies: village?.studies.mapValues(\.startedAt) ?? [:])
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for c in ended {
+            if let x = doors[c] { burst(at: x, color: Pal.category(c), count: 14) }
+        }
+        CATransaction.commit()
     }
 
     /// Rebuilds only what differs from what is on screen.
@@ -168,6 +189,7 @@ final class VillageView: NSView, FrameDriven {
         let skyChanged = baked?.sky != content.sky
         if skyChanged || baked?.items != content.items || baked?.width != content.width || baked?.landmark != content.landmark {
             windowWarmth = ResidentWindowWarmth()
+            studyWarmth = ResidentWindowWarmth()
         }
         baked = content
 
@@ -183,6 +205,7 @@ final class VillageView: NSView, FrameDriven {
 
     private func configureTown(items: [PlacedItem], village: Village?) {
         doors = [:]
+        doorItems = [:]
         entrancePlan = baked.map { VillageEntrances($0,art:art).entries } ?? []
         openDoorImages = baked.map { content in Dictionary(uniqueKeysWithValues:[6,7].flatMap { height in
             [false,true].map { rounded in
@@ -196,6 +219,7 @@ final class VillageView: NSView, FrameDriven {
         }
         for c in Category.allCases {
             doors[c] = VillageLayout.deliveryX(for: c, leader: village.leader, items: items)
+            doorItems[c] = VillageLayout.deliveryIndex(for: c, leader: village.leader, items: items)
         }
         for item in items {
             switch item.kind {
@@ -265,6 +289,8 @@ final class VillageView: NSView, FrameDriven {
             if !reduced { ambientClock += ambientPending }
             if baked?.sky == .night {
                 windowWarmth.advance(dt:ambientPending,residents:sim?.villagers ?? [],reducedMotion:reduced)
+                studyWarmth.advance(dt:ambientPending,occupied:Set(studySigns.showing.compactMap { doorItems[$0] }),
+                                    reducedMotion:reduced)
             }
             ambientPending = 0
             placeAmbience()
@@ -281,6 +307,8 @@ final class VillageView: NSView, FrameDriven {
         for case .delivered(let category, let count, let x) in sim!.step(dt: dt, buildingX: { doors[$0] }) {
             burst(at: x, color: Pal.category(category), count: count > 1 ? 14 : 8)
         }
+        studySigns.light(inTransit: Set(sim!.files.map(\.category)))
+        if !reduceAmbientMotion() { sparkleStudies(dt) }
         for i in glints.indices {
             glints[i].wait -= dt
             guard glints[i].wait <= 0 else { continue }
@@ -296,9 +324,24 @@ final class VillageView: NSView, FrameDriven {
         placeActors()
     }
 
+    private func sparkleStudies(_ dt: Double) {
+        func pause() -> Double { 3 * .random(in: 0.7...1.3) }
+        for c in studySigns.showing {
+            guard let x = doors[c] else { continue }
+            var wait = (studyWaits[c] ?? pause()) - dt
+            if wait <= 0 {
+                wait = pause()
+                // Straight up: sideways motion would ask for the full frame rate.
+                addSparkle(x: x + .random(in: -5...5), y: .random(in: 8...20), vx: 0, vy: 3, life: 0.9, color: Pal.category(c))
+            }
+            studyWaits[c] = wait
+        }
+    }
+
     private func placeAmbience() {
         guard let ambience else { return }
-        ambientSprites = ambience.sprites(at:ambientClock,windowWarmth:windowWarmth.values)
+        let warmth = windowWarmth.values.merging(studyWarmth.values,uniquingKeysWith:max)
+        ambientSprites = ambience.sprites(at:ambientClock,windowWarmth:warmth)
         while ambientActors.count>ambientSprites.count { ambientActors.removeLast().layer.removeFromSuperlayer() }
         while ambientActors.count<ambientSprites.count {
             ambientActors.append(Actor(parent:backdrop,z:CGFloat(ambientActors.count)))
@@ -480,6 +523,8 @@ final class VillageView: NSView, FrameDriven {
         l.bounds = CGRect(x: 0, y: 0, width: 1, height: 1)
         l.backgroundColor = CGColor(srgbRed: CGFloat((color >> 16) & 0xff) / 255, green: CGFloat((color >> 8) & 0xff) / 255,
                                     blue: CGFloat(color & 0xff) / 255, alpha: 1)
+        // `show` adds some between ticks, and only a tick moves them.
+        l.position = CGPoint(x: Int(x.rounded()), y: Int(y.rounded()) + (baked?.groundY ?? 0))
         actors.addSublayer(l)
         sparkles.append(Sparkle(layer: l, x: x, y: y + Double(baked?.groundY ?? 0), vx: vx, vy: vy, life: life))
     }
@@ -503,10 +548,10 @@ final class VillageView: NSView, FrameDriven {
 
     // MARK: Snapshot
 
-    /// The village without anything on its way (files, carts, sparkles), for a screen with `scale` pixels per
+    /// The village without anything on its way (files, carts, sparkles, studies), for a screen with `scale` pixels per
     /// point. Nil before anything is shown.
     func picture(scale: CGFloat, includeResidentWarmth: Bool = true) -> VillagePicture? {
-        guard !ambientSprites.isEmpty else { return nil }
+        guard let ambience else { return nil }
         // Returning residents acquire a new layer. Preserve the visible layer order when
         // two residents overlap, rather than restoring their original id order.
         let visible = Dictionary(uniqueKeysWithValues:villagers.values.map { (ObjectIdentifier($0.layer),$0) })
@@ -514,7 +559,8 @@ final class VillageView: NSView, FrameDriven {
             guard let actor = visible[ObjectIdentifier(layer)] else { return nil }
             return actor.image.map { (image:$0,x:actor.x,y:actor.y) }
         }
-        let background = includeResidentWarmth ? ambientSprites : (ambience?.sprites(at:ambientClock) ?? ambientSprites)
+        // Not `ambientSprites`: they also have the light of studies, which may be over while the picture stays.
+        let background = ambience.sprites(at:ambientClock,windowWarmth:includeResidentWarmth ? windowWarmth.values : [:])
         return VillagePicture(width: max(1, Int(bounds.width * scale)), height: max(1, Int(bounds.height * scale)),
                               scale: pixelScale * scale, sprites: background + doorSprites + people)
     }
@@ -533,6 +579,9 @@ final class VillageView: NSView, FrameDriven {
     var entrancesInTown: [TownEntrance] { entrancePlan.map(\.address) }
     var residentRoutinePhase: SkyPhase? { sim?.routinePhase }
     var residentWindowWarmth: [Int:Double] { windowWarmth.values }
+    var studySignsInTown: Set<Category> { studySigns.showing }
+    var studyWindowWarmth: [Int: Double] { studyWarmth.values }
+    var sparklesInTown: Int { sparkles.count }
 
     /// The scene as it looks now, at the screen's own pixel size.
     func snapshot() -> CGImage {
