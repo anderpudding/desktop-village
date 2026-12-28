@@ -6,7 +6,7 @@
 
 ![해 질 녘의 바탕화면 마을](docs/images/village.png)
 
-> **아직 공개 전이에요.** 내려받을 수 있는 앱은 아직 없어요.
+**[최신 버전 내려받기](https://github.com/anderpudding/desktop-village/releases/latest)** (무료, macOS 14 이상)
 
 ## 마을이 보는 것, 하지 않는 것
 
@@ -25,9 +25,9 @@ macOS에는 휴지통만 허용하는 방법이 없어요. 휴지통에 무엇�
 
 ## 설치하기
 
-macOS 14 이상이 필요해요. 지금은 아래의 [직접 빌드하기](#직접-빌드하기)로만 쓸 수 있어요. 공개하면 이렇게 설치하게 될 거예요.
+macOS 14 이상이 필요해요.
 
-1. [Releases](https://github.com/anderpudding/desktop-village/releases)에서 DMG를 받아요.
+1. [Releases](https://github.com/anderpudding/desktop-village/releases/latest)에서 `DesktopVillage-….dmg`를 받아요.
 2. DMG를 열고 앱을 **응용 프로그램** 폴더로 옮겨요.
 3. 앱을 열고 안내를 따라 해요.
 
@@ -66,7 +66,7 @@ Apple Development 인증서가 없으면 `DV_SIGN_IDENTITY`를 빼도 돼요. �
 
 Throw a file in the Trash and the villagers pick it up and study it. Little by little, the pixel village at the bottom of your desktop grows. There's nothing to manage: just use your Mac as usual.
 
-> **Not released yet.** There's no app to download so far.
+**[Download the latest version](https://github.com/anderpudding/desktop-village/releases/latest)** (free, macOS 14 or later)
 
 ## What it looks at, and what it never does
 
@@ -85,9 +85,9 @@ macOS has no way to allow only the Trash, and the village has to know what lands
 
 ## Installing
 
-Needs macOS 14 or later. For now, the only way is to [build it yourself](#building-from-source). Once it's released:
+Needs macOS 14 or later.
 
-1. Get the DMG from [Releases](https://github.com/anderpudding/desktop-village/releases).
+1. Get `DesktopVillage-….dmg` from [Releases](https://github.com/anderpudding/desktop-village/releases/latest).
 2. Open it and move the app to your **Applications** folder.
 3. Open the app and follow the guide.
 
