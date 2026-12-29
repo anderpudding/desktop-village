@@ -223,10 +223,15 @@ open -e "$OUT/Tucktown-$DV_VERSION.md"
 
 ```sh
 .build/artifacts/sparkle/Sparkle/bin/generate_appcast --embed-release-notes --download-url-prefix "https://github.com/anderpudding/desktop-village/releases/download/v$DV_VERSION/" "$OUT"
-grep -E "sparkle:version|shortVersionString|edSignature|enclosure" "$OUT/appcast.xml"
+grep -E "sparkle:version|shortVersionString|edSignature|enclosure|bundleIdentifier" "$OUT/appcast.xml"
+.build/artifacts/sparkle/Sparkle/bin/sign_update --verify "$OUT/appcast.xml" && echo "목록 서명 정상"
 ```
 
-`edSignature`가 있고, 버전 두 개와 주소가 맞아야 한다. **공증 결과를 붙인 다음에** 만들어야 한다. DMG가 바뀌면 서명이 맞지 않게 되므로 다시 만든다.
+`edSignature`와 `dev.desktopvillage.app`이 있고, 버전 두 개와 주소가 맞고, 마지막 줄에 `목록 서명 정상`이 나와야 한다. 앱은 서명이 맞지 않거나 번들 ID가 없는 목록을 거절한다.
+
+**만든 뒤에는 `appcast.xml`을 손으로 고치지 않는다.** 한 글자만 바뀌어도 서명이 깨진다. 달라진 점을 고쳤다면 위 명령을 다시 실행한다.
+
+**공증 결과를 붙인 다음에** 만들어야 한다. DMG가 바뀌면 서명이 맞지 않게 되므로 다시 만든다.
 
 ### 2-7. GitHub에 올리기
 
@@ -272,11 +277,13 @@ env -u DV_FEED_URL -u DV_SPARKLE_KEY -u DV_VERSION -u DV_BUILD DV_SIGN_IDENTITY=
 
 ### 문제가 있는 버전을 냈다면
 
-초안으로 되돌리면 새로 받는 사람이 없어지고, 업데이트 목록도 바로 앞 버전으로 돌아간다.
+바로 앞 버전을 다시 "최신"으로 표시한다. 업데이트 목록과 내려받기 주소가 그 버전으로 돌아간다.
 
 ```sh
-gh release edit "v<문제 버전>" --draft
+gh release edit "v<바로 앞 버전>" --latest
 ```
+
+공개한 릴리스의 파일은 바꿔 올리지 않는다. 릴리스 변경 방지(immutable releases)를 켜면 바꿀 수도 없고, 릴리스를 지워도 같은 태그 이름을 다시 쓸 수 없다.
 
 이미 받은 사람은 앞 버전으로 돌아가지 않는다. 고친 다음 `DV_VERSION`과 `DV_BUILD`를 더 올려 새로 낸다.
 
@@ -399,7 +406,8 @@ codesign -d -r- build/Tucktown.app
 
 **업데이트 목록**
 - [ ] `staple`한 **뒤에** `generate_appcast`를 돌렸다
-- [ ] `appcast.xml`에 `edSignature`가 있고 버전과 주소가 맞다
+- [ ] `appcast.xml`에 `edSignature`와 번들 ID가 있고 버전과 주소가 맞다
+- [ ] `sign_update --verify`가 통과했고, 그 뒤로 `appcast.xml`을 고치지 않았다
 
 **공개**
 - [ ] 초안에 DMG와 `appcast.xml`이 **둘 다** 있다
