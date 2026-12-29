@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "name": "normal-page-integer-art-1920",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "normal-page-integer-art-1280",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "normal-page-integer-art-1000",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "integer-art-dictionary-regular",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "integer-art-dictionary-minimum",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "integer-art-ledger-regular",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "integer-art-ledger-minimum",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "all-opens-first-found",
+      "pass": true
+    },
+    {
+      "name": "new-opens-first-new",
+      "pass": true
+    },
+    {
+      "name": "mouse-selects",
+      "pass": true
+    },
+    {
+      "name": "down-follows-column",
+      "pass": true
+    },
+    {
+      "name": "up-returns-column",
+      "pass": true
+    },
+    {
+      "name": "new-persists-after-selection",
+      "pass": true
+    },
+    {
+      "name": "empty-accessibility-no-relic-identities",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "unknown-only-question-and-grade",
+      "pass": true,
+      "detail": "???\n???\n일반"
+    },
+    {
+      "name": "delay-button-disabled",
+      "pass": true
+    },
+    {
+      "name": "story-end-reachable",
+      "pass": true
+    },
+    {
+      "name": "browser-clean",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "exceptions": [],
+  "failedRequests": []
+}

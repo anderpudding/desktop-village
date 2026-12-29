@@ -1,0 +1,296 @@
+{
+  "round": 5,
+  "at": 1798524952,
+  "elapsedMin": 36.6,
+  "budgetMin": 45,
+  "pct": 81,
+  "phase": "capture",
+  "verdict": "CAPTURE NOW at 81 %: 80 % reached at min 36, finish by min 45",
+  "nextRoundAt": null,
+  "clock": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0",
+  "kind": "ui",
+  "kindFrom": "DECISIONS.md",
+  "open": [],
+  "shares": {},
+  "look": {
+    "rows": [
+      {
+        "id": "lone-px",
+        "ok": true,
+        "measure": "0.5 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "lone-px",
+        "state": "ok",
+        "measure": "0.5 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": "marked COMPLETE in the LOG",
+  "converged": null,
+  "change": 1.192,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "light",
+      "motion"
+    ],
+    "spent": [
+      "plain",
+      "states"
+    ],
+    "worked": {
+      "framing": 3,
+      "states": 4,
+      "plain": 3,
+      "focal": 1
+    },
+    "kept": true,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 15.995,
+      "text": "one flat region of 42.5 % of the frame",
+      "region": "box 796,104 912x1140 #ece5d6, the middle-right"
+    },
+    "framing": {
+      "gap": -1,
+      "text": "dead dark 8×8 blocks 0 %"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 0,
+      "p5": 49.8,
+      "p50": 92.3,
+      "p95": 92.3,
+      "edge": 13.93
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": null,
+  "planeHints": [],
+  "cover": null,
+  "palettes": null,
+  "rows": {
+    "repetition": {
+      "on": "final",
+      "cells": 0,
+      "share": 0,
+      "shapes": 9,
+      "rows": 0,
+      "ref": null,
+      "limit": 14,
+      "gap": -1,
+      "planes": [],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 2,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 3,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-left",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        }
+      ],
+      "items": [],
+      "ruled": []
+    },
+    "objects": {
+      "share": 0.8,
+      "ref": null,
+      "offsets": 1,
+      "copies": 2,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": []
+    },
+    "regions": null,
+    "layout": null,
+    "farBand": null,
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": true,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 1760,
+    "height": 1320
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @192,540",
+      "x": 192,
+      "y": 540,
+      "w": 96,
+      "h": 54,
+      "edges": 0.26157407407407407,
+      "lum": 0.7712020158974661,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @912,864",
+      "x": 912,
+      "y": 864,
+      "w": 96,
+      "h": 54,
+      "edges": 0.2505787037037037,
+      "lum": 0.7931299633059052,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now calm @144,0",
+      "x": 144,
+      "y": 0,
+      "w": 96,
+      "h": 54,
+      "edges": 0,
+      "lum": 0.9372549057006836,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now flat @796,104 912x1140",
+      "x": 1108,
+      "y": 620,
+      "w": 288,
+      "h": 108
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [],
+  "figures": [],
+  "lightStats": null,
+  "lightRange": null,
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 79.57125654304488,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": null
+    },
+    "palette": {
+      "now": 640,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 0,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 12.866606404958677,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 87.13339359504133,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.899628221988678,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.09322033822536469,
+      "anchor": null
+    }
+  },
+  "sheet": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/shots/rounds/r05/sheet.png",
+  "warnings": [],
+  "advice": [],
+  "notes": [],
+  "next": [
+    "CAPTURE the deliverables once now (formats.md §8–10; time it once: record.mjs … --dry-estimate). Then the checks (checks.md §1) and round.mjs --handover.",
+    "NOTES last: the line round.mjs --handover prints first, then what was made, the numbers, what falls short. Finish by min 45."
+  ]
+}

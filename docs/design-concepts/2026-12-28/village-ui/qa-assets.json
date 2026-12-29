@@ -1,0 +1,635 @@
+{
+  "files": [
+    {
+      "file": "cover-dark.png",
+      "size": [
+        32,
+        32
+      ],
+      "colors": 3,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "cover-light.png",
+      "size": [
+        32,
+        32
+      ],
+      "colors": 3,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "edge-dark.png",
+      "size": [
+        8,
+        4
+      ],
+      "colors": 3,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "edge-light.png",
+      "size": [
+        8,
+        4
+      ],
+      "colors": 3,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "fold-dark.png",
+      "size": [
+        16,
+        8
+      ],
+      "colors": 7,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "fold-light.png",
+      "size": [
+        16,
+        8
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "page-dark.png",
+      "size": [
+        32,
+        32
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "page-light.png",
+      "size": [
+        32,
+        32
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_ancient_scroll.png",
+      "size": [
+        11,
+        16
+      ],
+      "colors": 7,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_cassette_tape.png",
+      "size": [
+        11,
+        7
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_christmas_stocking.png",
+      "size": [
+        12,
+        20
+      ],
+      "colors": 11,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_dawn_dew.png",
+      "size": [
+        8,
+        12
+      ],
+      "colors": 7,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_dragons_hoard.png",
+      "size": [
+        13,
+        18
+      ],
+      "colors": 12,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_dust_bunny.png",
+      "size": [
+        9,
+        11
+      ],
+      "colors": 5,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_empty_box.png",
+      "size": [
+        11,
+        10
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_endless_manuscript.png",
+      "size": [
+        12,
+        19
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_expedition_supplies.png",
+      "size": [
+        12,
+        15
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_faded_album.png",
+      "size": [
+        12,
+        12
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_friday_13th_phantom.png",
+      "size": [
+        13,
+        23
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_giants_burden.png",
+      "size": [
+        12,
+        13
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_great_cleanup.png",
+      "size": [
+        11,
+        19
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_hoarders_wagon.png",
+      "size": [
+        12,
+        16
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_last_word_quill.png",
+      "size": [
+        8,
+        16
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_leap_day_star.png",
+      "size": [
+        13,
+        19
+      ],
+      "colors": 5,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_midnight_lantern.png",
+      "size": [
+        7,
+        12
+      ],
+      "colors": 7,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_monday_mug.png",
+      "size": [
+        10,
+        12
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_moonlit_festival.png",
+      "size": [
+        8,
+        16
+      ],
+      "colors": 7,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_new_year_bell.png",
+      "size": [
+        13,
+        24
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_paper_boat.png",
+      "size": [
+        11,
+        8
+      ],
+      "colors": 3,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_payday_coin.png",
+      "size": [
+        7,
+        10
+      ],
+      "colors": 3,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_polaroid_frame.png",
+      "size": [
+        8,
+        11
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_screenshot_shell.png",
+      "size": [
+        11,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_sunday_picnic.png",
+      "size": [
+        11,
+        11
+      ],
+      "colors": 5,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_time_capsule.png",
+      "size": [
+        12,
+        10
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_tiny_seed.png",
+      "size": [
+        7,
+        10
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_treasure_chest.png",
+      "size": [
+        12,
+        13
+      ],
+      "colors": 8,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_twin_mirror.png",
+      "size": [
+        11,
+        12
+      ],
+      "colors": 6,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "relic_untitled_pebble.png",
+      "size": [
+        9,
+        7
+      ],
+      "colors": 7,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "sign-art.png",
+      "size": [
+        9,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "sign-history.png",
+      "size": [
+        9,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "sign-music.png",
+      "size": [
+        9,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "sign-mystic.png",
+      "size": [
+        9,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "sign-tech.png",
+      "size": [
+        9,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "sign-trade.png",
+      "size": [
+        9,
+        10
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "state-pause-dark.png",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 1,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "state-pause-light.png",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 1,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "state-ready-dark.png",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 1,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "state-ready-light.png",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 1,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "state-warning-dark.png",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 2,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "state-warning-light.png",
+      "size": [
+        10,
+        10
+      ],
+      "colors": 2,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "village-hall.png",
+      "size": [
+        42,
+        33
+      ],
+      "colors": 14,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "wood-dark.png",
+      "size": [
+        32,
+        32
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    },
+    {
+      "file": "wood-light.png",
+      "size": [
+        32,
+        32
+      ],
+      "colors": 4,
+      "alpha": "binary",
+      "srgb": true
+    }
+  ],
+  "contrast": [
+    {
+      "theme": "light",
+      "role": "body",
+      "foreground": "#322d28",
+      "background": "#ece5d6",
+      "ratio": 10.86,
+      "minimum": 4.5
+    },
+    {
+      "theme": "light",
+      "role": "secondary",
+      "foreground": "#665747",
+      "background": "#ece5d6",
+      "ratio": 5.55,
+      "minimum": 4.5
+    },
+    {
+      "theme": "light",
+      "role": "focus and state icon",
+      "foreground": "#744124",
+      "background": "#ece5d6",
+      "ratio": 6.63,
+      "minimum": 3
+    },
+    {
+      "theme": "dark",
+      "role": "body",
+      "foreground": "#f0e5cc",
+      "background": "#302c28",
+      "ratio": 11.07,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "role": "secondary",
+      "foreground": "#cbbb9c",
+      "background": "#302c28",
+      "ratio": 7.34,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "role": "focus and state icon",
+      "foreground": "#f2c14e",
+      "background": "#302c28",
+      "ratio": 8.25,
+      "minimum": 3
+    },
+    {
+      "theme": "light",
+      "role": "selected small label",
+      "foreground": "#665747",
+      "background": "#e2d8c8",
+      "ratio": 4.93,
+      "minimum": 4.5
+    },
+    {
+      "theme": "light",
+      "role": "hover small label",
+      "foreground": "#665747",
+      "background": "#e1d6c6",
+      "ratio": 4.85,
+      "minimum": 4.5
+    },
+    {
+      "theme": "light",
+      "role": "press small label",
+      "foreground": "#665747",
+      "background": "#ded1c1",
+      "ratio": 4.64,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "role": "selected small label",
+      "foreground": "#cbbb9c",
+      "background": "#40382b",
+      "ratio": 6.12,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "role": "hover small label",
+      "foreground": "#cbbb9c",
+      "background": "#41392b",
+      "ratio": 6.03,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "role": "press small label",
+      "foreground": "#cbbb9c",
+      "background": "#473e2d",
+      "ratio": 5.58,
+      "minimum": 4.5
+    }
+  ],
+  "errors": [],
+  "deterministic": true,
+  "relic_source_hashes_unchanged": 30
+}

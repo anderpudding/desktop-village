@@ -1,0 +1,1177 @@
+{
+  "states": [
+    {
+      "name": "book-dictionary-partial-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-empty-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-all-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-unknown-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-story-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 518
+      }
+    },
+    {
+      "name": "book-dictionary-partial-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-empty-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-all-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-unknown-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-story-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 518
+      }
+    },
+    {
+      "name": "book-dictionary-partial-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-empty-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-all-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-unknown-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-story-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 621
+      }
+    },
+    {
+      "name": "book-dictionary-partial-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-empty-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-all-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-unknown-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 490
+      }
+    },
+    {
+      "name": "book-dictionary-story-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 379,
+        "scroll": 379
+      },
+      "entryScroll": {
+        "height": 490,
+        "scroll": 621
+      }
+    },
+    {
+      "name": "book-ledger-partial-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-empty-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-all-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-unknown-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-story-ko-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-partial-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-empty-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-all-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-unknown-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-story-ko-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-partial-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-empty-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-all-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-unknown-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-story-en-light",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-partial-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-empty-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-all-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 385
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-unknown-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "book-ledger-story-en-dark",
+      "width": 880,
+      "height": 660,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": {
+        "height": 385,
+        "scroll": 416
+      },
+      "entryScroll": {
+        "height": 496,
+        "scroll": 496
+      }
+    },
+    {
+      "name": "menu-normal-ko-light",
+      "width": 410,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-studying-ko-light",
+      "width": 410,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-paused-ko-light",
+      "width": 410,
+      "height": 426,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-normal-ko-dark",
+      "width": 410,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-studying-ko-dark",
+      "width": 410,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-paused-ko-dark",
+      "width": 410,
+      "height": 426,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-normal-en-light",
+      "width": 510,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-studying-en-light",
+      "width": 510,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-paused-en-light",
+      "width": 510,
+      "height": 426,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-normal-en-dark",
+      "width": 510,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-studying-en-dark",
+      "width": 510,
+      "height": 398,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "menu-paused-en-dark",
+      "width": 510,
+      "height": 426,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-asking-ko-light",
+      "width": 608,
+      "height": 705.984375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-updates-ko-light",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-allowed-ko-light",
+      "width": 608,
+      "height": 495.484375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-paused-ko-light",
+      "width": 608,
+      "height": 446.296875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-delay-ko-light",
+      "width": 608,
+      "height": 495.484375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-asking-ko-dark",
+      "width": 608,
+      "height": 705.984375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-updates-ko-dark",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-allowed-ko-dark",
+      "width": 608,
+      "height": 495.484375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-paused-ko-dark",
+      "width": 608,
+      "height": 446.296875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-delay-ko-dark",
+      "width": 608,
+      "height": 495.484375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-asking-en-light",
+      "width": 608,
+      "height": 724.171875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-updates-en-light",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-allowed-en-light",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-paused-en-light",
+      "width": 608,
+      "height": 482.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-delay-en-light",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-asking-en-dark",
+      "width": 608,
+      "height": 724.171875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-updates-en-dark",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-allowed-en-dark",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-paused-en-dark",
+      "width": 608,
+      "height": 482.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "guide-delay-en-dark",
+      "width": 608,
+      "height": 513.671875,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restorable-ko-light",
+      "width": 508,
+      "height": 363.28125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-byhand-ko-light",
+      "width": 508,
+      "height": 379.28125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restore-ko-light",
+      "width": 508,
+      "height": 294.859375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restorable-ko-dark",
+      "width": 508,
+      "height": 363.28125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-byhand-ko-dark",
+      "width": 508,
+      "height": 379.28125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restore-ko-dark",
+      "width": 508,
+      "height": 294.859375,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restorable-en-light",
+      "width": 508,
+      "height": 423.703125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-byhand-en-light",
+      "width": 508,
+      "height": 439.703125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restore-en-light",
+      "width": 508,
+      "height": 335.140625,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restorable-en-dark",
+      "width": 508,
+      "height": 423.703125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-byhand-en-dark",
+      "width": 508,
+      "height": 439.703125,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "wallpaper-restore-en-dark",
+      "width": 508,
+      "height": 335.140625,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-normal-ko-light",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-stopped-ko-light",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-paused-ko-light",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-normal-ko-dark",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-stopped-ko-dark",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-paused-ko-dark",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-normal-en-light",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-stopped-en-light",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-paused-en-light",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-normal-en-dark",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-stopped-en-dark",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    },
+    {
+      "name": "settings-paused-en-dark",
+      "width": 500,
+      "height": 700,
+      "images": [],
+      "horizontalOverflow": [],
+      "indexScroll": null,
+      "entryScroll": null
+    }
+  ],
+  "errors": [],
+  "keyboard": {
+    "before": "8",
+    "after": {
+      "active": "9",
+      "selected": "9"
+    }
+  },
+  "privacy": {
+    "unknown": {
+      "text": "???\n???\n일반",
+      "images": 0,
+      "label": "??? · 일반"
+    },
+    "empty": {
+      "images": 0,
+      "labels": [
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 일반",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 희귀",
+        "??? · 영웅",
+        "??? · 영웅",
+        "??? · 영웅",
+        "??? · 영웅",
+        "??? · 영웅",
+        "??? · 전설",
+        "??? · 전설"
+      ]
+    }
+  },
+  "offline": true,
+  "minimum": {
+    "w": 800,
+    "h": 600,
+    "entryScroll": 647,
+    "entryHeight": 430
+  },
+  "retina": {
+    "css": [
+      880,
+      660
+    ],
+    "deviceScaleFactor": 2
+  },
+  "browser": {
+    "console": [],
+    "exceptions": [],
+    "failed": []
+  }
+}

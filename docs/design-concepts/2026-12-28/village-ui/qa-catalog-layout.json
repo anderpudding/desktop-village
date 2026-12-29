@@ -1,0 +1,32 @@
+{
+  "states": 480,
+  "errors": [],
+  "longest": [],
+  "copy": [
+    {
+      "screen": "guide",
+      "lang": "ko",
+      "missing": []
+    },
+    {
+      "screen": "wallpaper",
+      "lang": "ko",
+      "missing": []
+    },
+    {
+      "screen": "guide",
+      "lang": "en",
+      "missing": []
+    },
+    {
+      "screen": "wallpaper",
+      "lang": "en",
+      "missing": []
+    }
+  ],
+  "browser": {
+    "console": [],
+    "exceptions": [],
+    "failed": []
+  }
+}
