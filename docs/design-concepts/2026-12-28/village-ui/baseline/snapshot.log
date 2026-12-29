@@ -1,0 +1,297 @@
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-allowed-en-light.png 560x481
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-updates-en-light.png 560x481
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restorable-en-light.png 460x364
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-byhand-en-light.png 460x368
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-en-light.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-stopped-en-light.png 480x1208
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restore-en-light.png 460x244
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-byhand-paused-en-light.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-paused-en-light.png 560x430
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-en-light.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-asking-en-light.png 560x647
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-all-en-light.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/menu-en-light.png 389x205
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/move-en-light.png 260x339
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/save-trouble-en-light.png 260x417
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-allowed-en-dark.png 560x481
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-updates-en-dark.png 560x481
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restorable-en-dark.png 460x364
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-byhand-en-dark.png 460x368
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-en-dark.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-stopped-en-dark.png 480x1208
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restore-en-dark.png 460x244
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-byhand-paused-en-dark.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-paused-en-dark.png 560x430
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-en-dark.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-asking-en-dark.png 560x647
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-all-en-dark.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/menu-en-dark.png 389x205
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/move-en-dark.png 260x339
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/save-trouble-en-dark.png 260x417
+menu block (342.0, 177.0)
+menu block (389.0, 177.0)
+menu block (393.0, 177.0)
+== fresh village (en)
+  Camp Lv 1
+    5 pts to the next stage
+    Art Research Lv 0, 0 pts, 1 pt to next Lv
+    History Research Lv 0, 0 pts, 1 pt to next Lv
+    Music Research Lv 0, 0 pts, 1 pt to next Lv
+    Tech Research Lv 0, 0 pts, 1 pt to next Lv
+    Trade Research Lv 0, 0 pts, 1 pt to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+  ----
+  Relic Book…
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+== mid-game, two relics found since the book was opened (en)
+  Village Lv 3
+    31.8 pts to the next stage
+    Art Research Lv 4, 74.6 pts, 75.4 pts to next Lv
+    History Research Lv 3, 31 pts, 39 pts to next Lv
+    Music Research Lv 2, 12.3 pts, 17.7 pts to next Lv
+    Tech Research Lv 0, 0.3 pts, 0.7 pts to next Lv
+    Trade Research Lv 0, 0 pts, 1 pt to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+  ----
+  Relic Book…  [2 new]
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+== observer mode (en)
+  Village Lv 3
+    31.8 pts to the next stage
+    Art Research Lv 4, 74.6 pts, 75.4 pts to next Lv
+    History Research Lv 3, 31 pts, 39 pts to next Lv
+    Music Research Lv 2, 12.3 pts, 17.7 pts to next Lv
+    Tech Research Lv 0, 0.3 pts, 0.7 pts to next Lv
+    Trade Research Lv 0, 0 pts, 1 pt to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+  Allow access and your village will grow
+  ----
+  Relic Book…
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+== paused (en)
+  Village Lv 3
+    31.8 pts to the next stage
+    Art Research Lv 4, 74.6 pts, 75.4 pts to next Lv
+    History Research Lv 3, 31 pts, 39 pts to next Lv
+    Music Research Lv 2, 12.3 pts, 17.7 pts to next Lv
+    Tech Research Lv 0, 0.3 pts, 0.7 pts to next Lv
+    Trade Research Lv 0, 0 pts, 1 pt to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+    Paused: files you throw away don't count
+  ----
+  Relic Book…
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+== expedition waiting (en)
+  Capital Lv 8
+    The expedition is finding its way
+    Art Research Lv 8, 1,200 pts, Top level
+    History Research Lv 0, 0 pts, 1 pt to next Lv
+    Music Research Lv 0, 0 pts, 1 pt to next Lv
+    Tech Research Lv 7, 700 pts, 200 pts to next Lv
+    Trade Research Lv 2, 12 pts, 18 pts to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+  ----
+  Relic Book…
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+== two studies under way (en)
+  Village Lv 3
+    31.8 pts to the next stage
+    Art Research Lv 4, 74.6 pts, Studying · about 46 min left
+    History Research Lv 3, 31 pts, 39 pts to next Lv
+    Music Research Lv 2, 12.3 pts, Studying · about 10 min left
+    Tech Research Lv 0, 0.3 pts, 0.7 pts to next Lv
+    Trade Research Lv 0, 0 pts, 1 pt to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+  ----
+  Relic Book…
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+== a new version found (en)
+  Village Lv 3
+    31.8 pts to the next stage
+    Art Research Lv 4, 74.6 pts, 75.4 pts to next Lv
+    History Research Lv 3, 31 pts, 39 pts to next Lv
+    Music Research Lv 2, 12.3 pts, 17.7 pts to next Lv
+    Tech Research Lv 0, 0.3 pts, 0.7 pts to next Lv
+    Trade Research Lv 0, 0 pts, 1 pt to next Lv
+    Mystic Research Lv 0, 0 pts, 1 pt to next Lv
+  Get Version 1.2.0…
+  ----
+  Relic Book…
+  Settings…  (Command-,)
+  Check for Updates…  - disabled
+  ----
+  Quit  (Command-Q)
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-allowed-ko-light.png 560x417
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-updates-ko-light.png 560x433
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restorable-ko-light.png 460x317
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-byhand-ko-light.png 460x320
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-ko-light.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-stopped-ko-light.png 480x1208
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restore-ko-light.png 460x244
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-byhand-paused-ko-light.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-paused-ko-light.png 560x382
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-ko-light.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-asking-ko-light.png 560x586
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-all-ko-light.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/menu-ko-light.png 314x205
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/move-ko-light.png 260x289
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/save-trouble-ko-light.png 260x369
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-allowed-ko-dark.png 560x417
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-updates-ko-dark.png 560x433
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restorable-ko-dark.png 460x317
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-byhand-ko-dark.png 460x320
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-ko-dark.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-stopped-ko-dark.png 480x1208
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/wallpaper-restore-ko-dark.png 460x244
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/settings-byhand-paused-ko-dark.png 480x1148
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-paused-ko-dark.png 560x382
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-ko-dark.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/guide-asking-ko-dark.png 560x586
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/relics-all-ko-dark.png 860x1928
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/menu-ko-dark.png 314x205
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/move-ko-dark.png 260x289
+wrote /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/baseline/save-trouble-ko-dark.png 260x369
+menu block (274.0, 177.0)
+menu block (314.0, 177.0)
+menu block (319.0, 177.0)
+== fresh village (ko)
+  야영지 Lv 1
+    다음 단계까지 5점
+    미술 연구 Lv 0, 0점, 다음 Lv까지 1점
+    역사 연구 Lv 0, 0점, 다음 Lv까지 1점
+    음악 연구 Lv 0, 0점, 다음 Lv까지 1점
+    기술 연구 Lv 0, 0점, 다음 Lv까지 1점
+    교역 연구 Lv 0, 0점, 다음 Lv까지 1점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+  ----
+  유물 도감…
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+== mid-game, two relics found since the book was opened (ko)
+  마을 Lv 3
+    다음 단계까지 31.8점
+    미술 연구 Lv 4, 74.6점, 다음 Lv까지 75.4점
+    역사 연구 Lv 3, 31점, 다음 Lv까지 39점
+    음악 연구 Lv 2, 12.3점, 다음 Lv까지 17.7점
+    기술 연구 Lv 0, 0.3점, 다음 Lv까지 0.7점
+    교역 연구 Lv 0, 0점, 다음 Lv까지 1점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+  ----
+  유물 도감…  [새 유물 2개]
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+== observer mode (ko)
+  마을 Lv 3
+    다음 단계까지 31.8점
+    미술 연구 Lv 4, 74.6점, 다음 Lv까지 75.4점
+    역사 연구 Lv 3, 31점, 다음 Lv까지 39점
+    음악 연구 Lv 2, 12.3점, 다음 Lv까지 17.7점
+    기술 연구 Lv 0, 0.3점, 다음 Lv까지 0.7점
+    교역 연구 Lv 0, 0점, 다음 Lv까지 1점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+  권한을 켜면 마을이 자라요
+  ----
+  유물 도감…
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+== paused (ko)
+  마을 Lv 3
+    다음 단계까지 31.8점
+    미술 연구 Lv 4, 74.6점, 다음 Lv까지 75.4점
+    역사 연구 Lv 3, 31점, 다음 Lv까지 39점
+    음악 연구 Lv 2, 12.3점, 다음 Lv까지 17.7점
+    기술 연구 Lv 0, 0.3점, 다음 Lv까지 0.7점
+    교역 연구 Lv 0, 0점, 다음 Lv까지 1점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+    일시정지 중이라 버린 파일을 세지 않아요
+  ----
+  유물 도감…
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+== expedition waiting (ko)
+  수도 Lv 8
+    원정대가 길을 찾는 중
+    미술 연구 Lv 8, 1,200점, 최고 단계
+    역사 연구 Lv 0, 0점, 다음 Lv까지 1점
+    음악 연구 Lv 0, 0점, 다음 Lv까지 1점
+    기술 연구 Lv 7, 700점, 다음 Lv까지 200점
+    교역 연구 Lv 2, 12점, 다음 Lv까지 18점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+  ----
+  유물 도감…
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+== two studies under way (ko)
+  마을 Lv 3
+    다음 단계까지 31.8점
+    미술 연구 Lv 4, 74.6점, 연구 중 · 약 46분 남음
+    역사 연구 Lv 3, 31점, 다음 Lv까지 39점
+    음악 연구 Lv 2, 12.3점, 연구 중 · 약 10분 남음
+    기술 연구 Lv 0, 0.3점, 다음 Lv까지 0.7점
+    교역 연구 Lv 0, 0점, 다음 Lv까지 1점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+  ----
+  유물 도감…
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+== a new version found (ko)
+  마을 Lv 3
+    다음 단계까지 31.8점
+    미술 연구 Lv 4, 74.6점, 다음 Lv까지 75.4점
+    역사 연구 Lv 3, 31점, 다음 Lv까지 39점
+    음악 연구 Lv 2, 12.3점, 다음 Lv까지 17.7점
+    기술 연구 Lv 0, 0.3점, 다음 Lv까지 0.7점
+    교역 연구 Lv 0, 0점, 다음 Lv까지 1점
+    신비 연구 Lv 0, 0점, 다음 Lv까지 1점
+  새 버전 1.2.0 받기…
+  ----
+  유물 도감…
+  설정…  (Command-,)
+  업데이트 확인…  - disabled
+  ----
+  종료  (Command-Q)
+guide closed by button, start at login true: (false, false) -> (true, true), again -> false
+  wallpaper question closed: asks true -> false, matches false
+guide closed by button, start at login false: (false, true) -> (true, false), again -> true
+  wallpaper question closed: asks true -> false, matches false
+guide closed by Esc, start at login true: (false, false) -> (true, false), again -> false
+  wallpaper question closed: asks true -> false, matches false
+guide closed by Esc, start at login false: (false, true) -> (true, true), again -> true
+  wallpaper question closed: asks true -> false, matches false
+guide window, allowed false: height 586.0, top at 1204.0
+guide window, allowed true: height 417.0, top at 1204.0
+guide window, allowed false: height 586.0, top at 1204.0
+saved settings as set: true, guide shown: true, screens: ["HERE": VillageCore.ScreenContent.off, "GONE": VillageCore.ScreenContent.skyOnly]
+first click, app active false: login false -> true
+wallpaper question, guarded false: 2 buttons clicked, 2 answers, 0 blocked
+wallpaper question, guarded true: 2 buttons clicked, 0 answers, 2 blocked

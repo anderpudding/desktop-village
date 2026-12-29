@@ -1,0 +1,248 @@
+{
+  "source_head": "6d5c26bff9c931188d0222bb510157e33ee71403",
+  "source_changed": false,
+  "mode": "DV_UI_SNAPSHOT with isolated temporary DV_DATA_DIR",
+  "files": {
+    "guide-allowed-en-dark.png": [
+      560,
+      481
+    ],
+    "guide-allowed-en-light.png": [
+      560,
+      481
+    ],
+    "guide-allowed-ko-dark.png": [
+      560,
+      417
+    ],
+    "guide-allowed-ko-light.png": [
+      560,
+      417
+    ],
+    "guide-asking-en-dark.png": [
+      560,
+      647
+    ],
+    "guide-asking-en-light.png": [
+      560,
+      647
+    ],
+    "guide-asking-ko-dark.png": [
+      560,
+      586
+    ],
+    "guide-asking-ko-light.png": [
+      560,
+      586
+    ],
+    "guide-paused-en-dark.png": [
+      560,
+      430
+    ],
+    "guide-paused-en-light.png": [
+      560,
+      430
+    ],
+    "guide-paused-ko-dark.png": [
+      560,
+      382
+    ],
+    "guide-paused-ko-light.png": [
+      560,
+      382
+    ],
+    "guide-updates-en-dark.png": [
+      560,
+      481
+    ],
+    "guide-updates-en-light.png": [
+      560,
+      481
+    ],
+    "guide-updates-ko-dark.png": [
+      560,
+      433
+    ],
+    "guide-updates-ko-light.png": [
+      560,
+      433
+    ],
+    "menu-en-dark.png": [
+      389,
+      205
+    ],
+    "menu-en-light.png": [
+      389,
+      205
+    ],
+    "menu-ko-dark.png": [
+      314,
+      205
+    ],
+    "menu-ko-light.png": [
+      314,
+      205
+    ],
+    "move-en-dark.png": [
+      260,
+      339
+    ],
+    "move-en-light.png": [
+      260,
+      339
+    ],
+    "move-ko-dark.png": [
+      260,
+      289
+    ],
+    "move-ko-light.png": [
+      260,
+      289
+    ],
+    "relics-all-en-dark.png": [
+      860,
+      1928
+    ],
+    "relics-all-en-light.png": [
+      860,
+      1928
+    ],
+    "relics-all-ko-dark.png": [
+      860,
+      1928
+    ],
+    "relics-all-ko-light.png": [
+      860,
+      1928
+    ],
+    "relics-en-dark.png": [
+      860,
+      1928
+    ],
+    "relics-en-light.png": [
+      860,
+      1928
+    ],
+    "relics-ko-dark.png": [
+      860,
+      1928
+    ],
+    "relics-ko-light.png": [
+      860,
+      1928
+    ],
+    "save-trouble-en-dark.png": [
+      260,
+      417
+    ],
+    "save-trouble-en-light.png": [
+      260,
+      417
+    ],
+    "save-trouble-ko-dark.png": [
+      260,
+      369
+    ],
+    "save-trouble-ko-light.png": [
+      260,
+      369
+    ],
+    "settings-byhand-paused-en-dark.png": [
+      480,
+      1148
+    ],
+    "settings-byhand-paused-en-light.png": [
+      480,
+      1148
+    ],
+    "settings-byhand-paused-ko-dark.png": [
+      480,
+      1148
+    ],
+    "settings-byhand-paused-ko-light.png": [
+      480,
+      1148
+    ],
+    "settings-en-dark.png": [
+      480,
+      1148
+    ],
+    "settings-en-light.png": [
+      480,
+      1148
+    ],
+    "settings-ko-dark.png": [
+      480,
+      1148
+    ],
+    "settings-ko-light.png": [
+      480,
+      1148
+    ],
+    "settings-stopped-en-dark.png": [
+      480,
+      1208
+    ],
+    "settings-stopped-en-light.png": [
+      480,
+      1208
+    ],
+    "settings-stopped-ko-dark.png": [
+      480,
+      1208
+    ],
+    "settings-stopped-ko-light.png": [
+      480,
+      1208
+    ],
+    "wallpaper-byhand-en-dark.png": [
+      460,
+      368
+    ],
+    "wallpaper-byhand-en-light.png": [
+      460,
+      368
+    ],
+    "wallpaper-byhand-ko-dark.png": [
+      460,
+      320
+    ],
+    "wallpaper-byhand-ko-light.png": [
+      460,
+      320
+    ],
+    "wallpaper-restorable-en-dark.png": [
+      460,
+      364
+    ],
+    "wallpaper-restorable-en-light.png": [
+      460,
+      364
+    ],
+    "wallpaper-restorable-ko-dark.png": [
+      460,
+      317
+    ],
+    "wallpaper-restorable-ko-light.png": [
+      460,
+      317
+    ],
+    "wallpaper-restore-en-dark.png": [
+      460,
+      244
+    ],
+    "wallpaper-restore-en-light.png": [
+      460,
+      244
+    ],
+    "wallpaper-restore-ko-dark.png": [
+      460,
+      244
+    ],
+    "wallpaper-restore-ko-light.png": [
+      460,
+      244
+    ]
+  },
+  "count": 60
+}
