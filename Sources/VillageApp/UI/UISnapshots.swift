@@ -281,10 +281,12 @@ enum UISnapshots {
         game.pretend(watching: watching)
         let windows = AppWindows(game: game, login: LoginItem(live: false), wallpaper: wallpaper(game), art: AtlasArt(), updater: noUpdates)
         if newRelics > 0 { windows.pretend(newRelics: Set(state.foundRelics.prefix(newRelics))) }
-        print("== \(title) (\(L10n.language))")
-        for item in StatusMenu(game: game, windows: windows, updater: updater ?? noUpdates).menu.items {
+        let menu = StatusMenu(game: game, windows: windows, updater: updater ?? noUpdates)
+        let block = menu.menu.items[0]
+        print("== \(title) (\(L10n.language)): menu \(menu.menu.size.width) wide, its block \(block.view?.frame.width ?? 0)")
+        for item in menu.menu.items {
             guard !item.isSeparatorItem else { print("  ----"); continue }
-            let text = item.title.split(separator: "\n").joined(separator: "\n    ")
+            let text = (item.view == nil ? item.title : item.accessibilityLabel() ?? "").split(separator: "\n").joined(separator: "\n    ")
             let badge = item.badge?.stringValue.map { "  [\($0)]" } ?? ""
             let key = item.keyEquivalent.isEmpty ? "" : "  (Command-\(item.keyEquivalent.uppercased()))"
             print("  \(text)\(badge)\(key)\(item.isEnabled ? "" : "  - disabled")")

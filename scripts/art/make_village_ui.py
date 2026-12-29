@@ -65,7 +65,7 @@ def frame_color(kind, x, y, paper, edge, cover, light, dark):
             return light
         return dark if x > 29 or y > 29 else cover
     # wood, with a stitched line along the rows
-    if y in (5, 8, 24) and x % 8 in (4, 5, 6):
+    if y in (5, 8, 24) and x % 8 in (4, 5, 6) and x < 28:   # not across the right edge
         return light
     d = min(x, y, 31 - x, 31 - y)
     if d < 2:

@@ -94,8 +94,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             + status.research.map { "\($0.name) \($0.level), \($0.points), \($0.next)" }
             + [note].compactMap { $0 }
         let item = NSMenuItem()
-        item.title = lines.joined(separator: "\n")
-        item.setAccessibilityLabel(item.title)
+        // Not as the title: the menu would be as wide as that, although nobody sees it.
+        item.title = ""
+        item.setAccessibilityLabel(lines.joined(separator: "\n"))
         let view = NSHostingView(rootView: StatusBlock(status: status, note: note))
         view.frame.size = view.fittingSize
         item.view = view
