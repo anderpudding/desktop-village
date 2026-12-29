@@ -46,6 +46,8 @@
 
 [중심 회관 개편](design-concepts/2026-12-12/cozy-civic-heart/preview.html)은 연구동과 재료를 공유하면서 넓은 아치 현관·작은 시계 지붕·양쪽 공동실로 중심축을 만든다. pixel-art-sprites의 단계별 실루엣·팔레트·정수 격자와 pixelcore의 형태·재질·빛 관점을 적용한다. 8단계의 실제 폭·높이·면적 성장과 연구동보다 큰 규격, 낮·밤에서의 중심성과 기존 마을 구도를 확인한다. 이번 개편에서 연구동과 주택 PNG는 변경하지 않았다.
 
+[창과 메뉴 개편](design-concepts/2026-12-28/village-ui/preview.html)은 도감을 펼친 책으로, 메뉴·안내·설정을 종이와 나무로 바꾼다. pixelcore로 재질과 빛을 정하고, 앱 그림은 pixel-art-sprites의 정수 격자와 제한된 팔레트로 따로 만들었다. 규격은 [art-format.md](art-format.md#창과-메뉴의-그림)에 있다.
+
 ## 설치와 검증
 
 - 원본: [xikhar/pixelcore](https://github.com/xikhar/pixelcore), 스킬 `skills/pixelcore`, 버전 `0.2.0`.

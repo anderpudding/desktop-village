@@ -12,6 +12,9 @@ Tucktown의 코드는 [MIT 라이선스](LICENSE)로 자유롭게 쓸 수 있지
 - 그림을 만드는 파일: `scripts/art/`, `Sources/VillageApp/Art/ResidentArt.swift`, `Sources/VillageApp/Art/Placeholder*.swift`, `Sources/VillageApp/Scene/SkyClouds.swift`, `Sources/VillageApp/Scene/WoodlandGroves.swift`
 - 앱과 위의 파일들이 만들어 내는 마을, 건물, 주민, 유물, 하늘 그림
 
+**그림에 들어가지 않는 것**
+- `Resources/Fonts/NeoDunggeunmo/`의 Neo둥근모 글꼴. Eunbin Jeong(Dalgona.)의 작품이고 [SIL Open Font License 1.1](Resources/Fonts/NeoDunggeunmo/LICENSE.txt)을 따라요.
+
 **해도 되는 것**
 - 앱을 내려받거나 직접 빌드해서 쓰기
 - 앱을 찍은 스크린샷과 영상을 올리기
@@ -37,6 +40,9 @@ The code of Tucktown is free to use under the [MIT License](LICENSE). **The art 
 - `docs/images/` and `docs/design-concepts/`
 - the files that make the pictures: `scripts/art/`, `Sources/VillageApp/Art/ResidentArt.swift`, `Sources/VillageApp/Art/Placeholder*.swift`, `Sources/VillageApp/Scene/SkyClouds.swift` and `Sources/VillageApp/Scene/WoodlandGroves.swift`
 - the pictures of the village, buildings, villagers, relics and sky that the app and these files produce
+
+**What does not count**
+- the Neo둥근모 (NeoDunggeunmo) font in `Resources/Fonts/NeoDunggeunmo/`. It is the work of Eunbin Jeong (Dalgona.), under the [SIL Open Font License 1.1](Resources/Fonts/NeoDunggeunmo/LICENSE.txt).
 
 **You may**
 - download the app, or build it yourself, and use it

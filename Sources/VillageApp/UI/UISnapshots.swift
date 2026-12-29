@@ -26,6 +26,7 @@ enum UISnapshots {
         checkGuideSize()
         checkSaving()
         checkFirstClick()
+        checkBook()
     }
 
     private static func writeWindows(to prefix: String) {
@@ -68,18 +69,18 @@ enum UISnapshots {
                     unasked.pretend(notRestorable: displays)
                     save(off, appearance, "\(prefix)settings-byhand-paused-\(suffix)", height: 1120)
                     save(others.make(.guide), appearance, "\(prefix)guide-paused-\(suffix)")
-                    save(windows.make(.relicBook), appearance, "\(prefix)relics-\(suffix)", height: 1900)
+                    save(windows.make(.relicBook), appearance, "\(prefix)relics-\(suffix)")
                 }
             }
             let everything = makeWindows(game(points: [:], relics: Set(RelicCatalog.all.map(\.id))), watching: true).0
-            save(everything.make(.relicBook), appearance, "\(prefix)relics-all-\(suffix)", height: 1900)
-            let block = NSHostingView(rootView: StatusBlock(status: VillageStatus(midGame), note: nil))
-            let window = NSWindow(contentRect: NSRect(origin: .zero, size: block.fittingSize), styleMask: .titled,
-                                  backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            block.frame.size = block.fittingSize
-            window.contentView!.addSubview(block)
-            save(window, appearance, "\(prefix)menu-\(suffix)")
+            save(everything.make(.relicBook), appearance, "\(prefix)relics-all-\(suffix)")
+            save(makeWindows(.fresh(), watching: true).0.make(.relicBook), appearance, "\(prefix)relics-none-\(suffix)")
+            writeBooks(to: prefix, appearance, suffix)
+            for (name, state, note) in [("menu", midGame, nil), ("menu-studying", studying, nil),
+                                        ("menu-paused", midGame, L10n.t(.pausedNote))] as [(String, GameState, String?)] {
+                let block = NSHostingView(rootView: StatusBlock(status: VillageStatus(state), note: note))
+                save(bare(block, size: block.fittingSize), appearance, "\(prefix)\(name)-\(suffix)")
+            }
             let move = AppDelegate.makeMoveAlert()
             move.layout()
             save(move.window, appearance, "\(prefix)move-\(suffix)")
@@ -89,6 +90,29 @@ enum UISnapshots {
             saveAlert.layout()
             save(saveAlert.window, appearance, "\(prefix)save-trouble-\(suffix)")
         }
+    }
+
+    /// The book at its smallest, with a relic that has not been found, and a page with a text as long as a story.
+    private static func writeBooks(to prefix: String, _ appearance: NSAppearance?, _ suffix: String) {
+        let game = GameController(store: nil, state: midGame, settings: AppSettings())
+        let unknown = RelicBookView(game: game, art: AtlasArt(), seen: midGame.foundRelics, selection: RelicIndex.relics.count - 1)
+        save(bare(NSHostingView(rootView: unknown), size: NSSize(width: 800, height: 570)), appearance,
+             "\(prefix)relics-unknown-smallest-\(suffix)")
+        let relic = RelicCatalog.relic(id: "friday_13th_phantom")!
+        let long = Relic(id: relic.id, grade: relic.grade, chance: 0, nameKo: relic.nameKo, nameEn: relic.nameEn,
+                         descKo: Array(repeating: relic.descKo, count: 5).joined(separator: " "),
+                         descEn: Array(repeating: relic.descEn, count: 5).joined(separator: " "), condition: { _ in false })
+        let sprite = AtlasArt().image(for: .relic(id: relic.id), landmark: LandmarkAppearance(stage: 1, base: nil, accents: []))
+        let page = RelicPage(entry: RelicEntry(long, found: [long.id], seen: []), sprite: sprite, number: 30).villageFrame("page")
+        save(bare(NSHostingView(rootView: page), size: NSSize(width: 480, height: 578)), appearance, "\(prefix)relics-long-\(suffix)")
+    }
+
+    private static func bare(_ view: NSView, size: NSSize) -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        view.frame.size = size
+        window.contentView!.addSubview(view)
+        return window
     }
 
     private static func dumpMenus() {
@@ -132,6 +156,52 @@ enum UISnapshots {
             for button in all { click(button, in: window) }
             print("wallpaper question, guarded \(guarded): \(all.count) buttons clicked, \(answers) answers, \(forward) blocked")
         }
+    }
+
+    /// Arrow keys and clicks turn to another relic.
+    private static func checkBook() {
+        let game = GameController(store: nil, state: midGame, settings: AppSettings())
+        let book = RelicBookView(game: game, art: AtlasArt(), seen: midGame.foundRelics.subtracting(["monday_mug", "new_year_bell"]))
+        let window = bare(NSView(), size: NSSize(width: 880, height: 630))
+        window.contentView = FirstMouseView(rootView: book)
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true   // the user's own
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        func page() -> Data? {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+            guard let view = window.contentView else { return nil }
+            let right = NSRect(x: 400, y: 0, width: 440, height: view.bounds.height)
+            guard let image = view.bitmapImageRepForCachingDisplay(in: right) else { return nil }
+            view.cacheDisplay(in: right, to: image)
+            return image.tiffRepresentation
+        }
+        func press(_ code: UInt16, _ character: Int) {
+            let text = String(UnicodeScalar(character)!)
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                window.sendEvent(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [.function, .numericPad], timestamp: 0,
+                                                  windowNumber: window.windowNumber, context: nil, characters: text,
+                                                  charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)!)
+            }
+        }
+        let first = page()
+        press(125, NSDownArrowFunctionKey)
+        let second = page()
+        press(126, NSUpArrowFunctionKey)
+        let back = page()
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {   // on the box, the first relic
+            window.sendEvent(NSEvent.mouseEvent(with: type, location: NSPoint(x: 72, y: window.contentView!.bounds.height - 188),
+                                                modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+        }
+        let clicked = page()
+        print("relic book: down turns the page \(first != second), up turns it back \(first == back), a click turns it \(clicked != back)")
+    }
+
+    /// Takes clicks although the app is not in front.
+    private final class FirstMouseView<Content: View>: NSHostingView<Content> {
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
 
     private final class ProbeWindow: QuestionWindow {
