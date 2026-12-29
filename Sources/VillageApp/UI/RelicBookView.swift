@@ -39,6 +39,7 @@ struct RelicEntry {
     let grade: RelicGrade
     let name: String
     let description: String?
+    let story: String?
     /// For VoiceOver.
     let label: String
     let isFound: Bool, isNew: Bool
@@ -49,6 +50,7 @@ struct RelicEntry {
         isNew = isFound && !seen.contains(relic.id)
         name = isFound ? relic.localizedName : L10n.t(.relicUnknown)
         description = isFound ? relic.localizedDescription : nil
+        story = isFound ? relic.localizedStory : nil
         label = [isFound ? relic.localizedName : L10n.t(.relicNotFoundYet), relic.grade.localizedName,
                  isNew ? L10n.t(.relicNew) : nil].compactMap { $0 }.joined(separator: ", ")
     }
@@ -89,7 +91,7 @@ struct RelicBookView: View {
             }
         }
         .villageWindow("cover")
-        .frame(minWidth: 800, maxWidth: .infinity, minHeight: 570, maxHeight: .infinity)
+        .frame(minWidth: 800, maxWidth: .infinity, minHeight: 620, maxHeight: .infinity)
         .defaultFocus($indexFocused, true)
     }
 
@@ -251,7 +253,7 @@ private struct RelicSlot: View {
     }
 }
 
-/// The right page. Longer texts scroll, so there is room for the relics' stories.
+/// The right page: what the relic is and the story of it. What does not fit scrolls.
 struct RelicPage: View {
     @Environment(\.village) private var village
     let entry: RelicEntry
@@ -284,13 +286,19 @@ struct RelicPage: View {
                     GradeStamp(grade: entry.grade)
                     if let description = entry.description {
                         VillageRule(height: 2).padding(.vertical, 20)
-                        Text(description).font(.system(size: 15)).lineSpacing(8)
+                        Text(description).font(.system(size: 15, weight: .medium)).lineSpacing(6)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let story = entry.story {
+                        Text(story).font(.system(size: 14)).lineSpacing(7)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 12)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .id(number)   // every page opens at its top
             PageFoot(left: "TUCKTOWN", right: String(format: "%02d", number + 1))
         }
         .foregroundStyle(village.ink)

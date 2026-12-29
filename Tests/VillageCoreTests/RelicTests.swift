@@ -208,4 +208,18 @@ private struct AlwaysZero: RandomNumberGenerator {
         let single = DeletionBatch(items: [empty], startedAt: wed)
         #expect(RelicRoller.roll(batch: single, alreadyFound: [], calendar: seoul(), rng: &one) == nil)
     }
+
+    @Test func everyRelicHasAStory() throws {
+        #expect(Set(RelicStories.all.keys) == Set(RelicCatalog.all.map(\.id)))
+        for relic in RelicCatalog.all {
+            let ko = try #require(relic.story(in: .ko)), en = try #require(relic.story(in: .en))
+            #expect(ko.hasSuffix("요.") && !ko.contains("니다"), "\(ko)")
+            #expect(!ko.contains("  ") && !en.contains("  "))
+            #expect(!en.contains { ("가"..."힣").contains($0) })
+            // No story gives away another relic.
+            for other in RelicCatalog.all where other.id != relic.id {
+                #expect(!ko.contains(other.nameKo) && !en.contains(other.nameEn), "\(relic.id) names \(other.id)")
+            }
+        }
+    }
 }

@@ -44,11 +44,12 @@ import VillageResources
     func anUnfoundRelicTellsOnlyItsGrade(id: String) throws {
         let relic = try #require(RelicCatalog.relic(id: id))
         let hidden = RelicEntry(relic, found: [], seen: [id])
-        #expect(!hidden.isFound && !hidden.isNew && hidden.description == nil)
+        #expect(!hidden.isFound && !hidden.isNew && hidden.description == nil && hidden.story == nil)
         #expect(hidden.name == L10n.t(.relicUnknown))
         #expect(hidden.label == "\(L10n.t(.relicNotFoundYet)), \(relic.grade.localizedName)")
         let found = RelicEntry(relic, found: [id], seen: [])
         #expect(found.isNew && found.name == relic.localizedName && found.description == relic.localizedDescription)
+        #expect(found.story != nil && found.story == relic.localizedStory)
         #expect(!RelicEntry(relic, found: [id], seen: [id]).isNew)
     }
 }
