@@ -96,8 +96,16 @@ enum UISnapshots {
     private static func writeBooks(to prefix: String, _ appearance: NSAppearance?, _ suffix: String) {
         let game = GameController(store: nil, state: midGame, settings: AppSettings())
         let unknown = RelicBookView(game: game, art: AtlasArt(), seen: midGame.foundRelics, selection: RelicIndex.relics.count - 1)
-        save(bare(NSHostingView(rootView: unknown), size: NSSize(width: 800, height: 570)), appearance,
+        save(bare(NSHostingView(rootView: unknown), size: NSSize(width: 800, height: 620)), appearance,
              "\(prefix)relics-unknown-smallest-\(suffix)")
+        let all = GameController(store: nil, state: Self.game(points: [:], relics: Set(RelicCatalog.all.map(\.id))), settings: AppSettings())
+        for id in ["friday_13th_phantom", "dragons_hoard"] {
+            let index = RelicIndex.relics.firstIndex { $0.id == id } ?? 0
+            for (name, size) in [("story", NSSize(width: 900, height: 660)), ("story-smallest", NSSize(width: 800, height: 620))] {
+                let book = RelicBookView(game: all, art: AtlasArt(), seen: all.state.foundRelics, selection: index)
+                save(bare(NSHostingView(rootView: book), size: size), appearance, "\(prefix)relics-\(name)-\(id)-\(suffix)")
+            }
+        }
         let relic = RelicCatalog.relic(id: "friday_13th_phantom")!
         let long = Relic(id: relic.id, grade: relic.grade, chance: 0, nameKo: relic.nameKo, nameEn: relic.nameEn,
                          descKo: Array(repeating: relic.descKo, count: 5).joined(separator: " "),
@@ -162,7 +170,7 @@ enum UISnapshots {
     private static func checkBook() {
         let game = GameController(store: nil, state: midGame, settings: AppSettings())
         let book = RelicBookView(game: game, art: AtlasArt(), seen: midGame.foundRelics.subtracting(["monday_mug", "new_year_bell"]))
-        let window = bare(NSView(), size: NSSize(width: 880, height: 630))
+        let window = bare(NSView(), size: NSSize(width: 900, height: 660))
         window.contentView = FirstMouseView(rootView: book)
         window.alphaValue = 0
         window.ignoresMouseEvents = true   // the user's own
