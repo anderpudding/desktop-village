@@ -94,8 +94,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             + status.research.map { "\($0.name) \($0.level), \($0.points), \($0.next)" }
             + [note].compactMap { $0 }
         let item = NSMenuItem()
-        item.title = lines.joined(separator: "\n")
-        item.setAccessibilityLabel(item.title)
+        // Not as the title: the menu would be as wide as that, although nobody sees it.
+        item.title = ""
+        item.setAccessibilityLabel(lines.joined(separator: "\n"))
         let view = NSHostingView(rootView: StatusBlock(status: status, note: note))
         view.frame.size = view.fittingSize
         item.view = view
@@ -107,53 +108,51 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func openSettings() { windows.show(.settings) }
 }
 
+/// The village's ledger, in a wooden frame.
 struct StatusBlock: View {
+    @Environment(\.village) private var village
     let status: VillageStatus
     let note: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+        WholePixels { content }
+            .fixedSize()
+            .accessibilityElement(children: .combine)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(status.stage).font(.headline)
-                    Text(status.level).foregroundStyle(.secondary)
+                    Text(status.stage).font(VillageFont.heading)
+                    Text(status.level).font(VillageFont.heading).foregroundStyle(village.muted)
                 }
-                Text(status.next).foregroundStyle(.secondary)
+                Text(status.next).foregroundStyle(village.muted)
             }
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
                 ForEach(status.research, id: \.category) { research in
                     GridRow {
-                        HStack(spacing: 6) {
-                            Image(systemName: research.category.symbol).frame(width: 18)
+                        HStack(spacing: 8) {
+                            UIPicture(name: "ui/sign-\(research.category.rawValue)").frame(width: 18, height: 20)
                             Text(research.name)
                         }
                         .fixedSize()   // the grid can make this column a little too narrow
                         Text(research.level)
                         Text(research.points).gridColumnAlignment(.trailing)
-                        Text(research.next).foregroundStyle(.secondary)
+                        Text(research.next).foregroundStyle(village.muted)
                     }
                 }
             }
-            if let note { Text(note).foregroundStyle(.secondary) }
+            if let note { Text(note).foregroundStyle(village.muted) }
         }
         .font(.system(size: 13).monospacedDigit())
         .lineLimit(1)   // or a row can come out two lines tall
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
+        .foregroundStyle(village.ink)
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background(village.paper)
+        .padding(16)
         .fixedSize()
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private extension Category {
-    var symbol: String {
-        switch self {
-        case .art: "paintpalette"
-        case .history: "scroll"
-        case .music: "music.note"
-        case .tech: "gearshape"
-        case .trade: "shippingbox"
-        case .mystic: "sparkles"
-        }
+        .villageFrame("wood")
+        .padding(.horizontal, 6)
     }
 }

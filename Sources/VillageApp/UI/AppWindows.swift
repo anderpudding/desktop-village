@@ -71,13 +71,13 @@ final class AppWindows: NSObject, NSWindowDelegate {
             }, class: QuestionWindow.self)
         case .relicBook:
             return makeWindow(.relicBook, RelicBookView(game: game, art: art, seen: seenRelics),
-                              size: NSSize(width: 860, height: 680))
+                              size: NSSize(width: 880, height: 630))
         case .settings:
             return makeWindow(.settings, SettingsView(
                 game: game, login: login, wallpaper: wallpaper,
                 showGuide: { [weak self] in self?.show(.guide) },
                 askAboutWallpaper: { [weak self] in self?.askAboutWallpaper($0) }
-            ), size: NSSize(width: 480, height: 880))
+            ), size: NSSize(width: 500, height: 880))
         }
     }
 

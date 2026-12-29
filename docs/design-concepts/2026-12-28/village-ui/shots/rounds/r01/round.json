@@ -1,0 +1,300 @@
+{
+  "round": 1,
+  "at": 1798523344,
+  "elapsedMin": 9.82,
+  "budgetMin": 45,
+  "pct": 22,
+  "phase": "build",
+  "verdict": "NOT DONE at 22 %: 1 open, first: lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style; 26 min of look rounds left, capture from min 36",
+  "nextRoundAt": 15,
+  "clock": "docs/design-concepts/2026-12-28/village-ui/.t0",
+  "kind": "ui",
+  "kindFrom": "DECISIONS.md",
+  "open": [
+    {
+      "id": "lone-px",
+      "text": "lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)",
+      "ref": "ref.mjs style 16",
+      "short": "lone-px 1.2 %, limit 1 %"
+    }
+  ],
+  "shares": {},
+  "look": {
+    "rows": [
+      {
+        "id": "lone-px",
+        "ok": false,
+        "measure": "1.2 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "lone-px",
+        "state": "fail",
+        "measure": "1.2 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": null,
+  "converged": null,
+  "change": null,
+  "lever": null,
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "plain",
+      "light",
+      "motion",
+      "states"
+    ],
+    "spent": [],
+    "worked": {},
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 15.827,
+      "text": "one flat region of 42.1 % of the frame",
+      "region": "box 398,52 456x550 #ece5d6, the middle-right"
+    },
+    "framing": {
+      "gap": -1,
+      "text": "dead dark 8×8 blocks 0 %"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 0,
+      "p5": 49.8,
+      "p50": 92.3,
+      "p95": 92.3,
+      "edge": 17.37
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": null,
+  "planeHints": [],
+  "cover": null,
+  "palettes": null,
+  "rows": {
+    "repetition": {
+      "on": "final",
+      "cells": 0,
+      "share": 0,
+      "shapes": 7,
+      "rows": 0,
+      "ref": null,
+      "limit": 14,
+      "gap": -1,
+      "planes": [],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 3,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-left",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        }
+      ],
+      "items": [],
+      "ruled": []
+    },
+    "objects": {
+      "share": 1.4,
+      "ref": null,
+      "offsets": 3,
+      "copies": 3,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": []
+    },
+    "regions": null,
+    "layout": null,
+    "farBand": null,
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": true,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 880,
+    "height": 640
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @48,81",
+      "x": 48,
+      "y": 81,
+      "w": 96,
+      "h": 54,
+      "edges": 0.3439429012345679,
+      "lum": 0.7743416026631301,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @336,567",
+      "x": 336,
+      "y": 567,
+      "w": 96,
+      "h": 54,
+      "edges": 0.3090277777777778,
+      "lum": 0.7369166617166757,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now calm @144,54",
+      "x": 144,
+      "y": 54,
+      "w": 96,
+      "h": 54,
+      "edges": 0,
+      "lum": 0.899628221988678,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now flat @398,52 456x550",
+      "x": 482,
+      "y": 273,
+      "w": 288,
+      "h": 108
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [],
+  "figures": [],
+  "lightStats": null,
+  "lightRange": null,
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 67.7708744628963,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": null
+    },
+    "palette": {
+      "now": 562,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 0,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 11.216441761363637,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 88.78355823863636,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.899628221988678,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.09322033822536469,
+      "anchor": null
+    }
+  },
+  "sheet": "docs/design-concepts/2026-12-28/village-ui/shots/rounds/r01/sheet.png",
+  "warnings": [
+    "lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)"
+  ],
+  "advice": [],
+  "notes": [],
+  "next": [
+    "LOOK at shots/rounds/r01/sheet.png, then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the spec and the plan, biggest first, each with where and its lever; they go under round 1 in shots/LOG.md)",
+    "DO: big shapes and light first (process.md §4–5). First working version by min 16–20; then round.mjs --complete.",
+    "TIME: next round ~min 15; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
+  ]
+}

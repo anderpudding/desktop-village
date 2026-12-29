@@ -1,0 +1,318 @@
+{
+  "round": 2,
+  "at": 1798523778,
+  "elapsedMin": 17.06,
+  "budgetMin": 45,
+  "pct": 38,
+  "phase": "rounds",
+  "verdict": "NOT DONE at 38 %: 2 open, first: lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style; 19 min of look rounds left, capture from min 36",
+  "nextRoundAt": 22,
+  "clock": "docs/design-concepts/2026-12-28/village-ui/.t0",
+  "kind": "ui",
+  "kindFrom": "DECISIONS.md",
+  "open": [
+    {
+      "id": "lone-px",
+      "text": "lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)",
+      "ref": "ref.mjs style 16",
+      "short": "lone-px 1.2 %, limit 1 %"
+    },
+    {
+      "id": "lever:plain",
+      "text": "one flat region of 42.4 % of the frame — box 398,52 456x570 #ece5d6, the middle-right",
+      "ref": "surfaces.md (form, material) · primitives.md (planes)",
+      "short": "lever plain: one flat region of 42.4 % of the frame"
+    }
+  ],
+  "shares": {},
+  "look": {
+    "rows": [
+      {
+        "id": "lone-px",
+        "ok": false,
+        "measure": "1.2 % (limit 1 %)"
+      }
+    ],
+    "items": [
+      {
+        "id": "lone-px",
+        "state": "fail",
+        "measure": "1.2 % (limit 1 %)"
+      }
+    ]
+  },
+  "complete": "marked COMPLETE in the LOG",
+  "converged": null,
+  "change": null,
+  "lever": {
+    "id": "plain",
+    "title": "the biggest plain area",
+    "how": "the largest flat region (its box is in the reason when one is over the limit; else the calm crop) gets 2–4 large value steps: a form with more than one facing (round, relief, a plane with ridges or relief: one pitched plane takes one light value) for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it; dark areas keep 2–3 tones",
+    "ref": "surfaces.md (form, material) · primitives.md (planes)",
+    "why": "flat 73 % vs 22 %, one flat region 42.4 % at box 398,52 456x570 #ece5d6, the middle-right"
+  },
+  "levers": {
+    "open": [
+      "figures",
+      "focal",
+      "plain",
+      "light",
+      "motion",
+      "states"
+    ],
+    "spent": [],
+    "worked": {
+      "framing": 1,
+      "states": 1,
+      "plain": 1
+    },
+    "kept": false,
+    "reopened": null
+  },
+  "gaps": {
+    "plain": {
+      "gap": 15.947,
+      "text": "one flat region of 42.4 % of the frame",
+      "region": "box 398,52 456x570 #ece5d6, the middle-right"
+    },
+    "framing": {
+      "gap": -1,
+      "text": "dead dark 8×8 blocks 0 %"
+    }
+  },
+  "value": {
+    "now": {
+      "dark": 0,
+      "p5": 49.8,
+      "p50": 92.3,
+      "p95": 92.3,
+      "edge": 13.98
+    },
+    "ref": null,
+    "against": "no reference",
+    "gated": false,
+    "advice": false,
+    "off": false,
+    "washed": false,
+    "items": []
+  },
+  "planes": null,
+  "planeHints": [],
+  "cover": null,
+  "palettes": null,
+  "rows": {
+    "repetition": {
+      "on": "final",
+      "cells": 0,
+      "share": 0,
+      "shapes": 7,
+      "rows": 0,
+      "ref": null,
+      "limit": 14,
+      "gap": -1,
+      "planes": [],
+      "byRegion": [
+        {
+          "name": "upper-left",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "upper-right",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-left",
+          "shapes": 3,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "centre",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "middle-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-left",
+          "shapes": 1,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-centre",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        },
+        {
+          "name": "lower-right",
+          "shapes": 0,
+          "repeated": 0,
+          "share": 0
+        }
+      ],
+      "items": [],
+      "ruled": []
+    },
+    "objects": {
+      "share": 1.5,
+      "ref": null,
+      "offsets": 2,
+      "copies": 3,
+      "flagged": false,
+      "gap": -1,
+      "text": "",
+      "where": "",
+      "groups": []
+    },
+    "regions": null,
+    "layout": null,
+    "farBand": null,
+    "mid": null,
+    "keyMotion": null,
+    "mass": null,
+    "figureClip": null
+  },
+  "repeat": null,
+  "captureAt": 36,
+  "capture": {
+    "sec": null,
+    "estimate": false,
+    "fresh": null,
+    "file": null
+  },
+  "hud": true,
+  "anchor": {
+    "file": null,
+    "name": "none",
+    "why": "the Anchor line of DECISIONS.md says none",
+    "auto": false,
+    "scale": null,
+    "width": null,
+    "height": null
+  },
+  "photo": null,
+  "key": null,
+  "frame": {
+    "width": 880,
+    "height": 660
+  },
+  "zoom": {
+    "sheet": 1,
+    "crops": 4
+  },
+  "crops": [
+    {
+      "label": "now busy 1 @48,81",
+      "x": 48,
+      "y": 81,
+      "w": 96,
+      "h": 54,
+      "edges": 0.3439429012345679,
+      "lum": 0.7743416026631301,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now busy 2 @336,594",
+      "x": 336,
+      "y": 594,
+      "w": 96,
+      "h": 54,
+      "edges": 0.32021604938271603,
+      "lum": 0.6973484494539415,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now calm @144,54",
+      "x": 144,
+      "y": 54,
+      "w": 96,
+      "h": 54,
+      "edges": 0,
+      "lum": 0.899628221988678,
+      "dark": 0,
+      "black": 0
+    },
+    {
+      "label": "now flat @398,52 456x570",
+      "x": 482,
+      "y": 283,
+      "w": 288,
+      "h": 108
+    }
+  ],
+  "anchorCrops": [],
+  "boxes": [],
+  "figures": [],
+  "lightStats": null,
+  "lightRange": null,
+  "life": null,
+  "piloted": false,
+  "pageWarnings": [],
+  "planNotes": [],
+  "numbers": {
+    "flat": {
+      "now": 72.50450272977993,
+      "anchor": null
+    },
+    "contrast": {
+      "now": 0,
+      "anchor": null
+    },
+    "palette": {
+      "now": 592,
+      "anchor": null
+    },
+    "planeDark": {
+      "now": 0,
+      "anchor": null
+    },
+    "planeMid": {
+      "now": 12.564910468319558,
+      "anchor": null
+    },
+    "planeLight": {
+      "now": 87.43508953168045,
+      "anchor": null
+    },
+    "lumP50": {
+      "now": 0.899628221988678,
+      "anchor": null
+    },
+    "satP50": {
+      "now": 0.09322033822536469,
+      "anchor": null
+    }
+  },
+  "sheet": "docs/design-concepts/2026-12-28/village-ui/shots/rounds/r02/sheet.png",
+  "warnings": [
+    "lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)"
+  ],
+  "advice": [],
+  "notes": [],
+  "next": [
+    "LOOK at shots/rounds/r02/sheet.png, then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the spec and the plan, biggest first, each with where and its lever; they go under round 2 in shots/LOG.md)",
+    "DO: fix open item 1 — lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)",
+    "LEVER: READ surfaces.md (form, material) · primitives.md (planes) — the biggest plain area (flat 73 % vs 22 %, one flat region 42.4 % at box 398,52 456x570 #ece5d6, the middle-right): the largest flat region (its box is in the reason when one is over the limit; else the calm crop) gets 2–4 large value steps: a form with more than one facing (round, relief, a plane with ridges or relief: one pitched plane takes one light value) for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it; dark areas keep 2–3 tones. Tag notes [plain]; round.mjs --done plain \"why\" when spent.",
+    "LIST: 1 of 1 look items open (lone-px): round.mjs --look",
+    "TIME: next round ~min 22; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
+  ]
+}

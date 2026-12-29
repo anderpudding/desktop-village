@@ -17,7 +17,7 @@ let package = Package(
             name: "VillageResources",
             path: "Resources",
             exclude: ["Info.plist", "AppIcon.icns"],
-            resources: [.copy("Art")]
+            resources: [.copy("Art"), .copy("Fonts")]
         ),
         .executableTarget(
             name: "VillageApp",

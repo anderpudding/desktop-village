@@ -1,0 +1,346 @@
+{
+ "version": 1,
+ "size": [
+  440,
+  300
+ ],
+ "scene": [
+  440,
+  300
+ ],
+ "seed": 12,
+ "tones": "local",
+ "source": {
+  "kind": "brief"
+ },
+ "palette": {
+  "colors": [
+   3938304,
+   5910802,
+   8014634,
+   9922890,
+   11831403,
+   4724233,
+   6959395,
+   9391677,
+   11497567,
+   13668994,
+   5719593,
+   8811089,
+   12099964,
+   15389872,
+   16774612,
+   5524796,
+   8682600,
+   12037784,
+   15524814,
+   16775396,
+   4402454,
+   6769971,
+   9269331,
+   11703930,
+   14204322
+  ],
+  "ramps": {
+   "r1": [
+    3938304,
+    5910802,
+    8014634,
+    9922890,
+    11831403
+   ],
+   "r2": [
+    4724233,
+    6959395,
+    9391677,
+    11497567,
+    13668994
+   ],
+   "r3": [
+    5719593,
+    8811089,
+    12099964,
+    15389872,
+    16774612
+   ],
+   "r4": [
+    5524796,
+    8682600,
+    12037784,
+    15524814,
+    16775396
+   ],
+   "r5": [
+    4402454,
+    6769971,
+    9269331,
+    11703930,
+    14204322
+   ]
+  }
+ },
+ "planes": [
+  {
+   "name": "play",
+   "depth": 0,
+   "value": [
+    42,
+    83
+   ]
+  },
+  {
+   "name": "desk",
+   "depth": 1,
+   "value": [
+    38,
+    54
+   ]
+  },
+  {
+   "name": "sky",
+   "depth": 1,
+   "value": [
+    20,
+    60
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "id": "desk",
+   "plane": "desk",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "pattern": {
+     "cell": 0.1,
+     "kind": "boards"
+    },
+    "cast": "none"
+   },
+   "tone": 8014634
+  },
+  {
+   "id": "cover",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.04,
+     0.05,
+     0.92,
+     0.92
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r2",
+    "body": 2,
+    "pattern": {
+     "cell": 0.02,
+     "kind": "weave"
+    },
+    "cast": "none"
+   },
+   "tone": 9391677
+  },
+  {
+   "id": "edge",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.07,
+     0.08,
+     0.86,
+     0.85
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 10,
+    "ridged": {
+     "along": "v",
+     "period": 0.025,
+     "profile": "step"
+    }
+   },
+   "material": {
+    "ramp": "r3",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 12099964
+  },
+  {
+   "id": "left-page",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.07,
+      0.07
+     ],
+     [
+      0.46,
+      0.09
+     ],
+     [
+      0.48,
+      0.91
+     ],
+     [
+      0.07,
+      0.89
+     ]
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "yaw": 8
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 12037784
+  },
+  {
+   "id": "right-page",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.5,
+      0.09
+     ],
+     [
+      0.93,
+      0.07
+     ],
+     [
+      0.93,
+      0.89
+     ],
+     [
+      0.5,
+      0.91
+     ]
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "yaw": -8
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 12037784
+  },
+  {
+   "id": "fold",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.475,
+     0.09,
+     0.025,
+     0.82
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r5",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 9269331
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 135,
+   "elevation": 55,
+   "behind": false,
+   "color": 16774364,
+   "intensity": 1
+  },
+  "fill": {
+   "near": 0.55,
+   "far": 0.5
+  },
+  "haze": {
+   "color": 8014634,
+   "from": 0,
+   "to": 0
+  },
+  "lamps": [],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "left-page",
+   "box": [
+    0.08,
+    0.1,
+    0.36,
+    0.75
+   ],
+   "shape": "left-page"
+  },
+  {
+   "name": "right-page",
+   "box": [
+    0.52,
+    0.1,
+    0.39,
+    0.75
+   ],
+   "shape": "right-page"
+  },
+  {
+   "name": "fold",
+   "box": [
+    0.475,
+    0.1,
+    0.025,
+    0.8
+   ],
+   "shape": "fold"
+  },
+  {
+   "name": "cover",
+   "box": [
+    0.04,
+    0.05,
+    0.92,
+    0.92
+   ],
+   "shape": "cover"
+  }
+ ]
+}

@@ -101,6 +101,25 @@ Resources/Art/<region>/        # 지금은 meadow 하나
 
 목록의 원본은 `Pal.lights`(`Sources/VillageApp/Art/PixelCanvas.swift`)다.
 
+## 창과 메뉴의 그림
+
+창에 쓰는 그림은 `Resources/Art/ui/`에 있고 `python3 -B scripts/art/make_village_ui.py`로 다시 만든다. 코드는 `Sources/VillageApp/UI/VillageStyle.swift`에 모여 있다.
+
+| 파일 | 크기 | 쓰임 |
+|---|---|---|
+| `page` `wood` `cover` + `-light` `-dark` | 32×32 | 테두리. 12px 모서리는 고정, 가운데 8px는 반복 |
+| `fold`, `edge` + `-light` `-dark` | 16×8, 8×4 | 책의 접힘과 종이 두께. 반복해서 채운다 |
+| `sign-<category>` | 9×10 | 연구동 간판과 같은 그림 |
+| `state-ready` `state-pause` `state-warning` + `-light` `-dark` | 10×10 | 상태 표시 |
+
+- 1px은 2pt다. 도감의 큰 유물만 8pt다. 늘이지 않고 정수 배로만 키운다(`PixelImage`).
+- 장면의 조명을 받지 않으므로 `Pal.lights` 규칙은 적용하지 않는다. 라이트와 다크 그림을 따로 둔다.
+- 밝은 종이 위의 유물 뒤에는 1px 그림자를 코드로 그린다. 유물 PNG는 바꾸지 않는다.
+- 제목은 Neo둥근모를 16pt나 32pt로만 쓴다. 16px 격자에 맞춘 글꼴이라 다른 크기는 흐려진다. 본문과 조작 부품은 시스템 글꼴과 macOS 부품을 쓴다.
+- 글자를 PNG에 넣지 않는다. 그림이나 글꼴이 없어도 창은 단색 종이와 시스템 글꼴로 동작한다.
+
+`DV_UI_SNAPSHOT=<접두어>`로 모든 창을 두 언어와 라이트·다크로 저장하고, 도감의 방향키와 클릭도 확인한다.
+
 ## 지킬 것
 
 - 작은 글씨와 깃발을 넣지 않는다. 분야 구분에는 사용자가 요청한 그림 간판을 쓴다.

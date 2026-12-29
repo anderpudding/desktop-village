@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "dpr": 1,
+      "variant": "dictionary",
+      "theme": "light",
+      "images": 9,
+      "compared": 7904,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 1,
+      "variant": "dictionary",
+      "theme": "dark",
+      "images": 9,
+      "compared": 7904,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 1,
+      "variant": "ledger",
+      "theme": "light",
+      "images": 9,
+      "compared": 5840,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 1,
+      "variant": "ledger",
+      "theme": "dark",
+      "images": 9,
+      "compared": 5840,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 2,
+      "variant": "dictionary",
+      "theme": "light",
+      "images": 9,
+      "compared": 31616,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 2,
+      "variant": "dictionary",
+      "theme": "dark",
+      "images": 9,
+      "compared": 31616,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 2,
+      "variant": "ledger",
+      "theme": "light",
+      "images": 9,
+      "compared": 23360,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    },
+    {
+      "dpr": 2,
+      "variant": "ledger",
+      "theme": "dark",
+      "images": 9,
+      "compared": 23360,
+      "mismatches": 0,
+      "differences": [],
+      "pass": true
+    }
+  ],
+  "errors": []
+}

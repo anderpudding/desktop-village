@@ -11,15 +11,19 @@ enum WallpaperQuestion {
 /// Asks before wallpapers are changed, always about those of all displays. Closing the window means: not now. A
 /// key is no answer: the window can come up by itself.
 struct WallpaperQuestionView: View {
+    @Environment(\.village) private var village
     @ObservedObject var wallpaper: WallpaperManager
     let question: WallpaperQuestion
     let answer: (Bool) -> Void
 
     var body: some View {
+        WholePixels { content }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L10n.t(question == .match ? .wallpaperQuestion : .wallpaperQuestionRestore))
-                .font(.title2.bold())
-                .fixedSize(horizontal: false, vertical: true)
+                .villageTitle()
             if question == .match {
                 Text(L10n.t(.wallpaperSyncNote)).fixedSize(horizontal: false, vertical: true)
             }
@@ -30,7 +34,7 @@ struct WallpaperQuestionView: View {
             if !wallpaper.notRestorable.isEmpty {
                 WallpaperWarning(L10n.t(.wallpaperByHand, wallpaper.notRestorable.joinedNames))
             } else if question == .match {
-                Text(L10n.t(.wallpaperRestorable)).font(.callout).foregroundStyle(.secondary)
+                Text(L10n.t(.wallpaperRestorable)).font(.callout).foregroundStyle(village.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -40,24 +44,28 @@ struct WallpaperQuestionView: View {
             }
             .padding(.top, 4)
         }
-        .padding(24)
-        .frame(width: 460)
+        .foregroundStyle(village.ink)
+        .padding(36)
+        .frame(width: 508)
+        .villageWindow("page")
     }
 }
 
 struct WallpaperWarning: View {
+    @Environment(\.village) private var village
     private let text: String
 
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Label {
+        HStack(alignment: .top, spacing: 10) {
+            UIPicture(name: village.art("state-warning"))
             Text(text).fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
         }
+        .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(village.accent.opacity(0.06))
+        .overlay(alignment: .leading) { village.accent.frame(width: 4) }
     }
 }
 

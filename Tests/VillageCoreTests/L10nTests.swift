@@ -102,4 +102,17 @@ private func arguments(_ s: String) -> [Int] {
             #expect(relic.description(in: .ko) == relic.descKo && relic.description(in: .en) == relic.descEn)
         }
     }
+
+    /// Sentences are friendly (해요체); only what is said about the user's data is formal (합니다체).
+    @Test func koreanKeepsItsTone() {
+        let formal: Set<L10n.Key> = [.guideSeesFiles, .guideSeesNames, .guideNeverContents, .guideNeverNames,
+                                     .guideNeverNetwork, .guideNeverNetworkButUpdates]
+        for key in L10n.Key.allCases {
+            let text = L10n.t(key, in: .ko)
+            #expect(text.contains("니다") == formal.contains(key), "\(key): \(text)")
+        }
+        for relic in RelicCatalog.all {
+            #expect(relic.descKo.hasSuffix("요.") || relic.descKo.hasSuffix("요?"), "\(relic.descKo)")
+        }
+    }
 }

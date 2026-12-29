@@ -1,0 +1,59 @@
+new-project: OK /var/folders/f6/7h2sxsc56n9575xtdgqrz21c0000gn/T/tucktown-ui-material-ZEhn9v — engine 146 file(s), starter 3 file(s), internal 440x300
+new-project: kind ui — read: ref.mjs --route ui; the page is main.js
+new-project: plan.json is the template plan (one grey mass): main.js runs on it now; replace it with yours (refkit.mjs plan)
+
+next steps (this project's port is 8276, free now: every script reads PX_PORT, so set it once per shell)
+  1. DECISIONS.md before any code: it opens "Deliverable: ui" and "Anchor: none"; write the rest
+  2. read: node .agents/skills/pixelcore/scripts/ref.mjs --route ui        # what this deliverable reads, step by step, with sizes
+  3. the plan, then main.js shows it lit (the sky in bands, the lit ramps in the palette, the plan's lamps)
+  not for a ui: planes, light and motion beyond the backdrop
+  cd /var/folders/f6/7h2sxsc56n9575xtdgqrz21c0000gn/T/tucktown-ui-material-ZEhn9v
+  export PX_PORT=8276
+  node .agents/skills/pixelcore/scripts/round.mjs --clock                     # the budget clock; none yet: --start --budget <min> --kind ui
+     run round.mjs from the project folder (the one with index.html); it finds this clock there or up to two folders above
+  node .agents/skills/pixelcore/scripts/serve.mjs --port 8276 --detach     # serve the folder in the background (safe to run twice)
+  open http://localhost:8276/                      # or let the scripts drive it headless:
+  node .agents/skills/pixelcore/scripts/refkit.mjs plan --template --size 440x300 > brief.json   # words only: fill it in; a picture: plan <img> --out plan.json --sheet shots/plan.png
+  node .agents/skills/pixelcore/scripts/refkit.mjs plan --brief brief.json --out plan.json --sheet shots/plan.png   # then plan-check plan.json: its PLAN: lines are the frame's first faults
+  node .agents/skills/pixelcore/scripts/shot.mjs index.html --out shots/first.png --hud --scale 2
+  node .agents/skills/pixelcore/scripts/round.mjs                               # a look round: the frame, the clock, NEXT
+  node .agents/skills/pixelcore/scripts/shot.mjs index.html --hud --input ui/demo.json --out shots/ui.png --at idle=10 --at hover=40 --at press=52 --scale 2
+  node .agents/skills/pixelcore/scripts/round.mjs --complete                 # once this holds: every element on screen in its four states
+  node .agents/skills/pixelcore/scripts/round.mjs --handover                 # the only way to hand over
+plan: 440x300 · planes play 42-83, desk 38-54, sky 20-60 · 6 shapes · 5 ramps, 25 colours
+light: key from 135 deg, elevation 55 · haze 0-0 % · 0 lamp(s) · 0 mirror(s) · 0 thing(s) that would move
+PLAN: no shape on a plane in front of the play plane: a near plane of 10 % to 20 % of the frame, in two or three tones with a broken edge, frames a view (a shape on plane "fore"; ref.mjs primitives 4)
+wrote plan.json
+PLAN: no shape on a plane in front of the play plane: a near plane of 10 % to 20 % of the frame, in two or three tones with a broken edge, frames a view (a shape on plane "fore"; ref.mjs primitives 4)
+plan-check: nothing missing, nothing contradictory
+shot: kind ui (DECISIONS.md): shot with --hud (--no-hud for the backdrop alone)
+[harness] nothing was listening on port 8389: started serve.mjs for /private/var/folders/f6/7h2sxsc56n9575xtdgqrz21c0000gn/T/tucktown-ui-material-ZEhn9v in the background (pid 57926; stop with: node .agents/skills/pixelcore/scripts/serve.mjs --stop --port 8389)
+shot: final -> docs/design-concepts/2026-12-28/village-ui/renders/material-day.png (880x600, 13.4 KB)
+shot: prelut -> docs/design-concepts/2026-12-28/village-ui/renders/material-day_prelut.png (880x600, 13.4 KB)
+shot: albedo -> docs/design-concepts/2026-12-28/village-ui/renders/material-day_albedo.png (880x600, 13.2 KB)
+shot: normal -> docs/design-concepts/2026-12-28/village-ui/renders/material-day_normal.png (880x600, 13.4 KB)
+shot: light -> docs/design-concepts/2026-12-28/village-ui/renders/material-day_light.png (880x600, 13.4 KB)
+shot: occluder -> docs/design-concepts/2026-12-28/village-ui/renders/material-day_occluder.png (880x600, 13.2 KB)
+shot: 0 console errors, 0 exceptions, 0 failed requests, 0 GL errors — --strict: OK
+shot: OK 6 file(s) in 3.1s  [hardware WebGL2]
+plan: 440x300 · planes play 22-56, desk 19-35, sky 20-60 · 6 shapes · 5 ramps, 25 colours
+light: key from 135 deg, elevation 55 · haze 0-0 % · 0 lamp(s) · 0 mirror(s) · 0 thing(s) that would move
+PLAN: no shape on a plane in front of the play plane: a near plane of 10 % to 20 % of the frame, in two or three tones with a broken edge, frames a view (a shape on plane "fore"; ref.mjs primitives 4)
+wrote plan.json
+PLAN: no shape on a plane in front of the play plane: a near plane of 10 % to 20 % of the frame, in two or three tones with a broken edge, frames a view (a shape on plane "fore"; ref.mjs primitives 4)
+plan-check: nothing missing, nothing contradictory
+shot: kind ui (DECISIONS.md): shot with --hud (--no-hud for the backdrop alone)
+shot: final -> docs/design-concepts/2026-12-28/village-ui/renders/material-night.png (880x600, 13.3 KB)
+shot: prelut -> docs/design-concepts/2026-12-28/village-ui/renders/material-night_prelut.png (880x600, 13.4 KB)
+shot: albedo -> docs/design-concepts/2026-12-28/village-ui/renders/material-night_albedo.png (880x600, 13.2 KB)
+shot: normal -> docs/design-concepts/2026-12-28/village-ui/renders/material-night_normal.png (880x600, 13.4 KB)
+shot: light -> docs/design-concepts/2026-12-28/village-ui/renders/material-night_light.png (880x600, 13.4 KB)
+shot: occluder -> docs/design-concepts/2026-12-28/village-ui/renders/material-night_occluder.png (880x600, 13.1 KB)
+shot: 0 console errors, 0 exceptions, 0 failed requests, 0 GL errors — --strict: OK
+shot: OK 6 file(s) in 1.7s  [hardware WebGL2]
+shot: kind ui (DECISIONS.md): shot with --hud (--no-hud for the backdrop alone)
+shot: final -> /var/folders/f6/7h2sxsc56n9575xtdgqrz21c0000gn/T/tucktown-ui-material-ZEhn9v/night-again.png (880x600, 13.3 KB)
+shot: 0 console errors, 0 exceptions, 0 failed requests, 0 GL errors — --strict: OK
+shot: OK 1 file(s) in 1.5s  [hardware WebGL2]
+Material reference: day/night strict PASS; night repeat byte-identical. Work: /var/folders/f6/7h2sxsc56n9575xtdgqrz21c0000gn/T/tucktown-ui-material-ZEhn9v
+serve: stopped pid 57926 on port 8389
