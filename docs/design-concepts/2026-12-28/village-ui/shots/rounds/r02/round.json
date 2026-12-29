@@ -7,7 +7,7 @@
   "phase": "rounds",
   "verdict": "NOT DONE at 38 %: 2 open, first: lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style; 19 min of look rounds left, capture from min 36",
   "nextRoundAt": 22,
-  "clock": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0",
+  "clock": "docs/design-concepts/2026-12-28/village-ui/.t0",
   "kind": "ui",
   "kindFrom": "DECISIONS.md",
   "open": [
@@ -302,7 +302,7 @@
       "anchor": null
     }
   },
-  "sheet": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/shots/rounds/r02/sheet.png",
+  "sheet": "docs/design-concepts/2026-12-28/village-ui/shots/rounds/r02/sheet.png",
   "warnings": [
     "lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)"
   ],
@@ -313,6 +313,6 @@
     "DO: fix open item 1 — lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)",
     "LEVER: READ surfaces.md (form, material) · primitives.md (planes) — the biggest plain area (flat 73 % vs 22 %, one flat region 42.4 % at box 398,52 456x570 #ece5d6, the middle-right): the largest flat region (its box is in the reason when one is over the limit; else the calm crop) gets 2–4 large value steps: a form with more than one facing (round, relief, a plane with ridges or relief: one pitched plane takes one light value) for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it; dark areas keep 2–3 tones. Tag notes [plain]; round.mjs --done plain \"why\" when spent.",
     "LIST: 1 of 1 look items open (lone-px): round.mjs --look",
-    "TIME: next round ~min 22; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
+    "TIME: next round ~min 22; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
   ]
 }

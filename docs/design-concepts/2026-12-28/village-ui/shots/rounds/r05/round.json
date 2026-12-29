@@ -7,7 +7,7 @@
   "phase": "capture",
   "verdict": "CAPTURE NOW at 81 %: 80 % reached at min 36, finish by min 45",
   "nextRoundAt": null,
-  "clock": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0",
+  "clock": "docs/design-concepts/2026-12-28/village-ui/.t0",
   "kind": "ui",
   "kindFrom": "DECISIONS.md",
   "open": [],
@@ -285,7 +285,7 @@
       "anchor": null
     }
   },
-  "sheet": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/shots/rounds/r05/sheet.png",
+  "sheet": "docs/design-concepts/2026-12-28/village-ui/shots/rounds/r05/sheet.png",
   "warnings": [],
   "advice": [],
   "notes": [],

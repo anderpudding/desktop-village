@@ -7,7 +7,7 @@
   "phase": "build",
   "verdict": "NOT DONE at 22 %: 1 open, first: lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style; 26 min of look rounds left, capture from min 36",
   "nextRoundAt": 15,
-  "clock": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0",
+  "clock": "docs/design-concepts/2026-12-28/village-ui/.t0",
   "kind": "ui",
   "kindFrom": "DECISIONS.md",
   "open": [
@@ -286,7 +286,7 @@
       "anchor": null
     }
   },
-  "sheet": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/shots/rounds/r01/sheet.png",
+  "sheet": "docs/design-concepts/2026-12-28/village-ui/shots/rounds/r01/sheet.png",
   "warnings": [
     "lone-px — 1.2 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)"
   ],
@@ -295,6 +295,6 @@
   "next": [
     "LOOK at shots/rounds/r01/sheet.png, then: round.mjs --note \"…\" \"…\" \"…\" (the 3 biggest differences from the spec and the plan, biggest first, each with where and its lever; they go under round 1 in shots/LOG.md)",
     "DO: big shapes and light first (process.md §4–5). First working version by min 16–20; then round.mjs --complete.",
-    "TIME: next round ~min 15; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
+    "TIME: next round ~min 15; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
   ]
 }

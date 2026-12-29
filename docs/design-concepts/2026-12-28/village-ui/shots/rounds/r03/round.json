@@ -7,7 +7,7 @@
   "phase": "rounds",
   "verdict": "NOT DONE at 57 %: 1 open, first: lone-px — 1.3 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style; 10 min of look rounds left, capture from min 36",
   "nextRoundAt": 31,
-  "clock": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0",
+  "clock": "docs/design-concepts/2026-12-28/village-ui/.t0",
   "kind": "ui",
   "kindFrom": "DECISIONS.md",
   "open": [
@@ -306,7 +306,7 @@
       "anchor": null
     }
   },
-  "sheet": "/Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/shots/rounds/r03/sheet.png",
+  "sheet": "docs/design-concepts/2026-12-28/village-ui/shots/rounds/r03/sheet.png",
   "warnings": [
     "lone-px — 1.3 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)"
   ],
@@ -317,6 +317,6 @@
     "DO: fix open item 1 — lone-px — 1.3 % (limit 1 %): isolated single px stay under 1 % of the frame (ref.mjs style 16)",
     "LEVER: READ surfaces.md (materials, patterns, level of detail) — detail density at the focal area: 2–3 scales of marks, the strongest value contrast and the crispest edges where the eye lands; compare the busy crops with the reference's, and each named region with its own (refkit.mjs regions). Tag notes [focal]; round.mjs --done focal \"why\" when spent.",
     "LIST: 1 of 1 look items open (lone-px): round.mjs --look",
-    "TIME: next round ~min 31; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from /Users/anderpudding/Downloads/Projects/desktop-village/docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
+    "TIME: next round ~min 31; final capture from min 36 (time it once: record.mjs … --dry-estimate). Never wait for the clock: spare minutes go to the lever. CLOCK: started 21:39, read from docs/design-concepts/2026-12-28/village-ui/.t0. Hand over only through round.mjs --handover."
   ]
 }
