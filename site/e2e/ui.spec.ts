@@ -102,3 +102,22 @@ test('changing the language keeps the scene', async ({ page }) => {
   await page.waitForURL('**/ko/#grow')
   await expect.poll(async () => (await state(page)).scene).toBe('grow')
 })
+
+test('Back after the menu leaves the page', async ({ page }) => {
+  await page.goto('./ko/')
+  await page.goto('./')
+  await page.waitForSelector('html.live[data-scene]')
+  for (const id of ['meet', 'promise']) {
+    await page.locator(`nav a[href="#${id}"]`).click()
+    await expect.poll(async () => (await state(page)).scene).toBe(id)
+  }
+  await page.goBack()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
+})
+
+for (const hash of ['utm_source=x', '/a', '%EC%B1%85', '%']) {
+  test(`a strange #${hash} does no harm`, async ({ page }) => {
+    await page.goto(`./#${hash}`)
+    await page.waitForSelector('html.live[data-scene="desk"]')
+  })
+}

@@ -131,3 +131,23 @@ test('long words rest at their end, not cut off', async ({ page }) => {
   expect(box.height).toBeGreaterThan(568)
   expect(box.y + box.height).toBeLessThanOrEqual(568)
 })
+
+test('the story ends whole after an address bar has folded', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 734 })
+  // On a phone 100lvh is the window without its bar; here it would follow the window.
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style')
+    s.textContent = '.live #stage { height: 844px !important } .live section { height: calc(var(--screens) * 844px) !important }'
+    document.head.append(s)
+  }))
+  await page.goto('./')
+  await goTo(page, 'grow')
+  const before = (await state(page)).t
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(200)
+  expect((await state(page)).scene).toBe('grow')
+  expect(Math.abs((await state(page)).t - before)).toBeLessThan(0.15)
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await expect.poll(async () => (await state(page)).t).toBeGreaterThan(0.99)
+  expect((await state(page)).scene).toBe('home')
+})

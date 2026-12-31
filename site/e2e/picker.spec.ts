@@ -85,6 +85,7 @@ test('again: back to the desk for another file', async ({ page }) => {
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
   await page.locator('[data-again]').click()
   await expect.poll(async () => (await state(page)).scene).toBe('desk')
+  await expect(page.locator('[data-file="art"]')).toBeFocused()
   await page.locator('[data-file="trade"]').click()
   await expect.poll(async () => (await state(page)).kind).toBe('trade')
 })
@@ -129,3 +130,24 @@ for (const [width, height] of [[1280, 720], [1512, 860], [390, 844], [844, 390],
     }
   })
 }
+
+test('a file dropped in the trash stays there', async ({ page }) => {
+  await open(page)
+  const [tx, ty] = await middle(page, '#trash')
+  const file = page.locator('[data-file="history"]')
+  await page.mouse.move(...(await middle(page, '[data-file="history"]')))
+  await page.mouse.down()
+  await page.mouse.move(tx, ty, { steps: 6 })
+  await page.mouse.up()
+  // Until it has faded, wherever the page scrolls by itself.
+  const furthest = await file.evaluate(async (b, [x, y]) => {
+    let far = 0
+    while (getComputedStyle(b).visibility !== 'hidden') {
+      const r = b.getBoundingClientRect()
+      far = Math.max(far, Math.hypot(r.x + r.width / 2 - x!, r.y + r.height / 2 - y!))
+      await new Promise(requestAnimationFrame)
+    }
+    return far
+  }, [tx, ty])
+  expect(furthest).toBeLessThan(40)
+})

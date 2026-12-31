@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { goTo } from './helpers'
+import { goTo, state } from './helpers'
 
 const SCENES = ['desk', 'fall', 'meet', 'study', 'grow', 'promise', 'home']
 
@@ -116,4 +116,57 @@ test('without WebGL a file can still be picked by its name', async ({ page }) =>
   await expect(page.locator('#study img:visible')).toHaveAttribute('src', /study-trade/)
   await page.locator('[data-again]').click()
   await expect(page.locator('h1')).toBeInViewport()
+})
+
+test('asking for motion again brings the story back whole', async ({ page }) => {
+  await page.goto('./')
+  await page.waitForSelector('html.live[data-scene]')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-still', 'reduced-motion')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForSelector('html.live')
+  await expect(page.locator('html')).not.toHaveAttribute('data-still')
+  await expect(page.locator('#desk .words')).toHaveCSS('opacity', '1')
+  await expect(page.locator('#trash')).toBeVisible()
+})
+
+test('motion off and on stays where the visitor is, not where a reload once was', async ({ page }) => {
+  await page.goto('./')
+  await goTo(page, 'meet')
+  await page.reload()
+  await goTo(page, 'promise')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-still', 'reduced-motion')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForSelector('html.live')
+  await expect.poll(async () => (await state(page)).scene).toBe('promise')
+})
+
+test('nothing disappears while a sky is on its way', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((r) => (release = r))
+  await page.route('**/dawn-base.png', async (r) => {
+    await held
+    await r.continue()
+  })
+  const asked = page.waitForRequest('**/dawn-base.png')
+  await page.goto('./', { waitUntil: 'commit' })
+  await asked
+  await page.waitForTimeout(500)
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('#desk .words')).toHaveCSS('opacity', '1')
+  await expect(page.locator('#desk img')).toBeVisible()
+  release()
+  await page.waitForSelector('html.live[data-scene]')
+})
+
+test('a sky that never comes ends in stills', async ({ page }) => {
+  await page.clock.install()
+  await page.route('**/dawn-base.png', () => {})
+  const asked = page.waitForRequest('**/dawn-base.png')
+  await page.goto('./', { waitUntil: 'commit' })
+  await asked
+  await page.clock.fastForward(30_000)
+  await expect(page.locator('html')).toHaveAttribute('data-still', 'load-failed')
+  await told(page)
 })

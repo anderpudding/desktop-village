@@ -9,14 +9,27 @@ import type { Picker } from './ui/picker'
 const root = document.documentElement
 const PLACE = 'place:'
 
-/** Where the visitor was, if they are coming back to this page rather than opening it anew. */
+let recalled = false
+
+/** Where the visitor was, if they are coming back to this page rather than opening it anew. Once: later they have moved on. */
 function recall(): { scene: SceneId; t: number; kind: FileKind } | undefined {
+  if (recalled) return
+  recalled = true
   const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
   if (visit?.type !== 'reload' && visit?.type !== 'back_forward') return
   try {
     const p = JSON.parse(sessionStorage.getItem(PLACE + location.pathname) ?? 'null')
     if (SCENES.some((s) => s.id === p?.scene) && p.t >= 0 && p.t <= 1 && KINDS.some((k) => k.id === p.kind)) return p
   } catch {}
+}
+
+/** Where the address points, if it is one of the page's own places. */
+function linked(): { scene: SceneId; t: number } | undefined {
+  const id = location.hash.slice(1)
+  if (id === 'download') return { scene: 'home', t: 1 }
+  const scene = SCENES.find((s) => s.id === id)
+  // As far as its words have come up by the top of its section.
+  return scene && { scene: scene.id, t: scene.id === 'desk' ? 0 : 0.3 / scene.length }
 }
 
 export interface Live { stop(): void }
@@ -36,6 +49,12 @@ export async function startLive(o: {
 }): Promise<Live | undefined> {
   const { choice, picker } = o
   const art = await loadArt(`${import.meta.env.BASE_URL}art/`)
+  const saved = recall()
+  const start = () => saved ?? linked() ?? { scene: o.seen(), t: 0 }
+  // The page of stills stays until there is something to draw.
+  const { scene, t } = start()
+  const { sky } = poseAt(scene, t, { kind: choice.kind, hour: new Date().getHours(), viewWidth: 640, town: art.town })
+  await Promise.all([art.sky(sky.from), art.sky(sky.to)])
   if (!o.wanted()) return
   const over = new AbortController()
   const { signal } = over
@@ -69,7 +88,8 @@ export async function startLive(o: {
   /** The holder is as tall as the largest viewport, so a folding address bar changes nothing. */
   const resize = () => {
     const now = `${holder.clientWidth}x${holder.clientHeight}@${devicePixelRatio}`
-    if (now === size) return
+    // But the page then scrolls less far.
+    if (now === size) return measure()
     size = now
     stage.resize(holder.clientWidth, holder.clientHeight, devicePixelRatio)
     for (const [k, v] of Object.entries(stage.screen)) holder.parentElement!.style.setProperty(`--screen-${k}`, String(v))
@@ -87,32 +107,20 @@ export async function startLive(o: {
     canvas.remove()
     for (const s of sections) s.classList.remove('now')
     root.classList.remove('live')
+    delete root.dataset.scene
     history.scrollRestoration = 'auto'
   }
 
   // The page is much longer once it is live, so the browser cannot restore its own position.
-  const saved = recall()
   history.scrollRestoration = 'manual'
-  const seen = o.seen()
+  const from = start()
   holder.append(canvas)
   root.classList.add('live')
+  delete root.dataset.still
   measure()
-  if (saved) {
-    place = saved
-    choice.kind = root.dataset.kind = saved.kind
-  }
-  else if (location.hash && document.querySelector(location.hash)) {
-    place = locate(document.querySelector<HTMLElement>(location.hash)!.offsetTop, tops, end)
-  } else if (seen !== 'desk') place = locate(document.getElementById(seen)!.offsetTop, tops, end)
+  if (saved) choice.kind = root.dataset.kind = saved.kind
+  place = from.scene === 'desk' || from === saved || from.t === 1 ? from : locate(document.getElementById(from.scene)!.offsetTop, tops, end)
   resize()
-  const first = pose()
-  try {
-    await Promise.all([art.sky(first.sky.from), art.sky(first.sky.to)])
-  } catch (e) {
-    stop()
-    throw e
-  }
-  if (!o.wanted()) return stop()
 
   /** Moves the page for the visitor, until they do it themselves. */
   const travel = (to: number, ms: number) => {
@@ -134,9 +142,17 @@ export async function startLive(o: {
   picker.dropped = () => travel(scrollFor('fall', 0.12, tops, end), 1800)
   document.querySelector('[data-again]')!.addEventListener('click', () => {
     go({ scene: 'desk', t: 0 })
-    document.querySelector<HTMLElement>('#desktop')!.inert = false
+    picker.update('desk', 0)
     document.querySelector<HTMLElement>(`[data-file="${choice.kind}"]`)!.focus({ preventScroll: true })
   }, { signal })
+
+  // The menu moves within the page and leaves no trail for Back to walk through.
+  for (const a of nav.querySelectorAll<HTMLAnchorElement>('a:not([href="#home"])')) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault()
+      window.scrollTo({ top: document.getElementById(a.hash.slice(1))!.offsetTop, behavior: 'instant' })
+    }, { signal })
+  }
 
   // The download is at the very end, once the Mac is back.
   for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#download"], a[href="#home"]')) {

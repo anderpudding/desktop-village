@@ -1,6 +1,6 @@
 import type { FileKind, SceneId } from '../copy'
 import type { Choice } from '../story/kinds'
-import { part } from '../story/pose'
+import { between, part } from '../story/pose'
 
 export interface Picker {
   /** Where the visitor is; a file can be thrown away at the desk only. */
@@ -18,6 +18,8 @@ export function mountPicker(root: HTMLElement, choice: Choice): Picker {
   const files = [...root.querySelectorAll<HTMLButtonElement>('[data-file]')]
   const trash = root.querySelector<HTMLElement>('#trash')!
   let dragged = false
+  /** Where a file was let go over the trash, from its own place. */
+  let landed: { file: HTMLElement; x: number; y: number } | undefined
 
   const drop = (b: HTMLButtonElement) => {
     const kind = b.dataset.file as FileKind
@@ -48,7 +50,10 @@ export function mountPicker(root: HTMLElement, choice: Choice): Picker {
         b.removeEventListener('pointermove', move)
         b.classList.remove('dragged')
         trash.classList.remove('open')
-        if (dragged && m.type === 'pointerup' && over(m)) drop(b)
+        if (dragged && m.type === 'pointerup' && over(m)) {
+          landed = { file: b, x: m.clientX - e.clientX, y: m.clientY - e.clientY }
+          drop(b)
+        }
         else b.style.translate = ''
       }
       b.addEventListener('pointermove', move)
@@ -78,6 +83,7 @@ export function mountPicker(root: HTMLElement, choice: Choice): Picker {
     dropped: jump,
     rest() {
       last = -1
+      landed = undefined
       root.inert = false
       for (const e of [root, trash, ...files]) e.removeAttribute('style')
       for (const b of files) b.style.setProperty('--file', b.dataset.color!)
@@ -88,6 +94,7 @@ export function mountPicker(root: HTMLElement, choice: Choice): Picker {
       const gone = scene === 'desk' ? part(t, 0, 0.15) : 1
       if (gone === last) return
       last = gone
+      if (gone === 0) landed = undefined
       root.inert = gone >= 1
       root.style.visibility = gone >= 1 ? 'hidden' : ''
       trash.style.opacity = String(1 - part(gone, 0.7, 1))
@@ -96,7 +103,10 @@ export function mountPicker(root: HTMLElement, choice: Choice): Picker {
         b.style.opacity = String(chosen ? 1 - part(gone, 0.7, 1) : 1 - gone)
         if (gone === 0) b.style.translate = b.style.scale = ''
         else if (chosen) {
-          b.style.translate = `${(trash.offsetLeft - b.offsetLeft) * gone}px ${(trash.offsetTop - b.offsetTop) * gone}px`
+          const from = landed?.file === b ? landed : { x: 0, y: 0 }
+          const x = between(from.x, trash.offsetLeft - b.offsetLeft, gone)
+          const y = between(from.y, trash.offsetTop - b.offsetTop, gone)
+          b.style.translate = `${x}px ${y}px`
           b.style.scale = String(1 - 0.6 * gone)
         }
       }

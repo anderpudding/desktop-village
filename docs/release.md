@@ -285,6 +285,12 @@ env -u DV_FEED_URL -u DV_SPARKLE_KEY -u DV_VERSION -u DV_BUILD DV_SIGN_IDENTITY=
 gh release edit "v<바로 앞 버전>" --latest
 ```
 
+소개 웹사이트의 내려받기 버튼은 저절로 돌아가지 않는다. 사이트를 공개했다면 바로 이어서 다시 만든다. 끝나면 버튼이 앞 버전을 받는지 본다.
+
+```sh
+gh workflow run site.yml --ref main
+```
+
 공개한 릴리스의 파일은 바꿔 올리지 않는다. 릴리스 변경 방지(immutable releases)를 켜면 바꿀 수도 없고, 릴리스를 지워도 같은 태그 이름을 다시 쓸 수 없다.
 
 이미 받은 사람은 앞 버전으로 돌아가지 않는다. 고친 다음 `DV_VERSION`과 `DV_BUILD`를 더 올려 새로 낸다.

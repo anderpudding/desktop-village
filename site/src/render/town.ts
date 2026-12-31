@@ -234,8 +234,12 @@ export class TownView {
       if (!this.skies.has(phase) && this.art.skies.has(phase)) this.skies.set(phase, this.buildSky(phase))
     }
     // Until a sky arrives, the one that is there stands in for it.
-    const only = !this.skies.has(from) ? to : from
-    if (!this.skies.has(only)) return
+    if (!this.skies.size) {
+      const [any] = this.art.skies.keys()
+      if (any) this.skies.set(any, this.buildSky(any))
+    }
+    const only = [from, to, ...this.skies.keys()].find((s) => this.skies.has(s))
+    if (!only) return
     const one = from === to || mix === 0 || !this.skies.has(from) || !this.skies.has(to)
     for (const [phase, sky] of this.skies) {
       const old = one ? phase === only : phase === from && mix < 1

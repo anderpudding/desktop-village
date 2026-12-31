@@ -8,7 +8,7 @@ import { mountNav } from './ui/nav'
 import { mountPicker } from './ui/picker'
 
 const root = document.documentElement
-const scene = () => (root.classList.contains('live') ? (root.dataset.scene as SceneId) : seen())
+const scene = () => (root.dataset.scene as SceneId | undefined) ?? seen()
 
 mountDownload(document.getElementById('download')!)
 mountLanguage(document.querySelector<HTMLAnchorElement>('header [data-lang]')!, scene)
@@ -22,6 +22,8 @@ document.querySelector('[data-again]')!.addEventListener('click', () => {
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 let live: Live | undefined
 let turn = 0
+/** The stills are a whole page of their own, so nobody needs to wait longer than this. */
+const PATIENCE = 20_000
 
 /** The 3D code and its pictures are fetched only where they will be used. */
 async function begin() {
@@ -36,6 +38,7 @@ async function begin() {
   }
   if (calm.matches) return stills('reduced-motion')
   if (!canDraw()) return stills('no-webgl')
+  const late = setTimeout(() => mine === turn && !live && stills('load-failed'), PATIENCE)
   try {
     const { startLive } = await import('./live')
     if (mine !== turn) return
@@ -44,6 +47,8 @@ async function begin() {
   } catch (e) {
     console.warn(e)
     if (mine === turn) stills('load-failed')
+  } finally {
+    clearTimeout(late)
   }
 }
 
