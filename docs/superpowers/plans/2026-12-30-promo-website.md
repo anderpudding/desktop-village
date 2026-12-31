@@ -566,7 +566,7 @@ test('finds the DMG, or falls back to the release page', () => {
 
 - [x] **Step 1: 전체 검사** — `swift test`, `npm run check`, `npm test`, `npm run e2e` 모두 PASS
 - [x] **Step 2: 사용자에게 보이기** — 완성된 두 언어의 문구를 표로 주고, 실제 휴대폰에서 처음부터 끝까지 스크롤해 보도록 부탁한다. 앱을 모르는 한두 명에게 보여 주고 "무슨 앱인 것 같아요?"라고 묻는 것도 권한다. 고칠 점을 반영한다.
-- [ ] **Step 3: 도메인** — 사용자가 이름을 정해 직접 산다. DNS에 넣을 값은 그때 GitHub 문서에서 확인해 알려준다. 다른 사람이 주소를 가로채지 못하도록 GitHub 계정에서 도메인 확인도 하도록 안내한다.
-- [ ] **Step 4: 공개해도 되는지 묻기** — 켤 것(Pages의 출처를 GitHub Actions로, 도메인, HTTPS 강제, 변수 `SITE_URL`과 `SITE_PUBLIC=true`)을 나열하고 **답을 기다린다.**
-- [ ] **Step 5: 공개와 확인** — 배포한 뒤 도메인에서 두 언어, 내려받기, 공유 미리보기 그림, HTTPS, `github.io` 주소의 자동 이동을 확인한다.
-- [ ] **Step 6: 주소 알리기** — README 두 언어판의 맨 위 링크와 저장소의 홈페이지 칸에 넣는다. 커밋 `docs: link to the website`
+- [x] **Step 3: 도메인** — 사용자가 이름을 정해 직접 산다. DNS에 넣을 값은 그때 GitHub 문서에서 확인해 알려준다. 다른 사람이 주소를 가로채지 못하도록 GitHub 계정에서 도메인 확인도 하도록 안내한다.
+- [x] **Step 4: 공개해도 되는지 묻기** — 켤 것(Pages의 출처를 GitHub Actions로, 도메인, HTTPS 강제, 변수 `SITE_URL`과 `SITE_PUBLIC=true`)을 나열하고 **답을 기다린다.**
+- [x] **Step 5: 공개와 확인** — 배포한 뒤 도메인에서 두 언어, 내려받기, 공유 미리보기 그림, HTTPS, `github.io` 주소의 자동 이동을 확인한다.
+- [x] **Step 6: 주소 알리기** — README 두 언어판의 맨 위 링크와 저장소의 홈페이지 칸에 넣는다. 커밋 `docs: link to the website`
