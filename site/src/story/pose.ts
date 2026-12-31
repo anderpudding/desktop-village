@@ -45,7 +45,7 @@ export function anchors(c: StoryContext) {
     /** The bottom of the view when it is high above the roofs. */
     sky: 600,
     /** Above the bottom of the view, where a falling file is kept. */
-    held: 38,
+    held: 32,
     door,
     landing: door - 90,
     /** Where the walk ends and the study begins. */
@@ -58,6 +58,9 @@ export const clamp = (v: number) => Math.min(1, Math.max(0, v))
 export const part = (t: number, a: number, b: number) => clamp((t - a) / (b - a))
 export const ease = (t: number) => t * t * (3 - 2 * t)
 export const between = (a: number, b: number, t: number) => a + (b - a) * t
+
+/** Steps are walked by scrolling. The second of the four is a standing one, and falls where the file is picked up. */
+export const stepsAt = (x: number, landing: number) => (x - landing) / 3 + 1
 
 /** Nothing moving, at the start of the village. Scenes change what they are about. */
 export function still(c: StoryContext): StoryPose {

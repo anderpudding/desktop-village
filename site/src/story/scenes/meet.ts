@@ -1,4 +1,4 @@
-import { anchors, between, ease, part, still, type Scene } from '../pose'
+import { anchors, between, ease, part, stepsAt, still, type Scene } from '../pose'
 
 export const meet: Scene = (t, c) => {
   const a = anchors(c)
@@ -10,6 +10,6 @@ export const meet: Scene = (t, c) => {
     ...still(c),
     camera: { x: between(a.landing, a.corner, walked), y: a.ground, zoom: between(4, 3, ease(part(t, 0, 0.45))) },
     file: { x: t < 0.45 ? a.landing : x, y: 11 * lifted, turn: 0, visible: true },
-    resident: { x, steps: x / 3, carrying: lifted > 0, visible: t > 0 },
+    resident: { x, steps: stepsAt(x, a.landing), carrying: lifted > 0, visible: t > 0 },
   }
 }

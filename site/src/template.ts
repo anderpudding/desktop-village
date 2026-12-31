@@ -56,6 +56,7 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <a class="skip" href="#download">${escape(c.ui.skipToDownload)}</a>
@@ -64,6 +65,7 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
       <a data-lang="${other}" hreflang="${other}" lang="${other}" href="${base}${other === 'ko' ? 'ko/' : ''}">${escape(c.ui.language)}</a>
       ${download.replace('class="button"', 'class="button small-button"')}
     </header>
+    <div id="stage" aria-hidden="true"></div>
     <main>
     ${sections}
     </main>

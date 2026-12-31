@@ -28,7 +28,8 @@ header {
   padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
 }
 header strong { margin-right: auto; font: 400 1.5rem/1 var(--pixel); }
-header a[data-lang] { padding: .5rem; font-size: .9rem; }
+header strong, header a[data-lang] { padding: .5rem .75rem; background: var(--paper); }
+header a[data-lang] { font-size: .9rem; }
 
 .button {
   display: inline-block; padding: .9rem 1.4rem;
@@ -41,8 +42,12 @@ header a[data-lang] { padding: .5rem; font-size: .9rem; }
 .small { font-size: .9rem; }
 
 section { position: relative; min-height: 100svh; }
-.words { padding: 6rem 1.25rem 2rem; max-width: 44rem; margin: 0 auto; text-align: center; }
-h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.75rem, 5.2vw, 3.25rem)/1.25 var(--pixel); text-wrap: balance; word-break: keep-all; }
+.words {
+  width: min(40rem, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 1.5rem 1.25rem; text-align: center;
+  background: var(--paper); box-shadow: 0 0 0 4px #d9b98c, 0 0 0 8px var(--roof), 0 14px 0 rgb(43 48 71 / .18);
+}
+section { padding-top: 5.5rem; }
+h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--pixel); text-wrap: balance; word-break: keep-all; }
 .words p { margin: .5rem auto; max-width: 34rem; line-height: 1.6; text-wrap: pretty; word-break: keep-all; }
 
 .study-line { display: none; font-weight: 600; }
@@ -53,6 +58,14 @@ h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.75rem, 5.2vw, 3.25rem)/1.25 var(-
 [data-kind='trade'] .study-line[data-kind='trade'],
 [data-kind='mystic'] .study-line[data-kind='mystic'] { display: block; }
 
-.promises { margin-top: 1.5rem; padding: 1.25rem; text-align: left; color: #fff6e3; background: rgb(16 20 44 / .86); }
+.promises { margin-top: 1.5rem; text-align: left; }
 .promises h3 { margin: 0; font: 400 1.25rem/1.4 var(--pixel); }
-.promises ul { margin: .25rem 0 1rem; padding-left: 1.2rem; line-height: 1.6; }
+.promises ul { margin: .25rem 0 1rem; padding-left: 1.2rem; line-height: 1.6; word-break: keep-all; }
+
+/* The words pass over the picture, which stays. */
+#stage { display: none; }
+.live #stage { display: block; position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; z-index: -1; }
+#stage canvas { display: block; image-rendering: pixelated; }
+.live section { height: calc(var(--screens) * 100lvh); min-height: 0; }
+.live .words { position: sticky; top: 5.5rem; opacity: 0; transition: opacity .3s; }
+.live .now .words { opacity: 1; }
