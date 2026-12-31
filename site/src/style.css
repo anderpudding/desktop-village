@@ -8,6 +8,7 @@
   --ink: #2b3047;
   --paper: #fff6e3;
   --roof: #8f4e3d;
+  --top: 5.5rem;
   --pixel: 'Tucktown Pixel', ui-monospace, monospace;
   font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   color: var(--ink);
@@ -69,7 +70,7 @@ h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--p
 .live #stage { display: block; position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; z-index: -1; }
 #stage canvas { display: block; image-rendering: pixelated; }
 .live section { height: calc(var(--screens) * 100lvh); min-height: 0; }
-.live .words { position: sticky; top: 5.5rem; opacity: 0; transition: opacity .3s; }
+.live .words { position: sticky; top: min(var(--top), var(--room, 100vh)); opacity: 0; transition: opacity .3s; }
 .live .now .words { opacity: 1; }
 .live .track { height: 100%; pointer-events: none; }
 .live .now .words { pointer-events: auto; }
@@ -117,9 +118,13 @@ h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--p
 .link { display: none; border: 0; background: none; padding: .6rem; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .live .link { display: inline-block; }
 
+/* The last Mac stands on the right. */
+@media (min-aspect-ratio: 1/1) { .live #home .words { width: min(36rem, 41%); margin-left: 3.5%; } }
+
 /* A phone on its side: words on the left, the picture on the right. */
 @media (max-height: 499px) and (orientation: landscape) {
-  .live .words { top: 4.25rem; width: 42%; margin-left: 1.25rem; padding: .75rem; font-size: .85rem; }
+  :root { --top: 4.25rem; }
+  .live .words { width: 42%; margin-left: 1.25rem; padding: .75rem; font-size: .85rem; }
   section { padding-top: 4.25rem; }
   h1, h2 { font-size: 1.35rem; margin-bottom: .4rem; }
 }

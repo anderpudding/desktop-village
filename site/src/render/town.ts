@@ -7,6 +7,8 @@ import { ease, part, type StoryPose } from '../story/pose'
 import type { SkyPhase } from '../story/sky'
 import type { Art, Frame } from './art'
 import { screenSize } from './desk'
+import { litWindows, standingAt, type Standing } from './growth'
+import { SMOKE, smokeFrame, smokeTexture } from './smoke'
 
 // Before any colour is made: they are the app's own numbers, used as they are.
 ColorManagement.enabled = false
@@ -33,13 +35,17 @@ export class TownView {
   private readonly lit: MeshBasicMaterial
   private readonly glowing: MeshBasicMaterial
   private readonly geometries = new Map<string, BufferGeometry>()
-  private readonly villages = new Map<string, { group: Group; windows: Group }>()
+  /** By the building's key, so it is the same one at every level. */
+  private readonly houses = new Map<string, { group: Group; walls: Mesh; windows: Mesh; smoke: Mesh[] }>()
+  private readonly fumes = new MeshBasicMaterial({ map: smokeTexture(), transparent: true, depthWrite: false })
+  private readonly puffs: BufferGeometry[]
   private readonly skies = new Map<SkyPhase, { base: Layer; far: Layer[]; near: Layer[] }>()
   private readonly resident: Mesh
   private readonly file: Mesh
   private width = 1
   private height = 1
-  private shown = ''
+  private readonly relic = new Group()
+  private readonly shade: MeshBasicMaterial
 
   constructor(private readonly art: Art) {
     this.lit = new MeshBasicMaterial({ map: art.atlas, alphaTest: 0.5 })
@@ -54,7 +60,17 @@ export class TownView {
     }
     this.resident = this.sprite('resident:0:idle', this.lit)
     this.file = this.sprite('file:art', this.lit)
-    this.scene.add(this.resident, this.file)
+    this.scene.add(this.resident, this.file, this.relic)
+    this.puffs = Array.from({ length: SMOKE.frames }, (_, n) => {
+      const g = new PlaneGeometry(SMOKE.width, SMOKE.height).translate(SMOKE.width / 2 - SMOKE.originX, SMOKE.height / 2, 0)
+      showPart(g, n / SMOKE.frames, 0, (n + 1) / SMOKE.frames, 1)
+      return g
+    })
+    // Only its outline: what a relic looks like is for the player to find out.
+    this.shade = new MeshBasicMaterial({ map: art.atlas, alphaTest: 0.5, color: 0x3a3550 })
+    const outline = this.sprite('relic:unknown', this.shade)
+    outline.position.set(-3.5, 0, 0)
+    this.relic.add(outline, new Mesh(question(), new MeshBasicMaterial({ color: 0xffeba8 })))
   }
 
   resize(width: number, height: number) {
@@ -75,13 +91,15 @@ export class TownView {
     this.camera.position.set(left + this.width / 2 / zoom, bottom + this.height / 2 / zoom, this.distance / zoom)
     this.camera.updateProjectionMatrix()
 
-    const village = `${kind}:${Math.round(p.level)}`
-    if (village !== this.shown) {
-      this.hide(this.shown)
-      this.shown = village
-      this.village(kind, Math.round(p.level)).group.visible = true
-    }
-    this.villages.get(village)!.windows.visible = p.windows >= 0.5
+    const standing = standingAt(this.art.town.villages[kind], p.level)
+    this.build(standing, litWindows(standing, p.windows), p.smoke, seconds)
+
+    const lab = standing.find((i) => i.key === `building:${kind}`)!
+    const { w, h } = this.art.frames[lab.frame]!
+    this.relic.visible = p.relic > 0
+    // Out of the roof, and up until it is clear of it.
+    const lift = Math.round((h - 6 + 12 * p.relic) * zoom) / zoom
+    this.relic.position.set(Math.round((lab.x + w / 2) * zoom) / zoom, lift, -0.1)
 
     const { resident, file } = p
     this.resident.visible = resident.visible
@@ -128,6 +146,10 @@ export class TownView {
         l.mesh.material.dispose()
       }
     }
+    for (const g of this.puffs) g.dispose()
+    this.fumes.map!.dispose()
+    this.fumes.dispose()
+    this.shade.dispose()
     this.lit.dispose()
     this.glowing.dispose()
   }
@@ -139,19 +161,20 @@ export class TownView {
 
   // Sprites
 
-  /** Standing on 0, from its left edge; or around its middle. */
-  private geometry(name: string, centred = false): BufferGeometry {
-    const key = centred ? `${name}@` : name
+  /** Standing on 0, from its left edge; or around its middle. `rows`: only so many from the top. */
+  private geometry(name: string, centred = false, rows?: number): BufferGeometry {
+    const key = `${name}${centred ? '@' : ''}${rows ?? ''}`
     let g = this.geometries.get(key)
     if (!g) {
       const f: Frame | undefined = this.art.frames[name]
       if (!f) throw new Error(`no picture ${name}`)
       const image = this.art.atlas.image as { width: number; height: number }
+      const h = rows ?? f.h
       const [x, y] = centred ? [-f.w / 2, -f.h / 2] : [0, 0]
       const [u0, u1] = [f.x / image.width, (f.x + f.w) / image.width]
-      const [v0, v1] = [1 - (f.y + f.h) / image.height, 1 - f.y / image.height]
+      const [v0, v1] = [1 - (f.y + h) / image.height, 1 - f.y / image.height]
       g = new BufferGeometry()
-      g.setAttribute('position', new Float32BufferAttribute([x, y, 0, x + f.w, y, 0, x + f.w, y + f.h, 0, x, y + f.h, 0], 3))
+      g.setAttribute('position', new Float32BufferAttribute([x, y, 0, x + f.w, y, 0, x + f.w, y + h, 0, x, y + h, 0], 3))
       g.setAttribute('uv', new Float32BufferAttribute([u0, v0, u1, v0, u1, v1, u0, v1], 2))
       g.setIndex([0, 1, 2, 0, 2, 3])
       this.geometries.set(key, g)
@@ -163,30 +186,43 @@ export class TownView {
     return new Mesh(this.geometry(name), material)
   }
 
-  private village(kind: FileKind, level: number) {
-    const key = `${kind}:${level}`
-    let v = this.villages.get(key)
-    if (!v) {
-      v = { group: new Group(), windows: new Group() }
-      for (const i of this.art.town.villages[kind][level - 1]!) {
-        const z = i.rear ? -0.4 : 0
-        const house = this.sprite(i.frame, this.lit)
-        house.position.set(i.x, 0, z)
-        const windows = this.sprite(`${i.frame}#windows`, this.glowing)
-        windows.position.set(i.x, 0, z + 0.05)
-        v.group.add(house)
-        v.windows.add(windows)
+  private build(standing: Standing[], lit: Set<string>, smoke: number, seconds: number) {
+    this.fumes.color.copy(this.lit.color)
+    this.fumes.opacity = smoke
+    for (const h of this.houses.values()) h.group.visible = false
+    for (const i of standing) {
+      const { h } = this.art.frames[i.frame]!
+      const rows = Math.round(h * i.rise)
+      if (rows === 0) continue
+      let house = this.houses.get(i.key)
+      if (!house) {
+        house = { group: new Group(), walls: this.sprite(i.frame, this.lit), windows: this.sprite(i.frame, this.glowing), smoke: [] }
+        house.windows.position.z = 0.05
+        house.group.add(house.walls, house.windows)
+        this.scene.add(house.group)
+        this.houses.set(i.key, house)
       }
-      v.group.add(v.windows)
-      this.scene.add(v.group)
-      this.villages.set(key, v)
-    }
-    return v
-  }
+      house.group.visible = true
+      house.group.position.set(Math.round(i.x), 0, i.rear ? -0.4 : 0)
+      house.walls.geometry = this.geometry(i.frame, false, rows)
+      house.windows.visible = lit.has(i.key)
+      house.windows.geometry = this.geometry(`${i.frame}#windows`, false, rows)
 
-  private hide(key: string) {
-    const v = this.villages.get(key)
-    if (v) v.group.visible = false
+      const outlets = i.rise === 1 && smoke > 0 ? (this.art.town.chimneys[i.frame] ?? []) : []
+      outlets.forEach((o, n) => {
+        let puff = house.smoke[n]
+        if (!puff) {
+          puff = new Mesh(this.puffs[0]!, this.fumes)
+          puff.renderOrder = 5
+          house.smoke.push(puff)
+          house.group.add(puff)
+        }
+        puff.geometry = this.puffs[smokeFrame(seconds, i.key.length * 17 + o.x * 7)]!
+        // Behind every house, as in the app.
+        puff.position.set(o.x, o.y, i.rear ? -0.1 : -0.5)
+      })
+      house.smoke.forEach((puff, n) => (puff.visible = n < outlets.length))
+    }
   }
 
   // Sky
@@ -275,4 +311,18 @@ export class TownView {
 /** Shows this part of the texture on the whole plane. */
 function showPart(g: PlaneGeometry, u0: number, v0: number, u1: number, v1: number) {
   g.setAttribute('uv', new Float32BufferAttribute([u0, v1, u1, v1, u0, v0, u1, v0], 2))
+}
+
+/** A pixel question mark over the relic. */
+function question(): BufferGeometry {
+  const rows = ['.XXX.', 'X...X', '....X', '..XX.', '..X..', '.....', '..X..']
+  const corners: number[] = []
+  rows.forEach((row, n) =>
+    [...row].forEach((c, i) => {
+      if (c !== 'X') return
+      const [x, y] = [i - 2.5, 9 + rows.length - 1 - n]
+      corners.push(x, y, 0, x + 1, y, 0, x + 1, y + 1, 0, x, y, 0, x + 1, y + 1, 0, x, y + 1, 0)
+    }),
+  )
+  return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(corners, 3))
 }

@@ -15,12 +15,16 @@ export interface Town {
   groundY: number
   villages: Record<FileKind, Item[][]>
   groves: { frame: string; x: number; far: boolean }[]
+  /** By picture: just above each chimney's mouth, from the picture's lower left corner. */
+  chimneys: Record<string, { x: number; y: number }[] | undefined>
 }
 
 /** Everything the picture depends on. Town units are the app's logical pixels, with the ground at 0. */
 export interface StoryPose {
   /** 0: the whole desk, 1: the Mac's screen fills the view. */
   deskZoom: number
+  /** The desk is the one at the end of the story. */
+  ending: boolean
   /** `x`: the middle of the view; `y`: its bottom edge; `zoom` 1 is as in the app. */
   camera: { x: number; y: number; zoom: number }
   sky: { from: SkyPhase; to: SkyPhase; mix: number }
@@ -67,6 +71,7 @@ export function still(c: StoryContext): StoryPose {
   const a = anchors(c)
   return {
     deskZoom: 1,
+    ending: false,
     camera: { x: a.middle, y: a.ground, zoom: 1 },
     sky: { from: 'day', to: 'day', mix: 0 },
     level: 1,

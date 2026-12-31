@@ -43,6 +43,15 @@ import Testing
         for (n, tree) in trees.enumerated() { #expect(frames["grove:\(n)"]!.w <= tree.radius * 2 + 4) }
     }
 
+    @Test func smokeRisesFromTheTopOfAPictureInTheAtlas() {
+        let frames = SiteExport.atlas().frames, chimneys = SiteExport.town().chimneys
+        #expect(!chimneys.isEmpty)
+        for (name, outlets) in chimneys {
+            #expect(!outlets.isEmpty)
+            for o in outlets { #expect(o.x > 0 && o.x < frames[name]!.w && o.y > 0 && o.y <= frames[name]!.h) }
+        }
+    }
+
     @Test func theChosenFieldLeadsAndNothingDisappears() {
         for (name, levels) in SiteExport.town().villages {
             #expect(levels[0].contains { $0.frame == "building:\(name):1" })

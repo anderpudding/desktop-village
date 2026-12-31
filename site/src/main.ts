@@ -37,6 +37,11 @@ async function start() {
   /** A scene begins as its words come up, just before they reach the top. */
   const measure = () => {
     const early = holder.clientHeight * 0.3
+    // Words taller than the window come up until their end shows, and stay there.
+    for (const s of sections) {
+      const words = s.querySelector<HTMLElement>('.words')!
+      words.style.setProperty('--room', `${window.innerHeight - words.offsetHeight - 24}px`)
+    }
     tops = sections.map((s, i) => (i === 0 ? 0 : s.offsetTop - early))
     end = root.scrollHeight - window.innerHeight
   }

@@ -57,7 +57,7 @@ export class Stage {
     this.renderer.setRenderTarget(this.glass)
     this.town.render(this.renderer, true)
     this.renderer.setRenderTarget(null)
-    this.desk.apply(p.deskZoom, this.town.light)
+    this.desk.apply(p.deskZoom, this.town.light, p.ending)
     this.desk.render(this.renderer)
   }
 

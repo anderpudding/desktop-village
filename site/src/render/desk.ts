@@ -17,10 +17,14 @@ export function screenSize(width: number, height: number): { width: number; heig
   return { width: w + ((w - width) % 2), height: Math.max(height, Math.ceil(width / SCREEN)) }
 }
 
-/** Where the screen is when the whole desk shows: clear of the words, which are above it or on its left. */
-export function screenPlace(width: number, height: number, low: boolean): Rect {
+/**
+ * Where the screen is when the whole desk shows: clear of the words, which are above it or on its left.
+ * `low`: a phone on its side. `last`: at the end of the story, where there are more words.
+ */
+export function screenPlace(width: number, height: number, low: boolean, last = false): Rect {
   const s = screenSize(width, height)
-  const [maxW, maxH, x, y] = low ? [0.48, 0.62, 0.72, 0.55] : width > height ? [0.62, 0.48, 0.5, 0.62] : [0.88, 0.4, 0.5, width / height > 0.5 ? 0.67 : 0.56]
+  const squat = width / height > 0.5
+  const [maxW, maxH, x, y] = low || (last && width > height) ? [0.48, 0.62, 0.72, 0.55] : width > height ? [0.62, 0.48, 0.5, 0.62] : [0.88, 0.4, 0.5, last ? (squat ? 0.8 : 0.72) : squat ? 0.67 : 0.56]
   const scale = Math.min((maxW * width) / s.width, (maxH * height) / s.height)
   const [w, h] = [(s.width * scale) / width, (s.height * scale) / height]
   return { x: x - w / 2, y: y - h / 2, w, h }
@@ -37,7 +41,7 @@ export class DeskView {
   private readonly furniture = new Group()
   private width = 1
   private height = 1
-  private place: Rect = { x: 0, y: 0, w: 1, h: 1 }
+  private low = false
 
   constructor() {
     this.sun.position.set(-1, 2, 2.5)
@@ -53,7 +57,7 @@ export class DeskView {
   resize(width: number, height: number, low: boolean) {
     this.width = width
     this.height = height
-    this.place = screenPlace(width, height, low)
+    this.low = low
     const s = screenSize(width, height)
     this.glass.scale.set(s.width, s.height, 1)
     this.glass.position.set(0, s.height / 2, 0)
@@ -63,13 +67,14 @@ export class DeskView {
   }
 
   /** `zoom` 1: the bottom of the screen is the bottom of the view, one pixel for one pixel. */
-  apply(zoom: number, light: Color) {
+  apply(zoom: number, light: Color, last: boolean) {
+    const place = screenPlace(this.width, this.height, this.low, last)
     const s = screenSize(this.width, this.height)
-    const far = s.width / (this.place.w * this.width)
+    const far = s.width / (place.w * this.width)
     const scale = far ** (1 - zoom)
     // What the middle of the view looks at, when far away and when close.
-    const x = (0.5 - this.place.x - this.place.w / 2) * this.width * far
-    const y = s.height / 2 + (this.place.y + this.place.h / 2 - 0.5) * this.height * far
+    const x = (0.5 - place.x - place.w / 2) * this.width * far
+    const y = s.height / 2 + (place.y + place.h / 2 - 0.5) * this.height * far
     // Along with the scale rather than the zoom, so the screen grows on the spot.
     const near = far > 1 ? (far - scale) / (far - 1) : zoom
     this.camera.position.set(x * (1 - near), y + (this.height / 2 - y) * near, (this.height / 2 / Math.tan((FOV * Math.PI) / 360)) * scale)

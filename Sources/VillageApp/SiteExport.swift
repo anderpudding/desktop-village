@@ -15,10 +15,14 @@ enum SiteExport {
     /// `key` names the same building at every level; `frame` is its picture at this one.
     struct Item: Codable, Equatable { var key, frame: String; var x: Int; var rear: Bool }
     struct Grove: Codable, Equatable { var frame: String; var x: Int; var far: Bool }
+    /// Just above a chimney's mouth, from the lower left corner of its picture.
+    struct Outlet: Codable, Equatable { var x, y: Int }
     struct Town: Codable {
         var width, height, groundY: Int
         var villages: [String: [[Item]]]
         var groves: [Grove]
+        /// By the name of the picture they belong to.
+        var chimneys: [String: [Outlet]]
     }
 
     private static let art = AtlasArt()
@@ -34,7 +38,22 @@ enum SiteExport {
         var villages: [String: [[Item]]] = [:]
         for c in Category.allCases { villages[c.rawValue] = (1...8).map { items(level: $0, leader: c) } }
         return Town(width: size.width, height: size.height, groundY: size.groundY, villages: villages,
-                    groves: groveTrees().map(\.grove))
+                    groves: groveTrees().map(\.grove), chimneys: chimneys())
+    }
+
+    private static func chimneys() -> [String: [Outlet]] {
+        var all: [String: [Outlet]] = [:]
+        let plain = LandmarkAppearance(stage: 1, base: nil, accents: [])
+        func add(_ name: String, _ kind: PlacedKind) {
+            let outlets = art.chimneyOutlets(for: kind, landmark: plain).map { Outlet(x: $0.x, y: $0.y) }
+            if !outlets.isEmpty { all[name] = outlets }
+        }
+        for c in Category.allCases { for level in 1...8 { add("building:\(c.rawValue):\(level)", .building(c, level: level)) } }
+        for v in 0..<VillageLayout.houseVariantCount {
+            add("house:\(v):low", .house(variant: v, tall: false))
+            add("house:\(v):tall", .house(variant: v, tall: true))
+        }
+        return all
     }
 
     /// The same steps as VillageScene.refresh().

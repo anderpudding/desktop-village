@@ -83,3 +83,51 @@ test('going back returns to the same scene', async ({ page }) => {
   await page.goBack()
   await expect.poll(async () => (await state(page)).scene).toBe('meet')
 })
+
+for (const path of ['./', './ko/']) {
+  test(`the whole story at ${path}`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto(path)
+    for (const id of ['desk', 'fall', 'meet', 'study', 'grow', 'promise', 'home']) {
+      await goTo(page, id)
+      await expect(page.locator(`#${id} h1, #${id} h2`)).toBeVisible()
+      await expect(page.locator(`#${id} .words`)).toHaveCSS('opacity', '1')
+    }
+    expect(errors).toEqual([])
+  })
+
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 720]] as const) {
+    test(`all words can be read at ${path} ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto(path)
+      await page.waitForSelector('html.live[data-scene]')
+      const unread = await page.evaluate(async () => {
+        const missing = new Set([...document.querySelectorAll('.words h1, .words h2, .words h3, .words p, .words li, .words a, .words button')].filter((e) => getComputedStyle(e).display !== 'none' && e.getClientRects().length))
+        const header = document.querySelector('header')!.getBoundingClientRect().bottom
+        const end = document.documentElement.scrollHeight - innerHeight
+        for (let y = 0; ; y = Math.min(end, y + innerHeight / 6)) {
+          scrollTo({ top: y, behavior: 'instant' })
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+          for (const e of missing) {
+            const r = e.getBoundingClientRect()
+            if (e.closest('section')!.classList.contains('now') && r.top >= header - 8 && r.bottom <= innerHeight) missing.delete(e)
+          }
+          if (y >= end) break
+        }
+        return [...missing].map((e) => e.textContent!.trim().slice(0, 40))
+      })
+      expect(unread).toEqual([])
+    })
+  }
+}
+
+test('long words rest at their end, not cut off', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./')
+  await goTo(page, 'promise')
+  const box = (await page.locator('#promise .words').boundingBox())!
+  expect(box.height).toBeGreaterThan(568)
+  expect(box.y + box.height).toBeLessThanOrEqual(568)
+})
