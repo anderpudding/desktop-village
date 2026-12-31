@@ -6,6 +6,7 @@ import type { FileKind } from '../copy'
 import { ease, part, type StoryPose } from '../story/pose'
 import type { SkyPhase } from '../story/sky'
 import type { Art, Frame } from './art'
+import { screenSize } from './desk'
 
 // Before any colour is made: they are the app's own numbers, used as they are.
 ColorManagement.enabled = false
@@ -60,9 +61,6 @@ export class TownView {
     this.width = width
     this.height = height
     this.camera.aspect = width / height
-    this.flat.right = width
-    this.flat.top = height
-    this.flat.updateProjectionMatrix()
     for (const s of this.skies.values()) for (const l of [s.base, ...s.far, ...s.near]) l.mesh.removeFromParent()
     this.skies.clear()
   }
@@ -100,11 +98,26 @@ export class TownView {
     this.applySky(p, seconds)
   }
 
-  render(renderer: WebGLRenderer) {
+  /** `whole`: as much as the Mac's screen shows, rather than what fits the view. */
+  render(renderer: WebGLRenderer, whole = false) {
+    const s = screenSize(this.width, this.height)
+    const side = whole ? (s.width - this.width) / 2 : 0
+    const above = whole ? s.height - this.height : 0
+    if (whole) this.camera.setViewOffset(this.width, this.height, -side, -above, s.width, s.height)
+    else this.camera.clearViewOffset()
+    this.flat.left = -side
+    this.flat.right = this.width + side
+    this.flat.top = this.height + above
+    this.flat.updateProjectionMatrix()
     renderer.clear()
     renderer.render(this.backdrop, this.flat)
     renderer.clearDepth()
     renderer.render(this.scene, this.camera)
+  }
+
+  /** The light everything stands in. */
+  get light() {
+    return this.lit.color
   }
 
   dispose() {
@@ -211,11 +224,12 @@ export class TownView {
       return { mesh: new Mesh(new PlaneGeometry(w, h), material), drift, shift: 0 }
     }
 
-    const base = layer(art.base, this.width, this.height)
-    base.mesh.position.set(this.width / 2, this.height / 2, 0)
-    const u = (town - this.width) / 2 / town
+    const s = screenSize(this.width, this.height)
+    const base = layer(art.base, s.width, s.height)
+    base.mesh.position.set(this.width / 2, s.height / 2, 0)
+    const u = (town - s.width) / 2 / town
     const v = -groundY / SKY_ROWS
-    showPart(base.mesh.geometry, u, v, 1 - u, v + this.height / SKY_ROWS)
+    showPart(base.mesh.geometry, u, v, 1 - u, v + s.height / SKY_ROWS)
     this.backdrop.add(base.mesh)
 
     /** Pushed back and enlarged as much, so at zoom 1 above the ground it is exactly the app's picture. */

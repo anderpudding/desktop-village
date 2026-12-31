@@ -1,3 +1,4 @@
+import { KINDS } from './story/kinds.ts'
 import { copy, type FileKind, type Lang, type SceneId } from './copy.ts'
 
 const REPO = 'https://github.com/anderpudding/desktop-village'
@@ -25,16 +26,21 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
       </div>`,
     home: `<div id="download">${download}
         <p class="small">${escape(c.ui.requirements)}</p>
+        <button type="button" class="link" data-again>${escape(c.ui.again)}</button>
         <p class="small"><a href="${REPO}${lang === 'ko' ? '/blob/main/docs/i18n/README.ko.md#시작하기' : '#quick-start'}">${escape(c.ui.tested)}</a>
           · <a href="${REPO}">${escape(c.ui.source)}</a></p>
       </div>`,
   }
+  const desktop = `<div id="desktop"><ul>${KINDS.map(
+    ({ id, color }) =>
+      `<li><button type="button" data-file="${id}" style="--file:${color}"><i class="file"></i><span>${escape(c.files[id].name)}</span></button></li>`,
+  ).join('')}</ul><div id="trash"><i class="bin"></i><span>${escape(c.ui.trash)}</span></div></div>`
   const sections = (Object.keys(c.scenes) as SceneId[])
     .map((id, i) => {
       const h = i === 0 ? 'h1' : 'h2'
       const s = c.scenes[id]
       return `<section id="${id}"><div class="track"><div class="words"><${h}>${escape(s.title)}</${h}>
-      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></div></section>`
+      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></div>${id === 'desk' ? desktop : ''}</section>`
     })
     .join('\n    ')
 

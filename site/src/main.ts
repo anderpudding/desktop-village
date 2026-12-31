@@ -1,21 +1,22 @@
-import type { SceneId } from './copy'
+import type { FileKind, SceneId } from './copy'
 import { loadArt } from './render/art'
 import { Stage } from './render/stage'
-import { Choice } from './story/kinds'
-import { poseAt } from './story/pose'
+import { Choice, KINDS } from './story/kinds'
+import { ease, poseAt } from './story/pose'
 import { locate, SCENES, scrollFor } from './story/timeline'
+import { mountPicker } from './ui/picker'
 
 const root = document.documentElement
 
 const PLACE = 'place:'
 
 /** Where the visitor was, if they are coming back to this page rather than opening it anew. */
-function recall(): { scene: SceneId; t: number } | undefined {
+function recall(): { scene: SceneId; t: number; kind: FileKind } | undefined {
   const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
   if (visit?.type !== 'reload' && visit?.type !== 'back_forward') return
   try {
     const p = JSON.parse(sessionStorage.getItem(PLACE + location.pathname) ?? 'null')
-    if (SCENES.some((s) => s.id === p?.scene) && p.t >= 0 && p.t <= 1) return p
+    if (SCENES.some((s) => s.id === p?.scene) && p.t >= 0 && p.t <= 1 && KINDS.some((k) => k.id === p.kind)) return p
   } catch {}
 }
 
@@ -49,6 +50,7 @@ async function start() {
     if (now === size) return
     size = now
     stage.resize(holder.clientWidth, holder.clientHeight, devicePixelRatio)
+    for (const [k, v] of Object.entries(stage.screen)) holder.parentElement!.style.setProperty(`--screen-${k}`, String(v))
     measure()
     go(place)
   }
@@ -60,13 +62,47 @@ async function start() {
   holder.append(canvas)
   root.classList.add('live')
   measure()
-  if (saved) place = saved
+  if (saved) {
+    place = saved
+    choice.kind = root.dataset.kind = saved.kind
+  }
   else if (location.hash && document.querySelector(location.hash)) {
     place = locate(document.querySelector<HTMLElement>(location.hash)!.offsetTop, tops, end)
   } else place = window.scrollY > 0 ? locate(window.scrollY, tops, end) : before
   resize()
   const first = pose()
   await Promise.all([art.sky(first.sky.from), art.sky(first.sky.to)])
+
+  /** Moves the page for the visitor, until they do it themselves. */
+  let ride = 0
+  const travel = (to: number, ms: number) => {
+    const from = window.scrollY
+    const began = performance.now()
+    cancelAnimationFrame(ride)
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - began) / ms))
+      window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' })
+      if (t < 1) ride = requestAnimationFrame(step)
+    }
+    ride = requestAnimationFrame(step)
+  }
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const) {
+    addEventListener(type, () => cancelAnimationFrame(ride), { passive: true })
+  }
+
+  const picker = mountPicker(document.getElementById('desktop')!, {
+    choice,
+    scene: () => locate(window.scrollY, tops, end).scene,
+    onDrop: (kind) => {
+      root.dataset.kind = kind
+      travel(scrollFor('fall', 0.12, tops, end), 1800)
+    },
+  })
+  document.querySelector('[data-again]')!.addEventListener('click', () => {
+    go({ scene: 'desk', t: 0 })
+    document.querySelector<HTMLElement>('#desktop')!.inert = false
+    document.querySelector<HTMLElement>(`[data-file="${choice.kind}"]`)!.focus({ preventScroll: true })
+  })
 
   const draw = (ms: number) => {
     place = locate(window.scrollY, tops, end)
@@ -77,6 +113,7 @@ async function start() {
       root.dataset.scene = place.scene
       for (const s of sections) s.classList.toggle('now', s.id === place.scene)
     }
+    picker.update(place.scene, place.t)
     root.dataset.t = place.t.toFixed(4)
     root.dataset.sky = p.sky.mix > 0.5 ? p.sky.to : p.sky.from
     requestAnimationFrame(draw)
@@ -88,7 +125,7 @@ async function start() {
   // state when it is set this late, but not session storage.
   addEventListener('pagehide', () => {
     try {
-      sessionStorage.setItem(PLACE + location.pathname, JSON.stringify(locate(window.scrollY, tops, end)))
+      sessionStorage.setItem(PLACE + location.pathname, JSON.stringify({ ...locate(window.scrollY, tops, end), kind: choice.kind }))
     } catch {} // Storage may be off; then a reload starts at the desk.
   })
   // The other skies, before they are needed.

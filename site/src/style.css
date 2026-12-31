@@ -29,7 +29,9 @@ header {
 }
 header strong { margin-right: auto; font: 400 1.5rem/1 var(--pixel); }
 header strong, header a[data-lang] { padding: .5rem .75rem; background: var(--paper); }
+header a { white-space: nowrap; }
 header a[data-lang] { font-size: .9rem; }
+@media (max-width: 400px) { header { gap: .5rem; } header strong { font-size: 1.1rem; } header .button { padding-inline: .6rem; font-size: .8rem; } }
 
 .button {
   display: inline-block; padding: .9rem 1.4rem;
@@ -73,3 +75,51 @@ h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--p
 .live .now .words { pointer-events: auto; }
 /* Short scenes: their words may reach into the next section, and stay until the scene is over. */
 .live #fall .track, .live #meet .track { height: calc(100% + 70lvh); }
+
+/* The Mac's screen, wherever the desk was drawn. --screen-* are shares of the view. */
+#desktop { display: none; }
+.live #desktop {
+  position: fixed; display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 2% 2.5%;
+  left: calc(var(--screen-x) * 100vw); top: calc(var(--screen-y) * 100lvh);
+  width: calc(var(--screen-w) * 100vw); height: calc(var(--screen-h) * 100lvh);
+}
+#desktop ul { display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-evenly; height: 100%; margin: 0; padding: 0; list-style: none; }
+#desktop li { display: grid; justify-items: center; }
+#desktop button, #trash {
+  display: grid; justify-items: center; gap: .3rem; min-width: 44px; min-height: 44px; padding: .25rem;
+  border: 0; background: none; color: inherit; font: inherit; font-size: clamp(.7rem, 1.2vw, .85rem); cursor: grab;
+}
+#desktop span { padding: 0 .35rem; background: var(--paper); white-space: nowrap; }
+#desktop button.dragged { z-index: 1; cursor: grabbing; }
+#desktop button:not(.dragged) { transition: translate .25s; }
+#desktop button:hover .file { translate: 0 -4px; }
+#trash { cursor: default; }
+#trash.open .bin { scale: 1.2; }
+
+.file, .bin { --px: clamp(4px, .55vw, 8px); display: block; width: calc(5 * var(--px)); height: calc(7 * var(--px)); }
+/* The app's own file, five by seven. */
+.file {
+  background:
+    linear-gradient(#a7a3ad, #a7a3ad) var(--px) calc(3 * var(--px)) / calc(3 * var(--px)) var(--px),
+    linear-gradient(#a7a3ad, #a7a3ad) var(--px) calc(5 * var(--px)) / calc(2 * var(--px)) var(--px),
+    linear-gradient(var(--file), var(--file)) 0 0 / 100% calc(2 * var(--px)),
+    #fff;
+  background-repeat: no-repeat;
+}
+.bin {
+  background:
+    linear-gradient(#5b5866, #5b5866) 0 var(--px) / 100% var(--px),
+    linear-gradient(#5b5866, #5b5866) calc(2 * var(--px)) 0 / var(--px) var(--px),
+    repeating-linear-gradient(90deg, #8d8a99 0 var(--px), #b9b6c4 var(--px) calc(2 * var(--px))) 0 calc(2 * var(--px)) / 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.link { display: none; border: 0; background: none; padding: .6rem; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.live .link { display: inline-block; }
+
+/* A phone on its side: words on the left, the picture on the right. */
+@media (max-height: 499px) and (orientation: landscape) {
+  .live .words { top: 4.25rem; width: 42%; margin-left: 1.25rem; padding: .75rem; font-size: .85rem; }
+  section { padding-top: 4.25rem; }
+  h1, h2 { font-size: 1.35rem; margin-bottom: .4rem; }
+}

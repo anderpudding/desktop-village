@@ -6,6 +6,9 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   use: { baseURL: `http://localhost:4173${base}` },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], locale: 'en-US' } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], locale: 'en-US' } },
+    { name: 'iphone', use: { ...devices['iPhone 15'], locale: 'en-US' } },
+  ],
   webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: `http://localhost:4173${base}`, reuseExistingServer: false },
 })

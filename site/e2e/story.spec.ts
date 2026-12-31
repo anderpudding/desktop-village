@@ -1,17 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-
-const state = (page: Page) =>
-  page.evaluate(() => ({ scene: document.documentElement.dataset.scene, t: Number(document.documentElement.dataset.t) }))
-
-/** Scrolls to the middle of a scene and waits until it is drawn. */
-async function goTo(page: Page, id: string) {
-  await page.waitForSelector('html.live')
-  await page.evaluate((i) => {
-    const s = document.getElementById(i)!
-    window.scrollTo({ top: s.offsetTop + s.offsetHeight / 2, behavior: 'instant' })
-  }, id)
-  await expect.poll(async () => (await state(page)).scene).toBe(id)
-}
+import { goTo, state } from './helpers'
 
 /** How many colours the picture has: an empty canvas has one. */
 async function colours(page: Page) {

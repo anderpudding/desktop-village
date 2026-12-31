@@ -1,4 +1,4 @@
-import type { FileKind, SceneId } from '../copy'
+import type { FileKind, SceneId } from '../copy.ts'
 
 /** Colours as in PixelCanvas.swift. */
 export const KINDS: readonly { id: FileKind; color: string }[] = [
