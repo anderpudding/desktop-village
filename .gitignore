@@ -7,3 +7,6 @@ __pycache__/
 *.py[cod]
 # 남이 만든 작업 도구. 저장소에 넣지 않고 각자의 컴퓨터에만 둔다.
 .agents/skills/
+site/node_modules/
+site/dist/
+site/test-results/

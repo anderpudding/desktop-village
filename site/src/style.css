@@ -1,0 +1,58 @@
+@font-face {
+  font-family: 'Tucktown Pixel';
+  src: url('/fonts/tucktown-pixel.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --ink: #2b3047;
+  --paper: #fff6e3;
+  --roof: #8f4e3d;
+  --pixel: 'Tucktown Pixel', ui-monospace, monospace;
+  font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  color: var(--ink);
+  background: #86bfe6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--ink); }
+
+.skip { position: fixed; left: 1rem; top: -4rem; z-index: 3; padding: .6rem 1rem; background: var(--paper); }
+.skip:focus { top: 1rem; }
+
+header {
+  position: fixed; inset: 0 0 auto; z-index: 2;
+  display: flex; align-items: center; gap: 1rem;
+  padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
+}
+header strong { margin-right: auto; font: 400 1.5rem/1 var(--pixel); }
+header a[data-lang] { padding: .5rem; font-size: .9rem; }
+
+.button {
+  display: inline-block; padding: .9rem 1.4rem;
+  color: #fff; background: var(--roof); text-decoration: none; font-weight: 600;
+  box-shadow: 0 4px 0 #5e3127;
+}
+.button:hover { background: #a05a47; }
+.button:active { transform: translateY(4px); box-shadow: none; }
+.small-button { padding: .5rem .9rem; font-size: .9rem; }
+.small { font-size: .9rem; }
+
+section { position: relative; min-height: 100svh; }
+.words { padding: 6rem 1.25rem 2rem; max-width: 44rem; margin: 0 auto; text-align: center; }
+h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.75rem, 5.2vw, 3.25rem)/1.25 var(--pixel); text-wrap: balance; word-break: keep-all; }
+.words p { margin: .5rem auto; max-width: 34rem; line-height: 1.6; text-wrap: pretty; word-break: keep-all; }
+
+.study-line { display: none; font-weight: 600; }
+[data-kind='art'] .study-line[data-kind='art'],
+[data-kind='history'] .study-line[data-kind='history'],
+[data-kind='music'] .study-line[data-kind='music'],
+[data-kind='tech'] .study-line[data-kind='tech'],
+[data-kind='trade'] .study-line[data-kind='trade'],
+[data-kind='mystic'] .study-line[data-kind='mystic'] { display: block; }
+
+.promises { margin-top: 1.5rem; padding: 1.25rem; text-align: left; color: #fff6e3; background: rgb(16 20 44 / .86); }
+.promises h3 { margin: 0; font: 400 1.25rem/1.4 var(--pixel); }
+.promises ul { margin: .25rem 0 1rem; padding-left: 1.2rem; line-height: 1.6; }

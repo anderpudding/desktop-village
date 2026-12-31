@@ -1,0 +1,73 @@
+import { copy, type FileKind, type Lang, type SceneId } from './copy.ts'
+
+const REPO = 'https://github.com/anderpudding/desktop-village'
+export const RELEASES = `${REPO}/releases/latest`
+
+const escape = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** The whole document for one language, readable before any script runs. `siteUrl` ends with a slash. */
+export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: string }): string {
+  const c = copy[lang]
+  const other: Lang = lang === 'ko' ? 'en' : 'ko'
+  const url = (l: Lang) => new URL(l === 'ko' ? 'ko/' : '', opts.siteUrl).href
+  const base = new URL(opts.siteUrl).pathname
+  const list = (lines: string[]) => `<ul>${lines.map((l) => `<li>${escape(l)}</li>`).join('')}</ul>`
+  const download = `<a class="button" data-download href="${escape(opts.downloadUrl)}">${escape(c.ui.download)}</a>`
+
+  const kinds = Object.entries(c.files) as [FileKind, { name: string; study: string }][]
+  const more: Partial<Record<SceneId, string>> = {
+    study: kinds.map(([k, f]) => `<p class="study-line" data-kind="${k}">${escape(f.study)}</p>`).join(''),
+    promise: `<div class="promises">
+        <div><h3>${escape(c.ui.looksTitle)}</h3>${list(c.promise.looks)}</div>
+        <div><h3>${escape(c.ui.neverTitle)}</h3>${list(c.promise.never)}</div>
+        <p>${escape(c.promise.access)}</p>
+      </div>`,
+    home: `<div id="download">${download}
+        <p class="small">${escape(c.ui.requirements)}</p>
+        <p class="small"><a href="${REPO}${lang === 'ko' ? '/blob/main/docs/i18n/README.ko.md#시작하기' : '#quick-start'}">${escape(c.ui.tested)}</a>
+          · <a href="${REPO}">${escape(c.ui.source)}</a></p>
+      </div>`,
+  }
+  const sections = (Object.keys(c.scenes) as SceneId[])
+    .map((id, i) => {
+      const h = i === 0 ? 'h1' : 'h2'
+      const s = c.scenes[id]
+      return `<section id="${id}"><div class="words"><${h}>${escape(s.title)}</${h}>
+      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></section>`
+    })
+    .join('\n    ')
+
+  return `<!doctype html>
+<html lang="${lang}" data-kind="art">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>${escape(c.meta.title)}</title>
+    <meta name="description" content="${escape(c.meta.description)}" />
+    <link rel="canonical" href="${url(lang)}" />
+    <link rel="alternate" hreflang="en" href="${url('en')}" />
+    <link rel="alternate" hreflang="ko" href="${url('ko')}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${url(lang)}" />
+    <meta property="og:title" content="${escape(c.meta.title)}" />
+    <meta property="og:description" content="${escape(c.meta.description)}" />
+    <meta property="og:image" content="${new URL(`og/${lang}.png`, opts.siteUrl).href}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#download">${escape(c.ui.skipToDownload)}</a>
+    <header>
+      <strong>Tucktown</strong>
+      <a data-lang="${other}" hreflang="${other}" lang="${other}" href="${base}${other === 'ko' ? 'ko/' : ''}">${escape(c.ui.language)}</a>
+      ${download.replace('class="button"', 'class="button small-button"')}
+    </header>
+    <main>
+    ${sections}
+    </main>
+  </body>
+</html>
+`
+}
