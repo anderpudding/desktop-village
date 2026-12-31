@@ -121,3 +121,16 @@ for (const hash of ['utm_source=x', '/a', '%EC%B1%85', '%']) {
     await page.waitForSelector('html.live[data-scene="desk"]')
   })
 }
+
+for (const path of ['./', './ko/']) {
+  test(`the header fits a small phone with wide letters: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto(path)
+    await page.waitForSelector('html.live[data-scene]')
+    // Other systems' letters are wider than the Mac's.
+    await page.addStyleTag({ content: 'header a { letter-spacing: .12em }' })
+    const b = (await page.locator('header .button').boundingBox())!
+    expect(b.x + b.width).toBeLessThanOrEqual(320)
+    expect(b.height).toBeLessThanOrEqual(64)
+  })
+}
