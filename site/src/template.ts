@@ -23,7 +23,7 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
     promise: `<div class="promises">
         <div><h3>${escape(c.ui.looksTitle)}</h3>${list(c.promise.looks)}</div>
         <div><h3>${escape(c.ui.neverTitle)}</h3>${list(c.promise.never)}</div>
-        <p>${escape(c.promise.access)}</p>
+        <p class="fine">${escape(c.promise.access)}</p>
       </div>`,
     home: `<div id="download"><button type="button" class="button" data-send hidden>${escape(c.ui.sendToMac)}</button>
         <p role="status" data-copied="${escape(c.ui.copied)}"></p>
