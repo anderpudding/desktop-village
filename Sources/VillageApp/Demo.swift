@@ -20,6 +20,7 @@ import VillageCore
 ///     DV_DEMO_VISIT_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, export actual home/research visits
 ///     DV_DEMO_ROUTINE_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, measure daily habits and record a settled scene
 ///     DV_DEMO_WINDOW_WARMTH_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, record visit-driven warm windows
+///     DV_DEMO_SITE_EXPORT=<folder>  write the art and street plans the website uses, and quit (see SiteExport)
 ///     DV_DEMO_SIZE=<w>x<h>    screen size in points for the snapshot (default: the main screen)
 ///     DV_UI_SNAPSHOT=<prefix> debug builds: write PNGs of the windows, in both languages, and quit (see UISnapshots)
 ///     DV_TRASH_DIR=<folder>   watch this folder instead of the trash; several with ":" (see TrashAccess)

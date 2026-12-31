@@ -9,6 +9,7 @@ Tucktown의 코드는 [MIT 라이선스](LICENSE)로 자유롭게 쓸 수 있지
 **그림에 들어가는 것**
 - `Resources/Art/`, `Resources/AppIcon.icns`
 - `docs/images/`, `docs/design-concepts/`
+- 웹사이트의 `site/public/art/`, `site/public/stills/`, `site/public/og/`
 - 그림을 만드는 파일: `scripts/art/`, `Sources/VillageApp/Art/ResidentArt.swift`, `Sources/VillageApp/Art/Placeholder*.swift`, `Sources/VillageApp/Scene/SkyClouds.swift`, `Sources/VillageApp/Scene/WoodlandGroves.swift`
 - 앱과 위의 파일들이 만들어 내는 마을, 건물, 주민, 유물, 하늘 그림
 
@@ -38,6 +39,7 @@ The code of Tucktown is free to use under the [MIT License](LICENSE). **The art 
 **What counts as art**
 - `Resources/Art/` and `Resources/AppIcon.icns`
 - `docs/images/` and `docs/design-concepts/`
+- the website's `site/public/art/`, `site/public/stills/` and `site/public/og/`
 - the files that make the pictures: `scripts/art/`, `Sources/VillageApp/Art/ResidentArt.swift`, `Sources/VillageApp/Art/Placeholder*.swift`, `Sources/VillageApp/Scene/SkyClouds.swift` and `Sources/VillageApp/Scene/WoodlandGroves.swift`
 - the pictures of the village, buildings, villagers, relics and sky that the app and these files produce
 

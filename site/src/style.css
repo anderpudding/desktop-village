@@ -1,0 +1,164 @@
+@font-face {
+  font-family: 'Tucktown Pixel';
+  src: url('/fonts/tucktown-pixel.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --ink: #2b3047;
+  --paper: #fff6e3;
+  --roof: #8f4e3d;
+  --top: 5.5rem;
+  --pixel: 'Tucktown Pixel', ui-monospace, monospace;
+  font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  color: var(--ink);
+  background: #86bfe6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--ink); }
+
+.skip { position: fixed; left: 1rem; top: -4rem; z-index: 3; padding: .6rem 1rem; background: var(--paper); }
+.skip:focus { top: 1rem; }
+
+header {
+  position: fixed; inset: 0 0 auto; z-index: 2;
+  display: flex; align-items: center; gap: 1rem;
+  padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
+}
+header strong { margin-right: auto; font: 400 1.5rem/1 var(--pixel); }
+header strong, header a[data-lang] { padding: .5rem .75rem; background: var(--paper); }
+header a { white-space: nowrap; }
+header a[data-lang] { font-size: .9rem; }
+@media (max-width: 400px) { header { gap: .5rem; } header strong { font-size: 1.1rem; } header .button { padding-inline: .6rem; font-size: .8rem; line-height: 1.2; white-space: normal; text-align: center; } }
+
+.button {
+  display: inline-block; padding: .9rem 1.4rem;
+  border: 0; color: #fff; background: var(--roof); text-decoration: none; font: inherit; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 0 #5e3127;
+}
+.button:hover { background: #a05a47; }
+.button:active { transform: translateY(4px); box-shadow: none; }
+.small-button { padding: .5rem .9rem; font-size: .9rem; }
+.small { font-size: .9rem; }
+
+section { position: relative; min-height: 100svh; }
+.words {
+  width: min(40rem, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 1.5rem 1.25rem; text-align: center;
+  background: var(--paper); box-shadow: 0 0 0 4px #d9b98c, 0 0 0 8px var(--roof), 0 14px 0 rgb(43 48 71 / .18);
+}
+section { padding-top: 5.5rem; }
+h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--pixel); text-wrap: balance; word-break: keep-all; }
+.words p { margin: .5rem auto; max-width: 34rem; line-height: 1.6; text-wrap: pretty; word-break: keep-all; }
+
+.study-line { display: none; font-weight: 600; }
+[data-kind='art'] .study-line[data-kind='art'],
+[data-kind='history'] .study-line[data-kind='history'],
+[data-kind='music'] .study-line[data-kind='music'],
+[data-kind='tech'] .study-line[data-kind='tech'],
+[data-kind='trade'] .study-line[data-kind='trade'],
+[data-kind='mystic'] .study-line[data-kind='mystic'] { display: block; }
+
+.promises { margin-top: 1.5rem; text-align: left; }
+.promises .fine { max-width: none; margin: 0; font-size: .7rem; line-height: 1.5; color: #62657a; }
+.promises h3 { margin: 0; font: 400 1.25rem/1.4 var(--pixel); }
+.promises ul { margin: .25rem 0 1rem; padding-left: 1.2rem; line-height: 1.6; word-break: keep-all; }
+
+/* The words pass over the picture, which stays. */
+#stage { display: none; }
+.live #stage { display: block; position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; z-index: -1; }
+#stage canvas { display: block; image-rendering: pixelated; }
+.live section { height: calc(var(--screens) * 100lvh); min-height: 0; }
+.live .words { position: sticky; top: min(var(--top), var(--room, 100vh)); opacity: 0; transition: opacity .3s; }
+.live .now .words { opacity: 1; }
+.live .track { height: 100%; pointer-events: none; }
+.live .now .words { pointer-events: auto; }
+/* Short scenes: their words may reach into the next section, and stay until the scene is over. */
+.live #fall .track, .live #meet .track { height: calc(100% + 70lvh); }
+
+nav { display: none; }
+.live nav { position: fixed; right: max(.5rem, env(safe-area-inset-right)); top: 50%; z-index: 2; display: flex; flex-direction: column; translate: 0 -50%; }
+nav a { position: relative; display: grid; place-items: center; width: 44px; height: 40px; }
+nav a::before { content: ''; width: 10px; height: 10px; background: var(--paper); box-shadow: 0 0 0 3px var(--ink); }
+nav a[aria-current]::before { background: var(--roof); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+nav span {
+  position: absolute; right: 100%; padding: .3rem .6rem; background: var(--paper); font-size: .85rem; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+nav a:hover span, nav a:focus-visible span { opacity: 1; }
+@media (max-width: 899px) and (orientation: portrait) {
+  .live nav { flex-direction: row; top: auto; right: auto; bottom: env(safe-area-inset-bottom); left: 50%; translate: -50% 0; }
+  nav span { right: auto; bottom: 100%; }
+}
+[hidden] { display: none !important; }
+#download [data-download]:not(.button) { display: inline-block; padding: .6rem; font-size: .9rem; }
+#download [role=status] { margin: .25rem; min-height: 1.6em; user-select: all; overflow-wrap: anywhere; }
+#download:not(:has([data-send]:not([hidden]))) [role=status] { display: none; }
+
+/* The Mac's screen, wherever the desk was drawn. --screen-* are shares of the view. */
+#desktop { display: none; }
+.live #desktop {
+  position: fixed; display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 2% 2.5%;
+  left: calc(var(--screen-x) * 100vw); top: calc(var(--screen-y) * 100lvh);
+  width: calc(var(--screen-w) * 100vw); height: calc(var(--screen-h) * 100lvh);
+}
+#desktop ul { display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-evenly; height: 100%; margin: 0; padding: 0; list-style: none; }
+#desktop li { display: grid; justify-items: center; }
+#desktop button, #trash {
+  display: grid; justify-items: center; gap: .3rem; min-width: 44px; min-height: 44px; padding: .25rem;
+  border: 0; background: none; color: inherit; font: inherit; font-size: clamp(.7rem, 1.2vw, .85rem); cursor: grab;
+}
+#desktop span { padding: 0 .35rem; background: var(--paper); white-space: nowrap; }
+#desktop button.dragged { z-index: 1; cursor: grabbing; }
+#desktop button:not(.dragged) { transition: translate .25s; }
+#desktop button:hover .file { translate: 0 -4px; }
+#trash { cursor: default; }
+#trash.open .bin { scale: 1.2; }
+
+.file, .bin { --px: clamp(4px, .55vw, 8px); display: block; width: calc(5 * var(--px)); height: calc(7 * var(--px)); }
+/* The app's own file, five by seven. */
+.file {
+  background:
+    linear-gradient(#a7a3ad, #a7a3ad) var(--px) calc(3 * var(--px)) / calc(3 * var(--px)) var(--px),
+    linear-gradient(#a7a3ad, #a7a3ad) var(--px) calc(5 * var(--px)) / calc(2 * var(--px)) var(--px),
+    linear-gradient(var(--file), var(--file)) 0 0 / 100% calc(2 * var(--px)),
+    #fff;
+  background-repeat: no-repeat;
+}
+.bin {
+  background:
+    linear-gradient(#5b5866, #5b5866) 0 var(--px) / 100% var(--px),
+    linear-gradient(#5b5866, #5b5866) calc(2 * var(--px)) 0 / var(--px) var(--px),
+    repeating-linear-gradient(90deg, #8d8a99 0 var(--px), #b9b6c4 var(--px) calc(2 * var(--px))) 0 calc(2 * var(--px)) / 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.link { display: none; border: 0; background: none; padding: .6rem; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.live .link, [data-still] .link { display: inline-block; }
+
+/* Without 3D: a picture to each scene. */
+.still { display: block; width: min(60rem, calc(100% - 2rem)); height: auto; margin: 2rem auto 0; image-rendering: pixelated; border: 4px solid var(--paper); }
+.live .still, #study .still { display: none; }
+html:not(.live) section { min-height: 0; padding-bottom: 2rem; }
+html:not(.live)[data-kind='art'] #study .still[data-kind='art'],
+html:not(.live)[data-kind='history'] #study .still[data-kind='history'],
+html:not(.live)[data-kind='music'] #study .still[data-kind='music'],
+html:not(.live)[data-kind='tech'] #study .still[data-kind='tech'],
+html:not(.live)[data-kind='trade'] #study .still[data-kind='trade'],
+html:not(.live)[data-kind='mystic'] #study .still[data-kind='mystic'] { display: block; }
+[data-still] #desktop { display: flex; justify-content: center; margin: 1rem; }
+[data-still] #desktop ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; height: auto; }
+[data-still] #trash { display: none; }
+
+/* The last Mac stands on the right. */
+@media (min-aspect-ratio: 1/1) { .live #home .words { width: min(36rem, 41%); margin-left: 3.5%; } }
+
+/* A phone on its side: words on the left, the picture on the right. */
+@media (max-height: 499px) and (orientation: landscape) {
+  :root { --top: 4.25rem; }
+  .live .words { width: 42%; margin-left: 1.25rem; padding: .75rem; font-size: .85rem; }
+  section { padding-top: 4.25rem; }
+  h1, h2 { font-size: 1.35rem; margin-bottom: .4rem; }
+}
