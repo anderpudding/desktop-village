@@ -1,0 +1,69 @@
+# Builds and checks the website in site/. It is published only from main, and only while the repository
+# variable SITE_PUBLIC is "true". SITE_URL is its public address, ending with a slash.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  pull_request:
+    paths: ['site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  # A deployment that has begun is left to finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SITE_URL: ${{ vars.SITE_URL || 'https://anderpudding.github.io/desktop-village/' }}
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SITE_PUBLIC == 'true' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Find the newest DMG
+        run: echo "DOWNLOAD_URL=$(node scripts/latest-release.mjs)" >> "$GITHUB_ENV"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm run check
+      - run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Try it in the browsers
+        run: BASE="$(node -p 'new URL(process.env.SITE_URL).pathname')" npm run e2e
+      - if: env.PUBLISH == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.SITE_PUBLIC == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -275,6 +275,8 @@ spctl -a -vv -t open --context context:primary-signature ~/Downloads/"Tucktown-$
 env -u DV_FEED_URL -u DV_SPARKLE_KEY -u DV_VERSION -u DV_BUILD DV_SIGN_IDENTITY="Apple Development" scripts/bundle.sh
 ```
 
+소개 웹사이트를 공개해 두었다면 내려받기 주소도 새 DMG로 저절로 바뀐다. GitHub의 Actions에서 **Website**가 끝난 뒤, 사이트의 내려받기 버튼이 새 버전을 받는지 본다. 실패했으면 거기서 **Run workflow**로 다시 돌린다.
+
 ### 문제가 있는 버전을 냈다면
 
 바로 앞 버전을 다시 "최신"으로 표시한다. 업데이트 목록과 내려받기 주소가 그 버전으로 돌아간다.
@@ -416,6 +418,7 @@ codesign -d -r- build/Tucktown.app
 - [ ] Safari로 받은 DMG에서 설치해 실행해 봤다
 - [ ] 이전 버전에서 **업데이트 확인…** 으로 실제로 업데이트됐다
 - [ ] 업데이트한 뒤에도 휴지통 권한이 켜져 있다
+- [ ] 웹사이트의 내려받기 버튼이 새 버전을 받는다 (사이트를 공개했다면)
 - [ ] 개발용 앱을 다시 만들어 두었다
 
 **처음 한 번**

@@ -1,0 +1,19 @@
+# A new version has a new DMG, whose address is written into the website when it is built.
+# Pages may be deployed from main only, so this asks main to do it rather than building from the tag.
+name: Website after a release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  actions: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh workflow run site.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
