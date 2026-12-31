@@ -7,6 +7,18 @@ import { locate, SCENES, scrollFor } from './story/timeline'
 
 const root = document.documentElement
 
+const PLACE = 'place:'
+
+/** Where the visitor was, if they are coming back to this page rather than opening it anew. */
+function recall(): { scene: SceneId; t: number } | undefined {
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+  if (visit?.type !== 'reload' && visit?.type !== 'back_forward') return
+  try {
+    const p = JSON.parse(sessionStorage.getItem(PLACE + location.pathname) ?? 'null')
+    if (SCENES.some((s) => s.id === p?.scene) && p.t >= 0 && p.t <= 1) return p
+  } catch {}
+}
+
 async function start() {
   const art = await loadArt(`${import.meta.env.BASE_URL}art/`)
   const holder = document.getElementById('stage')!
@@ -42,7 +54,7 @@ async function start() {
   }
 
   // The page is much longer once it is live, so the browser cannot restore its own position.
-  const saved = history.state?.story as typeof place | undefined
+  const saved = recall()
   history.scrollRestoration = 'manual'
   const before = place
   holder.append(canvas)
@@ -72,10 +84,13 @@ async function start() {
   requestAnimationFrame(draw)
 
   addEventListener('resize', resize)
-  // Located again: the last frame may be older than the last scroll.
-  const remember = () => history.replaceState({ ...history.state, story: locate(window.scrollY, tops, end) }, '')
-  addEventListener('scrollend', remember)
-  addEventListener('pagehide', remember)
+  // Located again: the last frame may be older than the last scroll. Browsers may drop a history entry's
+  // state when it is set this late, but not session storage.
+  addEventListener('pagehide', () => {
+    try {
+      sessionStorage.setItem(PLACE + location.pathname, JSON.stringify(locate(window.scrollY, tops, end)))
+    } catch {} // Storage may be off; then a reload starts at the desk.
+  })
   // The other skies, before they are needed.
   for (const phase of ['day', 'sunset', 'night'] as const) await art.sky(phase).catch(() => {})
 }

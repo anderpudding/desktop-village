@@ -33,8 +33,8 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
     .map((id, i) => {
       const h = i === 0 ? 'h1' : 'h2'
       const s = c.scenes[id]
-      return `<section id="${id}"><div class="words"><${h}>${escape(s.title)}</${h}>
-      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></section>`
+      return `<section id="${id}"><div class="track"><div class="words"><${h}>${escape(s.title)}</${h}>
+      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></div></section>`
     })
     .join('\n    ')
 

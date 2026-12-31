@@ -69,3 +69,7 @@ h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--p
 .live section { height: calc(var(--screens) * 100lvh); min-height: 0; }
 .live .words { position: sticky; top: 5.5rem; opacity: 0; transition: opacity .3s; }
 .live .now .words { opacity: 1; }
+.live .track { height: 100%; pointer-events: none; }
+.live .now .words { pointer-events: auto; }
+/* Short scenes: their words may reach into the next section, and stay until the scene is over. */
+.live #fall .track, .live #meet .track { height: calc(100% + 70lvh); }

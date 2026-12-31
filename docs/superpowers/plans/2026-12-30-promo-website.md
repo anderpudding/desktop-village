@@ -255,7 +255,7 @@ export type Scene = (t: number, c: StoryContext) => StoryPose
 export function poseAt(scene: SceneId, t: number, c: StoryContext): StoryPose
 ```
 
-마을 좌표는 앱의 논리 픽셀이다. `x`는 0~640, `y`는 땅이 0이고 위가 +. 장면 길이는 `desk 1.5, fall 2, meet 2, study 2, grow 3, promise 2.5, home 1.5`에서 시작한다.
+마을 좌표는 앱의 논리 픽셀이다. `x`는 0~640, `y`는 땅이 0이고 위가 +. 장면 길이는 `desk 1.5, fall 1.35, meet 1.35, study 2, grow 3, promise 2.5, home 1.5`다. 낙하와 마중은 2에서 시작했다가, 중간 확인에서 사용자가 더 빠르게 바꿨다.
 
 - [ ] **Step 1: 실패하는 테스트 쓰기**
 

@@ -54,10 +54,10 @@ test('scrolling back rewinds', async ({ page }) => {
   await expect.poll(async () => (await state(page)).scene).toBe('desk')
 })
 
-test('nothing is fetched from other hosts, and nothing fails', async ({ page }) => {
+test('nothing is fetched from other hosts, and nothing fails', async ({ page, baseURL }) => {
   const elsewhere: string[] = []
   const errors: string[] = []
-  page.on('request', (r) => { if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).host !== 'localhost:4173') elsewhere.push(r.url()) })
+  page.on('request', (r) => { if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).host !== new URL(baseURL!).host) elsewhere.push(r.url()) })
   page.on('response', (r) => { if (r.status() >= 400) errors.push(r.url()) })
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('./')
@@ -73,4 +73,25 @@ test('one scene speaks at a time', async ({ page }) => {
     await expect(page.locator(`#${id} .words`)).toHaveCSS('opacity', '1')
     await expect(page.locator(`section:not(#${id}) .words`).first()).toHaveCSS('opacity', '0')
   }
+})
+
+test('the words stay put until their short scene is over', async ({ page }) => {
+  await page.goto('./')
+  for (const [id, next] of [['fall', 'meet'], ['meet', 'study']] as const) {
+    await goTo(page, id)
+    // Just before the next scene, which begins 0.3 screens ahead of its section.
+    await page.evaluate((n) => scrollTo({ top: document.getElementById(n)!.offsetTop - innerHeight * 0.32, behavior: 'instant' }), next)
+    await expect.poll(async () => (await state(page)).scene).toBe(id)
+    expect((await page.locator(`#${id} .words`).boundingBox())!.y).toBeCloseTo(88, 0)
+  }
+})
+
+test('going back returns to the same scene', async ({ page }) => {
+  await page.goto('./')
+  await goTo(page, 'meet')
+  await page.goto('./ko/')
+  await page.waitForSelector('html.live')
+  expect((await state(page)).scene).not.toBe('meet')
+  await page.goBack()
+  await expect.poll(async () => (await state(page)).scene).toBe('meet')
 })

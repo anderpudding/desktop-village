@@ -3,8 +3,8 @@ import type { SceneId } from '../copy'
 /** In the order of the page; `length` is in screens. */
 export const SCENES: readonly { id: SceneId; length: number }[] = [
   { id: 'desk', length: 1.5 },
-  { id: 'fall', length: 2 },
-  { id: 'meet', length: 2 },
+  { id: 'fall', length: 1.35 },
+  { id: 'meet', length: 1.35 },
   { id: 'study', length: 2 },
   { id: 'grow', length: 3 },
   { id: 'promise', length: 2.5 },
