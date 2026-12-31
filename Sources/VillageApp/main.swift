@@ -61,6 +61,13 @@ private func drawPictures(_ environment: [String: String], _ demo: DemoOptions) 
         DemoSnapshots.write(to: path, demo)
         drew = true
     }
+    if let folder = environment["DV_DEMO_SITE_EXPORT"], !folder.isEmpty {
+        do { try SiteExport.write(to: URL(fileURLWithPath: folder, isDirectory: true)) } catch {
+            print("cannot write \(folder): \(error)")
+            exit(1)
+        }
+        drew = true
+    }
     return drew
 }
 #endif
