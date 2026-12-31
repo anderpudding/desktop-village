@@ -36,7 +36,7 @@ header a[data-lang] { font-size: .9rem; }
 
 .button {
   display: inline-block; padding: .9rem 1.4rem;
-  color: #fff; background: var(--roof); text-decoration: none; font-weight: 600;
+  border: 0; color: #fff; background: var(--roof); text-decoration: none; font: inherit; font-weight: 600; cursor: pointer;
   box-shadow: 0 4px 0 #5e3127;
 }
 .button:hover { background: #a05a47; }
@@ -76,6 +76,25 @@ h1, h2 { margin: 0 0 .75rem; font: 400 clamp(1.5rem, 4.4vw, 2.5rem)/1.25 var(--p
 .live .now .words { pointer-events: auto; }
 /* Short scenes: their words may reach into the next section, and stay until the scene is over. */
 .live #fall .track, .live #meet .track { height: calc(100% + 70lvh); }
+
+nav { display: none; }
+.live nav { position: fixed; right: max(.5rem, env(safe-area-inset-right)); top: 50%; z-index: 2; display: flex; flex-direction: column; translate: 0 -50%; }
+nav a { position: relative; display: grid; place-items: center; width: 44px; height: 40px; }
+nav a::before { content: ''; width: 10px; height: 10px; background: var(--paper); box-shadow: 0 0 0 3px var(--ink); }
+nav a[aria-current]::before { background: var(--roof); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+nav span {
+  position: absolute; right: 100%; padding: .3rem .6rem; background: var(--paper); font-size: .85rem; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+nav a:hover span, nav a:focus-visible span { opacity: 1; }
+@media (max-width: 899px) and (orientation: portrait) {
+  .live nav { flex-direction: row; top: auto; right: auto; bottom: env(safe-area-inset-bottom); left: 50%; translate: -50% 0; }
+  nav span { right: auto; bottom: 100%; }
+}
+[hidden] { display: none !important; }
+#download [data-download]:not(.button) { display: inline-block; padding: .6rem; font-size: .9rem; }
+#download [role=status] { margin: .25rem; min-height: 1.6em; user-select: all; overflow-wrap: anywhere; }
+#download:not(:has([data-send]:not([hidden]))) [role=status] { display: none; }
 
 /* The Mac's screen, wherever the desk was drawn. --screen-* are shares of the view. */
 #desktop { display: none; }

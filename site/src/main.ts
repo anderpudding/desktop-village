@@ -4,9 +4,16 @@ import { Stage } from './render/stage'
 import { Choice, KINDS } from './story/kinds'
 import { ease, poseAt } from './story/pose'
 import { locate, SCENES, scrollFor } from './story/timeline'
+import { mountDownload } from './ui/download'
+import { mountLanguage } from './ui/language'
+import { mountNav } from './ui/nav'
 import { mountPicker } from './ui/picker'
 
 const root = document.documentElement
+
+mountDownload(document.getElementById('download')!)
+mountLanguage(document.querySelector<HTMLAnchorElement>('header [data-lang]')!, () => root.dataset.scene ?? 'desk')
+const mark = mountNav(document.querySelector('nav')!)
 
 const PLACE = 'place:'
 
@@ -26,6 +33,7 @@ async function start() {
   const canvas = document.createElement('canvas')
   const stage = new Stage(canvas, art)
   const choice = new Choice()
+  const nav = document.querySelector('nav')!
   const sections = SCENES.map((s) => document.getElementById(s.id)!)
   SCENES.forEach((s, i) => sections[i]!.style.setProperty('--screens', String(s.length)))
 
@@ -40,7 +48,7 @@ async function start() {
     // Words taller than the window come up until their end shows, and stay there.
     for (const s of sections) {
       const words = s.querySelector<HTMLElement>('.words')!
-      words.style.setProperty('--room', `${window.innerHeight - words.offsetHeight - 24}px`)
+      words.style.setProperty('--room', `${window.innerHeight - words.offsetHeight - 24 - nav.offsetHeight * Number(getComputedStyle(nav).flexDirection === 'row')}px`)
     }
     tops = sections.map((s, i) => (i === 0 ? 0 : s.offsetTop - early))
     end = root.scrollHeight - window.innerHeight
@@ -109,6 +117,17 @@ async function start() {
     document.querySelector<HTMLElement>(`[data-file="${choice.kind}"]`)!.focus({ preventScroll: true })
   })
 
+  // The download is at the very end, once the Mac is back.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#download"], a[href="#home"]')) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault()
+      go({ scene: 'home', t: 1 })
+      if (a.classList.contains('skip')) {
+        requestAnimationFrame(() => document.querySelector<HTMLElement>('#download .button:not([hidden])')!.focus({ preventScroll: true }))
+      }
+    })
+  }
+
   const draw = (ms: number) => {
     place = locate(window.scrollY, tops, end)
     const p = pose()
@@ -116,6 +135,7 @@ async function start() {
     stage.render(p, choice.kind, ms / 1000)
     if (root.dataset.scene !== place.scene) {
       root.dataset.scene = place.scene
+      mark(place.scene)
       for (const s of sections) s.classList.toggle('now', s.id === place.scene)
     }
     picker.update(place.scene, place.t)

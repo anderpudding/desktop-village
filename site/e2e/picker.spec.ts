@@ -47,7 +47,7 @@ test('a keyboard is enough', async ({ page, browserName }) => {
   // Safari's Tab passes over buttons unless its user asks otherwise.
   if (browserName === 'webkit') await page.locator('[data-file="music"]').focus()
   else
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 24; i++) {
     await page.keyboard.press('Tab')
     if (await page.locator('[data-file="music"]').evaluate((b) => b === document.activeElement)) break
   }

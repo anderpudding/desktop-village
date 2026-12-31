@@ -20,7 +20,10 @@ export interface Copy {
     source: string
     looksTitle: string
     neverTitle: string
+    menu: string
   }
+  /** Of the scenes, for the menu. */
+  menu: Record<SceneId, string>
 }
 
 /** Korean follows docs/writing-tone.md: 해요체, and 합니다체 for the promises only. */
@@ -76,6 +79,10 @@ export const copy: Record<Lang, Copy> = {
       source: 'Source code on GitHub',
       looksTitle: 'What it looks at',
       neverTitle: 'What it never does',
+      menu: 'Scenes',
+    },
+    menu: {
+      desk: 'The desk', fall: 'The fall', meet: 'The villager', study: 'The study', grow: 'Growing', promise: 'Privacy', home: 'Download',
     },
   },
   ko: {
@@ -129,6 +136,10 @@ export const copy: Record<Lang, Copy> = {
       source: 'GitHub에서 코드 보기',
       looksTitle: '보는 것',
       neverTitle: '하지 않는 것',
+      menu: '장면',
+    },
+    menu: {
+      desk: '책상', fall: '낙하', meet: '마중', study: '연구', grow: '성장', promise: '개인정보', home: '내려받기',
     },
   },
 }

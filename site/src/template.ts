@@ -1,4 +1,5 @@
 import { KINDS } from './story/kinds.ts'
+import { LANGUAGE, redirectFor } from './ui/language.ts'
 import { copy, type FileKind, type Lang, type SceneId } from './copy.ts'
 
 const REPO = 'https://github.com/anderpudding/desktop-village'
@@ -24,7 +25,9 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
         <div><h3>${escape(c.ui.neverTitle)}</h3>${list(c.promise.never)}</div>
         <p>${escape(c.promise.access)}</p>
       </div>`,
-    home: `<div id="download">${download}
+    home: `<div id="download"><button type="button" class="button" data-send hidden>${escape(c.ui.sendToMac)}</button>
+        <p role="status" data-copied="${escape(c.ui.copied)}"></p>
+        ${download}
         <p class="small">${escape(c.ui.requirements)}</p>
         <button type="button" class="link" data-again>${escape(c.ui.again)}</button>
         <p class="small"><a href="${REPO}${lang === 'ko' ? '/blob/main/docs/i18n/README.ko.md#시작하기' : '#quick-start'}">${escape(c.ui.tested)}</a>
@@ -44,12 +47,19 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
     })
     .join('\n    ')
 
+  const menu = (Object.keys(c.scenes) as SceneId[])
+    .map((id) => `<a href="#${id}"><span>${escape(c.menu[id])}</span></a>`)
+    .join('')
+  // Before anything is drawn. Later visits follow the language chosen here.
+  const redirect = `(() => { let saved = null; try { saved = localStorage.getItem('${LANGUAGE}') } catch {}
+      if ((${redirectFor})('en', saved, navigator.languages || [])) location.replace('${base}ko/' + location.search + location.hash) })()`
+
   return `<!doctype html>
 <html lang="${lang}" data-kind="art">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>${escape(c.meta.title)}</title>
+${lang === 'en' ? `    <script>${redirect}</script>\n` : ''}    <title>${escape(c.meta.title)}</title>
     <meta name="description" content="${escape(c.meta.description)}" />
     <link rel="canonical" href="${url(lang)}" />
     <link rel="alternate" hreflang="en" href="${url('en')}" />
@@ -71,6 +81,7 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
       <a data-lang="${other}" hreflang="${other}" lang="${other}" href="${base}${other === 'ko' ? 'ko/' : ''}">${escape(c.ui.language)}</a>
       ${download.replace('class="button"', 'class="button small-button"')}
     </header>
+    <nav aria-label="${escape(c.ui.menu)}">${menu}</nav>
     <div id="stage" aria-hidden="true"></div>
     <main>
     ${sections}
