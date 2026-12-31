@@ -149,7 +149,10 @@ export async function startLive(o: {
     }, { signal })
   }
 
+  let last = 0
   const draw = (ms: number) => {
+    if (last) stage.quality.sample(ms - last)
+    last = ms
     place = locate(window.scrollY, tops, end)
     const p = pose()
     for (const phase of [p.sky.from, p.sky.to]) if (!art.skies.has(phase)) art.sky(phase).catch(() => {})
@@ -160,6 +163,7 @@ export async function startLive(o: {
       for (const s of sections) s.classList.toggle('now', s.id === place.scene)
     }
     picker.update(place.scene, place.t)
+    root.dataset.quality = String(stage.quality.level)
     root.dataset.t = place.t.toFixed(4)
     root.dataset.sky = p.sky.mix > 0.5 ? p.sky.to : p.sky.from
     frame = requestAnimationFrame(draw)

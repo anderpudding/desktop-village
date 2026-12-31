@@ -81,7 +81,7 @@ export class TownView {
     this.skies.clear()
   }
 
-  apply(p: StoryPose, kind: FileKind, seconds: number) {
+  apply(p: StoryPose, kind: FileKind, seconds: number, plain = false) {
     this.lit.color.copy(LIGHT[p.sky.from]).lerp(LIGHT[p.sky.to], p.sky.mix)
 
     // Whole pixels at any whole zoom, so nothing shimmers while the view moves.
@@ -113,7 +113,7 @@ export class TownView {
     this.file.position.set(Math.round(file.x * zoom) / zoom, Math.round(file.y * zoom) / zoom + 3.5, 0.4)
     this.file.rotation.z = file.turn
 
-    this.applySky(p, seconds)
+    this.applySky(p, seconds, plain)
   }
 
   /** `whole`: as much as the Mac's screen shows, rather than what fits the view. */
@@ -227,22 +227,26 @@ export class TownView {
 
   // Sky
 
-  private applySky(p: StoryPose, seconds: number) {
+  /** `plain`: with one band of clouds only, for slow devices. */
+  private applySky(p: StoryPose, seconds: number, plain: boolean) {
     const { from, to, mix } = p.sky
     for (const phase of [from, to]) {
       if (!this.skies.has(phase) && this.art.skies.has(phase)) this.skies.set(phase, this.buildSky(phase))
     }
-    const one = from === to || mix === 0 || !this.skies.has(to)
+    // Until a sky arrives, the one that is there stands in for it.
+    const only = !this.skies.has(from) ? to : from
+    if (!this.skies.has(only)) return
+    const one = from === to || mix === 0 || !this.skies.has(from) || !this.skies.has(to)
     for (const [phase, sky] of this.skies) {
-      const old = phase === from && (one || mix < 1)
+      const old = one ? phase === only : phase === from && mix < 1
       const next = !one && phase === to
       // The next sky covers the last one before that goes, so the clouds never thin out in between.
       const opacity = old ? (one ? 1 : Math.min(1, 2 - 2 * mix)) : next ? Math.min(1, 2 * mix) : 0
       // Quickly, so the two suns are hardly seen together.
       this.show(sky.base, old ? 1 : next ? ease(part(mix, 0.35, 0.65)) : 0, 0)
       sky.base.mesh.renderOrder = next ? 1 : 0
-      for (const l of sky.far) this.show(l, opacity, seconds)
-      for (const l of sky.near) this.show(l, opacity * 0.92 * part(p.camera.zoom, 3, 3.8), seconds)
+      sky.far.forEach((l, n) => this.show(l, plain && n > STOREYS ? 0 : opacity, seconds))
+      for (const l of sky.near) this.show(l, plain ? 0 : opacity * 0.92 * part(p.camera.zoom, 3, 3.8), seconds)
     }
   }
 

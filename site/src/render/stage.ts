@@ -3,6 +3,7 @@ import type { FileKind } from '../copy'
 import type { StoryPose } from '../story/pose'
 import type { Art } from './art'
 import { DeskView, screenPlace, screenSize, type Rect } from './desk'
+import { Quality } from './quality'
 import { TownView } from './town'
 import { fitViewport } from './viewport'
 
@@ -12,6 +13,7 @@ export class Stage {
   width = 1
   /** Where the Mac's screen is when the whole desk shows. */
   screen: Rect = { x: 0, y: 0, w: 1, h: 1 }
+  readonly quality = new Quality()
   private height = 1
   /** Finer pixels at the desk, or the shrunken street would lose its windows. */
   private fine = 1
@@ -46,9 +48,9 @@ export class Stage {
   }
 
   render(p: StoryPose, kind: FileKind, seconds: number) {
-    this.town.apply(p, kind, seconds)
+    this.town.apply(p, kind, seconds, this.quality.level > 0)
     const close = p.deskZoom >= 1
-    const pixels = close ? 1 : this.fine
+    const pixels = close || this.quality.level === 2 ? 1 : this.fine
     if (pixels !== this.drawn) {
       this.drawn = pixels
       this.renderer.setSize(this.width * pixels, this.height * pixels, false)
