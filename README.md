@@ -12,7 +12,7 @@
 
 A free idle pixel game that lives in your Mac's desktop wallpaper.
 
-[⬇️ Download](https://github.com/anderpudding/desktop-village/releases/latest) · [✨ What's New](#whats-new) · [🔒 Privacy](#what-it-looks-at-and-what-it-never-does) · [💬 Report a problem](https://github.com/anderpudding/desktop-village/issues)
+[🌐 Website](https://tucktown.app/) · [⬇️ Download](https://github.com/anderpudding/desktop-village/releases/latest) · [✨ What's New](#whats-new) · [🔒 Privacy](#what-it-looks-at-and-what-it-never-does) · [💬 Report a problem](https://github.com/anderpudding/desktop-village/issues)
 
 **English** · [한국어](docs/i18n/README.ko.md)
 

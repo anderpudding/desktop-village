@@ -12,7 +12,7 @@
 
 Mac 배경화면에서 혼자 굴러가는 무료 픽셀 게임이에요.
 
-[⬇️ 내려받기](https://github.com/anderpudding/desktop-village/releases/latest) · [✨ 새 소식](#새-소식) · [🔒 개인정보](#마을이-보는-것-하지-않는-것) · [💬 문제 알리기](https://github.com/anderpudding/desktop-village/issues)
+[🌐 웹사이트](https://tucktown.app/ko/) · [⬇️ 내려받기](https://github.com/anderpudding/desktop-village/releases/latest) · [✨ 새 소식](#새-소식) · [🔒 개인정보](#마을이-보는-것-하지-않는-것) · [💬 문제 알리기](https://github.com/anderpudding/desktop-village/issues)
 
 [English](../../README.md) · **한국어**
 
