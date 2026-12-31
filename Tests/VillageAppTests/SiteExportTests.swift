@@ -37,6 +37,12 @@ import Testing
         #expect(clean)
     }
 
+    @Test func aTreeIsNoWiderThanItsCrown() {
+        let frames = SiteExport.atlas().frames
+        let trees = WoodlandGroves.plan(framing: VillageFraming.compute(width: 640, metrics: AtlasArt()))
+        for (n, tree) in trees.enumerated() { #expect(frames["grove:\(n)"]!.w <= tree.radius * 2 + 4) }
+    }
+
     @Test func theChosenFieldLeadsAndNothingDisappears() {
         for (name, levels) in SiteExport.town().villages {
             #expect(levels[0].contains { $0.frame == "building:\(name):1" })

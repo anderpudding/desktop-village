@@ -70,7 +70,8 @@ enum SiteExport {
         WoodlandGroves.plan(framing: framing).enumerated().map { n, tree in
             let g = PixelCanvas(width: 80, height: 60)
             var local = tree
-            local.x = 40
+            // Its branches are kept inside the grove, whose ends are scene columns too.
+            local.x = 40; local.start += 40 - tree.x; local.end += 40 - tree.x
             WoodlandGroves.drawTree(g, tree: local, ground: 0)
             let left = (0..<g.width).first { x in (0..<g.height).contains { g.color(x, $0) != nil } } ?? 0
             return (Grove(frame: "grove:\(n)", x: tree.x - 40 + left, far: tree.far), g.cropped())
