@@ -36,14 +36,19 @@ export function renderPage(lang: Lang, opts: { siteUrl: string; downloadUrl: str
   }
   const desktop = `<div id="desktop"><ul>${KINDS.map(
     ({ id, color }) =>
-      `<li><button type="button" data-file="${id}" style="--file:${color}"><i class="file"></i><span>${escape(c.files[id].name)}</span></button></li>`,
+      `<li><button type="button" data-file="${id}" data-color="${color}" style="--file:${color}"><i class="file"></i><span>${escape(c.files[id].name)}</span></button></li>`,
   ).join('')}</ul><div id="trash"><i class="bin"></i><span>${escape(c.ui.trash)}</span></div></div>`
+  // As large as they are, so nothing moves when they arrive.
+  const still = (name: string, first: boolean, kind = '') =>
+    `<img class="still" src="${base}stills/${name}.png" width="960" height="540" alt=""${first ? '' : ' loading="lazy"'}${kind && ` data-kind="${kind}"`} />`
+  const stills = (id: SceneId) =>
+    id === 'study' ? KINDS.map((k) => still(`study-${k.id}`, false, k.id)).join('') : still(id, id === 'desk')
   const sections = (Object.keys(c.scenes) as SceneId[])
     .map((id, i) => {
       const h = i === 0 ? 'h1' : 'h2'
       const s = c.scenes[id]
       return `<section id="${id}"><div class="track"><div class="words"><${h}>${escape(s.title)}</${h}>
-      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></div>${id === 'desk' ? desktop : ''}</section>`
+      <p>${escape(s.body)}</p>${more[id] ?? ''}</div></div>${stills(id)}${id === 'desk' ? desktop : ''}</section>`
     })
     .join('\n    ')
 

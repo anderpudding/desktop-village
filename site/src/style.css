@@ -135,7 +135,21 @@ nav a:hover span, nav a:focus-visible span { opacity: 1; }
 }
 
 .link { display: none; border: 0; background: none; padding: .6rem; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
-.live .link { display: inline-block; }
+.live .link, [data-still] .link { display: inline-block; }
+
+/* Without 3D: a picture to each scene. */
+.still { display: block; width: min(60rem, calc(100% - 2rem)); height: auto; margin: 2rem auto 0; image-rendering: pixelated; border: 4px solid var(--paper); }
+.live .still, #study .still { display: none; }
+html:not(.live) section { min-height: 0; padding-bottom: 2rem; }
+html:not(.live)[data-kind='art'] #study .still[data-kind='art'],
+html:not(.live)[data-kind='history'] #study .still[data-kind='history'],
+html:not(.live)[data-kind='music'] #study .still[data-kind='music'],
+html:not(.live)[data-kind='tech'] #study .still[data-kind='tech'],
+html:not(.live)[data-kind='trade'] #study .still[data-kind='trade'],
+html:not(.live)[data-kind='mystic'] #study .still[data-kind='mystic'] { display: block; }
+[data-still] #desktop { display: flex; justify-content: center; margin: 1rem; }
+[data-still] #desktop ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; height: auto; }
+[data-still] #trash { display: none; }
 
 /* The last Mac stands on the right. */
 @media (min-aspect-ratio: 1/1) { .live #home .words { width: min(36rem, 41%); margin-left: 3.5%; } }

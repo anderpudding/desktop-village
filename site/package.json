@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run --dir test",
+    "stills": "node scripts/capture-stills.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

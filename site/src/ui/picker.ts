@@ -3,22 +3,27 @@ import type { Choice } from '../story/kinds'
 import { part } from '../story/pose'
 
 export interface Picker {
+  /** Where the visitor is; a file can be thrown away at the desk only. */
+  scene(): SceneId
+  /** Called with the file gone. */
+  dropped(): void
   /** Follows the scroll: the chosen file goes into the trash and the others fade. */
   update(scene: SceneId, t: number): void
+  /** For the page of stills, where the files stay as they are and the story is a jump away. */
+  rest(): void
 }
 
 /** The files on the Mac's screen. They are pressed, or dragged with a mouse; a finger is left to scroll. */
-export function mountPicker(
-  root: HTMLElement,
-  o: { choice: Choice; scene(): SceneId; onDrop(k: FileKind): void },
-): Picker {
+export function mountPicker(root: HTMLElement, choice: Choice): Picker {
   const files = [...root.querySelectorAll<HTMLButtonElement>('[data-file]')]
   const trash = root.querySelector<HTMLElement>('#trash')!
   let dragged = false
 
   const drop = (b: HTMLButtonElement) => {
     const kind = b.dataset.file as FileKind
-    if (o.choice.choose(kind, o.scene())) o.onDrop(kind)
+    if (!choice.choose(kind, picker.scene())) return
+    document.documentElement.dataset.kind = kind
+    picker.dropped()
   }
 
   for (const b of files) {
@@ -67,7 +72,18 @@ export function mountPicker(
   }
 
   let last = -1
-  return {
+  const jump = () => document.getElementById('fall')!.scrollIntoView({ behavior: 'instant' })
+  const picker: Picker = {
+    scene: () => 'desk',
+    dropped: jump,
+    rest() {
+      last = -1
+      root.inert = false
+      for (const e of [root, trash, ...files]) e.removeAttribute('style')
+      for (const b of files) b.style.setProperty('--file', b.dataset.color!)
+      picker.scene = () => 'desk'
+      picker.dropped = jump
+    },
     update(scene, t) {
       const gone = scene === 'desk' ? part(t, 0, 0.15) : 1
       if (gone === last) return
@@ -76,7 +92,7 @@ export function mountPicker(
       root.style.visibility = gone >= 1 ? 'hidden' : ''
       trash.style.opacity = String(1 - part(gone, 0.7, 1))
       for (const b of files) {
-        const chosen = b.dataset.file === o.choice.kind
+        const chosen = b.dataset.file === choice.kind
         b.style.opacity = String(chosen ? 1 - part(gone, 0.7, 1) : 1 - gone)
         if (gone === 0) b.style.translate = b.style.scale = ''
         else if (chosen) {
@@ -86,4 +102,5 @@ export function mountPicker(
       }
     },
   }
+  return picker
 }
