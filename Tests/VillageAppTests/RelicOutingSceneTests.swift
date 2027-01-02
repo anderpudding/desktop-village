@@ -91,6 +91,20 @@ import Testing
         #expect(view.relicSpritesInTown == 0 && view.surpriseMarksInTown == 0)
     }
 
+    @Test func switchingToAnIdenticalStreetClearsTheShowingImmediately() throws {
+        let view = view(["monday_mug"])
+        try #require(run(view) { isShowing(view) })
+        #expect(view.relicSpritesInTown == 1 && view.surpriseMarksInTown == 1)
+        var next = village([])
+        next.id = UUID()
+        view.show(village: next, groundInset: 4, sky: .day)
+        #expect(carrier(view) == nil)
+        #expect(view.residentsInTown.allSatisfy { $0.encounter == nil })
+        #expect(view.relicSpritesInTown == 0 && view.surpriseMarksInTown == 0)
+        view.tick(dt: 0.1)
+        #expect(view.relicSpritesInTown == 0 && view.surpriseMarksInTown == 0)
+    }
+
     @Test func preciousRelicsGlintOnTheWay() throws {
         for (relic, glints) in [("new_year_bell", true), ("monday_mug", false)] {
             let view = view([relic])

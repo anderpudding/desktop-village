@@ -195,7 +195,14 @@ final class VillageView: NSView, FrameDriven {
         }
         let content = Backdrop.Content(width: width, height: height, groundY: groundY, sky: shown.sky,
                                        items: items, landmark: landmark, framing: framing)
-        guard content != baked else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        guard content != baked else {
+            // Switching villages may end an outing even when their streets look the same.
+            placeActors()
+            return
+        }
         let skyChanged = baked?.sky != content.sky
         if skyChanged || baked?.items != content.items || baked?.width != content.width || baked?.landmark != content.landmark {
             windowWarmth = ResidentWindowWarmth()
@@ -203,14 +210,11 @@ final class VillageView: NSView, FrameDriven {
         }
         baked = content
 
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
         ambience = AmbientScene(content,art:art)
         placeAmbience()
         if skyChanged { dropVillagerImages() }
         configureTown(items: items, village: shown.village)
         placeActors()
-        CATransaction.commit()
     }
 
     private func configureTown(items: [PlacedItem], village: Village?) {

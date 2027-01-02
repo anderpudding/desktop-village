@@ -225,7 +225,9 @@ public struct TownSim: Sendable {
 
     private mutating func endOuting() {
         guard let over = outing else { return }
+        // Clear this first: cancelling a showing must not count as having seen the relic.
         outing = nil
+        if let pair = encounter, pair.showsRelic, pair.contains(over.resident) { endEncounter() }
         outingWait = Double.random(in: Self.outingWaits, using: &rng)
         if over.isFresh && !over.isOver { relics.putBack(over.relic) }
     }

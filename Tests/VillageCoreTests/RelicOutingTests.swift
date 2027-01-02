@@ -186,6 +186,28 @@ private func townWithCarrier(_ relics: [String] = ["a", "b"]) throws -> (TownSim
 }
 
 @Suite struct RelicShowingTests {
+    @Test func switchingVillagesEndsTheShowing() throws {
+        var sim = town(["a", "b"])
+        try #require(sim.run(atMost: 2000) { $0.villagers.contains { $0.encounter?.isSurprised == true } })
+        sim.configureRelics([], village: elsewhere)
+        #expect(sim.carrier == nil)
+        #expect(sim.villagers.allSatisfy { $0.encounter == nil })
+        _ = sim.step(dt: 0.05) { _ in 150 }
+        #expect(sim.villagers.allSatisfy { $0.encounter?.isSurprised != true })
+    }
+
+    @Test func changingEntrancesEndsTheShowingAndRetriesTheFreshRelic() throws {
+        var sim = town(["a", "b"])
+        sim.configureRelics(["a", "b", "new"], village: home)
+        try #require(sim.run(atMost: 120) { $0.villagers.contains { $0.encounter?.isSurprised == true } })
+        #expect(sim.carrier?.relic == "new")
+        sim.configureEntrances([doors[0]])
+        #expect(sim.carrier == nil)
+        #expect(sim.villagers.allSatisfy { $0.encounter == nil })
+        try #require(sim.run(atMost: 120) { $0.carrier != nil })
+        #expect(sim.carrier?.relic == "new")
+    }
+
     @Test func aCarrierShowsTheRelicOnceThenGoesHome() {
         var sim = town(["a", "b", "c"])
         var shows = 0, showsInOuting = 0, showing: [VillagerState]?, sinceShow: Double?
