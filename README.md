@@ -107,7 +107,7 @@ The first 30 files of a day count the most, so there's no need to throw away mor
 
 A study takes from 10 minutes to 2 hours, depending on how many files there are. It carries on while your Mac sleeps or the app is closed, and there's nothing to collect.
 
-Now and then, a relic turns up among the files. The villagers set it out in the village, and it gets a page in your Relic Book.
+Now and then, a relic turns up among the files. Every so often a villager brings one out to show around, and each gets a page in your Relic Book.
 
 ### What it looks at, and what it never does
 
