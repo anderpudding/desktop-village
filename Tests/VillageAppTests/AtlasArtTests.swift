@@ -109,8 +109,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
         })
         for width in [427, 480, 640] {
             let items = VillageLayout.compute(level: 4, buildingLevels: levels, leader: .mystic,
-                                             landmark: appearance, relics: village.placedRelics,
-                                             sceneWidth: width, metrics: art)
+                                             landmark: appearance, sceneWidth: width, metrics: art)
             #expect(items.allSatisfy { $0.x >= 0 && $0.x + $0.width <= width })
             #expect(zip(items, items.dropFirst()).allSatisfy { $0.x + $0.width <= $1.x })
             #expect(items.contains { $0.kind == .landmark && $0.width == 102 })
@@ -161,7 +160,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
         let levels = Dictionary(uniqueKeysWithValues: VillageCore.Category.allCases.map { ($0, village.buildingLevel($0)) })
         for width in [427, 480, 640] {
             let items = VillageLayout.compute(level: village.level, buildingLevels: levels, leader: village.leader,
-                                             landmark: appearance, relics: village.placedRelics, sceneWidth: width, metrics: study)
+                                             landmark: appearance, sceneWidth: width, metrics: study)
             #expect(items.allSatisfy { $0.x >= 0 && $0.x + $0.width <= width })
             #expect(zip(items, items.dropFirst()).allSatisfy { $0.x + $0.width <= $1.x })
             #expect(items.filter { if case .building = $0.kind { true } else { false } }.count == 6)
@@ -241,7 +240,7 @@ private let mysticHall = LandmarkAppearance(stage: 4, base: .mystic, accents: []
                 for width in [427, 480, 640] {
                     let levels = Dictionary(uniqueKeysWithValues: VillageCore.Category.allCases.map { ($0, min(8, stage + 1)) })
                     let items = VillageLayout.compute(level: stage, buildingLevels: levels, leader: base,
-                                                     landmark: appearance, relics: [], sceneWidth: width, metrics: art)
+                                                     landmark: appearance, sceneWidth: width, metrics: art)
                     #expect(items.filter { if case .building = $0.kind { true } else { false } }.count == 6)
                     #expect(items.allSatisfy { $0.x >= 0 && $0.x + $0.width <= width })
                     #expect(zip(items, items.dropFirst()).allSatisfy { $0.x + $0.width <= $1.x })

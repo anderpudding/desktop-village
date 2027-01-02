@@ -19,7 +19,7 @@ import VillageCore
                 let appearance=LandmarkAppearance(stage:stage,base:.mystic,accents:[])
                 let levels=Dictionary(uniqueKeysWithValues:VillageCore.Category.allCases.map { ($0,stage) })
                 let items=frame.layout(level:stage,buildingLevels:levels,leader:.mystic,
-                                       landmark:appearance,relics:[],metrics:art)
+                                       landmark:appearance,metrics:art)
                 #expect(items.filter { if case .building = $0.kind { true } else { false } }.count==6)
                 #expect(items.filter { if case .house = $0.kind { true } else { false } }.count>=2)
                 #expect(items.allSatisfy { $0.x>=frame.left && $0.x+$0.width<=width-frame.right })
@@ -57,7 +57,7 @@ import VillageCore
         #expect(images.count==16)
         let frame=VillageFraming.compute(width:2200,metrics:art)
         let levels=Dictionary(uniqueKeysWithValues:VillageCore.Category.allCases.map { ($0,8) })
-        let items=frame.layout(level:8,buildingLevels:levels,leader:.mystic,landmark:appearance,relics:[],metrics:art)
+        let items=frame.layout(level:8,buildingLevels:levels,leader:.mystic,landmark:appearance,metrics:art)
         let hall=items.first { $0.kind == .landmark }!
         for left in [true,false] {
             let homes=items.filter { if case .house = $0.kind { return left ? $0.x<hall.x : $0.x>hall.x };return false }

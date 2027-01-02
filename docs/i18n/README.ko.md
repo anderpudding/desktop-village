@@ -65,6 +65,7 @@ Mac 배경화면에서 혼자 굴러가는 무료 픽셀 게임이에요.
 
 ## 새 소식
 
+- **[v0.1.5: 주민이 유물을 들고 나와 자랑해요](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.5)**
 - **[v0.1.4: 더 안전해진 업데이트](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.4)**
 - **[v0.1.3: 책이 된 유물 도감, 유물마다 이야기](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.3)**
 - **[v0.1.2: 연구에 시간이 걸려요](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.2)**
@@ -107,7 +108,7 @@ Mac 배경화면에서 혼자 굴러가는 무료 픽셀 게임이에요.
 
 연구는 파일 수에 따라 10분에서 2시간쯤 걸려요. Mac이 잠들거나 앱을 꺼도 계속되고, 따로 받으러 갈 것도 없어요.
 
-버린 파일 속에서 가끔 유물이 나와요. 찾은 유물은 마을에 놓이고, 유물 도감에서 모아 볼 수 있어요.
+버린 파일 속에서 가끔 유물이 나와요. 주민이 이따금 찾은 유물을 들고 나와 자랑하고, 유물 도감에서 모아 볼 수 있어요.
 
 ### 마을이 보는 것, 하지 않는 것
 

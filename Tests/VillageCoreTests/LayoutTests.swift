@@ -5,14 +5,14 @@ import Foundation
 private typealias Category = VillageCore.Category
 
 private struct Metrics: ArtMetrics {
-    var building = 48, landmark = 48, house = 48, tree = 48, relic = 48
+    var building = 48, landmark = 48, house = 48, tree = 48
     func width(of kind: PlacedKind, landmark _: LandmarkAppearance) -> Int {
         switch kind {
         case .landmark: return landmark
         case .building: return building
         case .house: return house
         case .tree: return tree
-        case .relic: return relic
+        case .relic: return 0
         }
     }
 }
@@ -21,14 +21,15 @@ private struct Metrics: ArtMetrics {
 /// allows the final art to be.
 private struct GrowingArt: ArtMetrics {
     var isFinal = false
+    var tree: Int?
 
     func width(of kind: PlacedKind, landmark: LandmarkAppearance) -> Int {
         switch kind {
         case .landmark: return isFinal ? 46 + 8 * landmark.stage : 36 + 7 * (landmark.stage - 1)
         case .building(_, let level): return isFinal ? 48 : [16, 20, 23, 26, 32, 36, 44, 48][min(max(level, 1), 8) - 1]
         case .house(let variant, _): return isFinal ? 14 : [13, 14, 12][variant % 3]
-        case .tree: return isFinal ? 10 : 9
-        case .relic(let id): return isFinal ? 13 : 7 + 2 * RelicGrade.ofRelic(id: id).rawValue
+        case .tree: return tree ?? (isFinal ? 10 : 9)
+        case .relic: return 0
         }
     }
 }
@@ -39,12 +40,11 @@ private let allLevels: [Category: Int] = Dictionary(uniqueKeysWithValues: Catego
 private func isBuilding(_ k: PlacedKind) -> Bool { if case .building = k { return true }; return false }
 private func isHouse(_ k: PlacedKind) -> Bool { if case .house = k { return true }; return false }
 private func isTree(_ k: PlacedKind) -> Bool { if case .tree = k { return true }; return false }
-private func isRelic(_ k: PlacedKind) -> Bool { if case .relic = k { return true }; return false }
 
 private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader: Category? = .tech,
-                     relics: [String] = [], width: Int, metrics: Metrics) -> [PlacedItem] {
+                     width: Int, metrics: Metrics) -> [PlacedItem] {
     VillageLayout.compute(level: level, buildingLevels: levels, leader: leader, landmark: appearance,
-                          relics: relics, sceneWidth: width, metrics: metrics)
+                          sceneWidth: width, metrics: metrics)
 }
 
 @Suite struct LayoutTests {
@@ -58,10 +58,10 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
     }
 
     @Test func layoutInvariants() {
-        let metrics = Metrics(building: 40, landmark: 48, house: 20, tree: 12, relic: 12)
+        let metrics = Metrics(building: 40, landmark: 48, house: 20, tree: 12)
         for level in 1...8 {
             for leader in Category.allCases {
-                let items = compute(level: level, leader: leader, relics: ["a", "b"], width: 400, metrics: metrics)
+                let items = compute(level: level, leader: leader, width: 400, metrics: metrics)
                 let sorted = items.sorted { $0.x < $1.x }
                 for (a, b) in zip(sorted, sorted.dropFirst()) { #expect(a.x + a.width <= b.x) }
                 for i in items { #expect(i.x >= 0 && i.x + i.width <= 400) }
@@ -75,7 +75,7 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
     }
 
     @Test func layoutAtMaxArtWidthKeepsAllBuildings() {
-        let items = compute(level: 8, relics: ["a"], width: 400, metrics: Metrics())
+        let items = compute(level: 8, width: 400, metrics: Metrics())
         #expect(items.filter { isBuilding($0.kind) }.count == 6)
         let sorted = items.sorted { $0.x < $1.x }
         for (a, b) in zip(sorted, sorted.dropFirst()) { #expect(a.x + a.width <= b.x) }
@@ -87,7 +87,7 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
     /// Scenes as wide as common screens make them, at 2, 3 or 4 points a pixel.
     private static let widths = [427, 480, 540, 576, 640, 720, 853]
 
-    /// Other leaders and more relics make no difference either.
+    /// Other leaders make no difference either.
     @Test(arguments: widths)
     func aGrowingVillageNeverLosesHouses(width: Int) {
         for art in [GrowingArt(), GrowingArt(isFinal: true)] {
@@ -95,9 +95,7 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
             for level in 1...8 {
                 var counts: Set<Int> = []
                 for leader in Category.allCases {
-                    for relics in [0, 2, 20, 30] {
-                        counts.insert(town(level, leader, relics, width, art).filter { isHouse($0.kind) }.count)
-                    }
+                    counts.insert(town(level, leader, width, art).filter { isHouse($0.kind) }.count)
                 }
                 #expect(counts.count == 1, "level \(level): \(counts)")
                 #expect(counts.min()! >= most, "level \(level)")
@@ -111,7 +109,7 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
         for art in [GrowingArt(), GrowingArt(isFinal: true)] {
             for level in 1...8 {
                 for leader in Category.allCases {
-                    let items = town(level, leader, 20, width, art)
+                    let items = town(level, leader, width, art)
                     #expect(items.filter { isBuilding($0.kind) }.count == 6)
                     #expect(items.contains { $0.kind == .landmark })
                     #expect(items.allSatisfy { $0.x >= 4 && $0.x + $0.width <= width - 4 })
@@ -123,7 +121,7 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
 
     @Test func commonScreensHaveRoomForHouses() {
         func houses(_ width: Int) -> [Int] {
-            (1...8).map { town($0, .art, 20, width, GrowingArt()).filter { isHouse($0.kind) }.count }
+            (1...8).map { town($0, .art, width, GrowingArt()).filter { isHouse($0.kind) }.count }
         }
         #expect(houses(853) == [3, 5, 8, 12, 18, 24, 32, 35])
         #expect(houses(720) == [3, 5, 8, 12, 18, 24, 25, 25])
@@ -133,53 +131,31 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
         #expect(houses(480) == [3, 5, 6, 6, 6, 6, 6, 6])
     }
 
-    /// On each side of the landmark.
-    @Test func treesGoFirstThenRelicsThenHouses() {
+    @Test func treesGoBeforeHouses() {
         for width in stride(from: 1200, through: 427, by: -7) {
-            let items = town(8, .art, 20, width, GrowingArt(isFinal: true))
-            let middle = items.first { $0.kind == .landmark }!.x
-            for side in [items.filter { $0.x < middle }, items.filter { $0.x > middle }] {
-                let trees = side.filter { isTree($0.kind) }.count, relics = side.filter { isRelic($0.kind) }.count
-                if relics < 10 { #expect(trees == 0) }
-                // Props only occupy frontage left after the residential block.
-                if side.filter({ isHouse($0.kind) }).count < 7 { #expect(relics <= 2) }
+            func houses(tree: Int) -> Int {
+                town(8, .art, width, GrowingArt(isFinal: true, tree: tree)).filter { isHouse($0.kind) }.count
             }
+            #expect(houses(tree: 48) == houses(tree: 0), "\(width)")
+            #expect(!town(8, .art, width, GrowingArt(isFinal: true, tree: width)).contains { isTree($0.kind) })
         }
     }
 
-    /// A relic of a higher grade never makes way for one of a lower grade on the same side.
-    @Test func theBestRelicsStay() {
-        func grades(_ items: some Sequence<PlacedItem>) -> [RelicGrade] {
-            items.compactMap { if case .relic(let id) = $0.kind { RelicGrade.ofRelic(id: id) } else { nil } }
-        }
-        for width in [427, 480, 540, 576, 640, 720] {
-            let kept = grades(town(8, .art, 30, width, GrowingArt())).sorted(by: >)
-            #expect(kept == Array(RelicCatalog.all.map(\.grade).sorted(by: >).prefix(kept.count)), "\(width)")
-        }
-        // Among equals, the one found last.
-        let m = Metrics(building: 40, landmark: 48, house: 14, tree: 10, relic: 13)
-        let commons = RelicCatalog.all.filter { $0.grade == .common }.map(\.id)
-        let kept = compute(level: 8, relics: commons, width: 490, metrics: m).compactMap { i -> String? in
-            if case .relic(let id) = i.kind { id } else { nil }
-        }
-        #expect(!kept.isEmpty && Set(kept) == Set(commons.suffix(kept.count)))
-    }
-
-    private func town(_ level: Int, _ leader: Category, _ relics: Int, _ width: Int, _ art: GrowingArt) -> [PlacedItem] {
+    private func town(_ level: Int, _ leader: Category, _ width: Int, _ art: GrowingArt) -> [PlacedItem] {
         // A building can be a level ahead of the village.
         let levels = Dictionary(uniqueKeysWithValues: Category.allCases.map { ($0, min(8, level + 1)) })
         return VillageLayout.compute(
             level: level, buildingLevels: levels, leader: leader,
             landmark: LandmarkAppearance(stage: level, base: leader, accents: []),
-            relics: RelicCatalog.all.prefix(relics).map(\.id), sceneWidth: width, metrics: art)
+            sceneWidth: width, metrics: art)
     }
 
     @Test func landmarkAndBuildingsNeverDroppedEvenWhenTiny() {
         let m = Metrics()
-        let items = compute(level: 8, relics: ["a", "b"], width: 100, metrics: m)
+        let items = compute(level: 8, width: 100, metrics: m)
         #expect(items.filter { isBuilding($0.kind) }.count == 6)
         #expect(items.contains { $0.kind == .landmark })
-        #expect(!items.contains { isHouse($0.kind) || isTree($0.kind) || isRelic($0.kind) })
+        #expect(!items.contains { isHouse($0.kind) || isTree($0.kind) })
         let sorted = items.sorted { $0.x < $1.x }
         for (a, b) in zip(sorted, sorted.dropFirst()) { #expect(a.x + a.width <= b.x) }
         let lm = items.first { $0.kind == .landmark }!
@@ -187,7 +163,7 @@ private func compute(level: Int = 3, levels: [Category: Int] = allLevels, leader
     }
 
     @Test func onlyLevelledBuildingsAndNoLeaderCases() {
-        let m = Metrics(building: 20, landmark: 30, house: 10, tree: 6, relic: 6)
+        let m = Metrics(building: 20, landmark: 30, house: 10, tree: 6)
         let items = compute(levels: [.art: 2, .tech: 0, .music: 1], leader: nil, width: 400, metrics: m)
         let kinds = items.map(\.kind).filter(isBuilding)
         #expect(kinds.count == 2)

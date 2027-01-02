@@ -63,7 +63,7 @@ enum SiteExport {
         var levels: [Category: Int] = [:]
         for c in Category.allCases { levels[c] = v.buildingLevel(c) }
         let placed = framing.layout(level: v.level, buildingLevels: levels, leader: v.leader, landmark: landmark,
-                                    relics: [], metrics: art)
+                                    metrics: art)
         let hall = placed.firstIndex { $0.kind == .landmark }!
         // Houses are laid out from the hall outward, so counting from it finds the same house at every level.
         var keys: [Int: String] = [:]

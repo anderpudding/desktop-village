@@ -9,7 +9,7 @@ struct VillagePicture: @unchecked Sendable {   // a CGImage never changes
     /// Pixels per logical pixel.
     fileprivate let scale: CGFloat
     /// Back to front, in logical pixels from the lower left corner.
-    fileprivate let sprites: [(image: CGImage, x: Int, y: Int)]
+    let sprites: [(image: CGImage, x: Int, y: Int)]
 
     func render() -> CGImage? {
         guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
@@ -189,11 +189,20 @@ final class VillageView: NSView, FrameDriven {
             framing = frame
             items = frame.layout(
                 level: v.level, buildingLevels: levels, leader: v.leader, landmark: landmark,
-                relics: v.placedRelics, metrics: art)
+                metrics: art)
+            // Before the check below: a new relic does not change the street.
+            sim?.configureRelics(v.placedRelics, village: v.id)
         }
         let content = Backdrop.Content(width: width, height: height, groundY: groundY, sky: shown.sky,
                                        items: items, landmark: landmark, framing: framing)
-        guard content != baked else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        guard content != baked else {
+            // Switching villages may end an outing even when their streets look the same.
+            placeActors()
+            return
+        }
         let skyChanged = baked?.sky != content.sky
         if skyChanged || baked?.items != content.items || baked?.width != content.width || baked?.landmark != content.landmark {
             windowWarmth = ResidentWindowWarmth()
@@ -201,14 +210,11 @@ final class VillageView: NSView, FrameDriven {
         }
         baked = content
 
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
         ambience = AmbientScene(content,art:art)
         placeAmbience()
         if skyChanged { dropVillagerImages() }
         configureTown(items: items, village: shown.village)
         placeActors()
-        CATransaction.commit()
     }
 
     private func configureTown(items: [PlacedItem], village: Village?) {
@@ -220,7 +226,6 @@ final class VillageView: NSView, FrameDriven {
                 (height*2+(rounded ? 1 : 0),VillageEntrances.openDoor(sky:content.sky,height:height,rounded:rounded))
             }
         }) } ?? [:]
-        glints = []
         guard let village else {
             sim = nil
             return
@@ -228,18 +233,6 @@ final class VillageView: NSView, FrameDriven {
         for c in Category.allCases {
             doors[c] = VillageLayout.deliveryX(for: c, leader: village.leader, items: items)
             doorItems[c] = VillageLayout.deliveryIndex(for: c, leader: village.leader, items: items)
-        }
-        for item in items {
-            switch item.kind {
-            case .relic(let id):
-                let grade = RelicGrade.ofRelic(id: id)
-                if let every = grade.glintInterval {
-                    glints.append(Glint(x: Double(item.x) + Double(item.width) / 2,
-                                        top: Double(art.image(for: item.kind, landmark: LandmarkAppearance(stage: 1, base: nil, accents: [])).height),
-                                        grade: grade, every: every, wait: every))
-                }
-            default: break
-            }
         }
         let width = Double(logicalSize.width)
         let left = Double(items.map(\.x).min() ?? 0), right = Double(items.map { $0.x + $0.width }.max() ?? 0)
@@ -252,6 +245,7 @@ final class VillageView: NSView, FrameDriven {
             sim?.configure(villagerCount: count, minX: minX, maxX: maxX)
         }
         sim?.configureEntrances(entrancePlan.map(\.address))
+        sim?.configureRelics(village.placedRelics, village: village.id)
         if let sky=baked?.sky { sim?.configureRoutine(sky:sky) }
     }
 
@@ -321,19 +315,30 @@ final class VillageView: NSView, FrameDriven {
         }
         studySigns.light(inTransit: Set(sim!.files.map(\.category)))
         if !reduceAmbientMotion() { sparkleStudies(dt) }
-        for i in glints.indices {
-            glints[i].wait -= dt
-            guard glints[i].wait <= 0 else { continue }
-            glints[i].wait = glints[i].every * .random(in: 0.7...1.3)
-            let colors: [RelicGrade: RGB] = [.rare: 0xbfe0ff, .epic: 0xe3bfff, .legendary: 0xffe9a8]
-            for _ in 0..<glints[i].grade.rawValue {
-                let x = glints[i].x + .random(in: -4...4)
-                addSparkle(x: x, y: glints[i].top * .random(in: 0.5...1.05),
-                           vx: 0, vy: 2, life: 0.7, color: colors[glints[i].grade] ?? 0xffffff)
-            }
-        }
         moveSparkles(dt)
         placeActors()
+        glint(dt)
+    }
+
+    private func glint(_ dt: Double) {
+        guard let (id, actor) = relics.first, let image = actor.image,
+              let relic = sim?.villagers.first(where: { $0.id == id })?.relic,
+              let every = RelicGrade.ofRelic(id: relic).glintInterval else {
+            glintWait = Self.firstGlint
+            return
+        }
+        glintWait -= dt
+        guard glintWait <= 0 else { return }
+        glintWait = every * .random(in: 0.7...1.3)
+        let grade = RelicGrade.ofRelic(id: relic), height = Double(relicImage(relic).height)
+        let colors: [RelicGrade: RGB] = [.rare: 0xbfe0ff, .epic: 0xe3bfff, .legendary: 0xffe9a8]
+        // The relic is the upper part of its picture, above any cart.
+        let bottom = Double(actor.y - (baked?.groundY ?? 0) + image.height) - height
+        for _ in 0..<grade.rawValue {
+            addSparkle(x: Double(actor.x) + Double(image.width) / 2 + .random(in: -4...4),
+                       y: bottom + height * .random(in: 0.5...1.05),
+                       vx: 0, vy: 2, life: 0.7, color: colors[grade] ?? 0xffffff)
+        }
     }
 
     private func sparkleStudies(_ dt: Double) {
@@ -371,7 +376,9 @@ final class VillageView: NSView, FrameDriven {
             sparkles.forEach { $0.layer.removeFromSuperlayer() }
             for actor in doorActors.values { actor.layer.removeFromSuperlayer() }
             doorActors = [:]
-            villagers = [:]; files = [:]; sparkles = []
+            for actor in relics.values { actor.layer.removeFromSuperlayer() }
+            for actor in surprises.values { actor.layer.removeFromSuperlayer() }
+            villagers = [:]; files = [:]; sparkles = []; relics = [:]; surprises = [:]
             residentMotion = ResidentMotion()
             return
         }
@@ -381,7 +388,8 @@ final class VillageView: NSView, FrameDriven {
         let reduced = reduceAmbientMotion()
         var visibleIDs: [Int] = []
         for v in people {
-            let pose = residentMotion.pose(for:v,time:clock,reducedMotion:reduced)
+            let pulls = v.relic.map { RelicCargo.isPulled(relicImage($0)) } ?? false
+            let pose = residentMotion.pose(for:v,time:clock,reducedMotion:reduced,pullsRelic:pulls)
             guard v.visit?.isVisible != false else { continue }
             visibleIDs.append(v.id)
             let aperture = [.doorBack,.doorHalf,.doorSliver].contains(pose)
@@ -391,6 +399,7 @@ final class VillageView: NSView, FrameDriven {
                 image, x: Int(v.x.rounded()) - image.width / 2, y: ground)
         }
         prune(&villagers, keeping: visibleIDs)
+        placeRelics(people, ground: ground, sceneWidth: baked.width)
         residentMotion.keep(people.map(\.id))
         let open = Set(people.compactMap { $0.visit?.opensDoor == true ? $0.visit?.entranceID : nil })
         for entry in entrancePlan where open.contains(entry.address.id) {
@@ -423,6 +432,42 @@ final class VillageView: NSView, FrameDriven {
             files[f.id, default: Actor(parent: actors, z: f.isBundle ? 0.5 : 2)].set(image, x: x, y: y)
         }
         prune(&files, keeping: items.map(\.id))
+    }
+
+    private func placeRelics(_ people: [VillagerState], ground: Int, sceneWidth: Int) {
+        let residentWidth = art.residentImage(style: 0, pose: .idle).width
+        for v in people {
+            if let relic = v.relic {
+                let pulled = RelicCargo.isPulled(relicImage(relic))
+                let image = cargoImage(relic, pulled: pulled, facing: v.facing)
+                let at = RelicCargo.origin(image: image, pulled: pulled, residentX: v.x, facing: v.facing,
+                                           residentWidth: residentWidth, heldHeight: art.carriedFileHeight,
+                                           sceneWidth: sceneWidth)
+                // As with files: carts stay behind people.
+                relics[v.id, default: Actor(parent: actors, z: pulled ? 0.5 : 2)].set(image, x: at.x, y: ground + at.y)
+            }
+            if v.encounter?.isSurprised == true {
+                let mark = RelicCargo.surprise
+                surprises[v.id, default: Actor(parent: actors, z: 4)].set(
+                    mark, x: Int(v.x.rounded()) - mark.width / 2, y: ground + art.carriedFileHeight + 2)
+            }
+        }
+        prune(&relics, keeping: people.filter { $0.relic != nil }.map(\.id))
+        prune(&surprises, keeping: people.filter { $0.encounter?.isSurprised == true }.map(\.id))
+    }
+
+    private func relicImage(_ id: String) -> CGImage {
+        art.image(for: .relic(id: id), landmark: LandmarkAppearance(stage: 1, base: nil, accents: []))
+    }
+
+    private func cargoImage(_ id: String, pulled: Bool, facing: Int) -> CGImage {
+        let key = pulled && facing < 0 ? id + "<" : id
+        if let cached = cargoImages[key] { return cached }
+        let relic = relicImage(id)
+        let image = HourLight.of(baked?.sky ?? .day).lit(
+            pulled ? RelicCargo.cart(relic, on: art.relicCart, facing: facing) : relic)
+        cargoImages[key] = image
+        return image
     }
 
     /// Every id in `ids` already has an actor, so equal counts mean nothing is left over.
@@ -469,6 +514,10 @@ final class VillageView: NSView, FrameDriven {
     private var villagers: [Int: Actor] = [:]
     private var doorActors: [Int: Actor] = [:]
     private var files: [Int: Actor] = [:]
+    /// By resident.
+    private var relics: [Int: Actor] = [:]
+    private var surprises: [Int: Actor] = [:]
+    private var cargoImages: [String: CGImage] = [:]
     private var villagerImages: [Int: CGImage] = [:]
     private var residentMotion = ResidentMotion()
 
@@ -502,15 +551,9 @@ final class VillageView: NSView, FrameDriven {
         return flipped
     }
 
-    private func dropVillagerImages() { villagerImages = [:] }
+    private func dropVillagerImages() { villagerImages = [:]; cargoImages = [:] }
 
     // MARK: Sparkles
-
-    private struct Glint {
-        var x: Double, top: Double
-        var grade: RelicGrade
-        var every: Double, wait: Double
-    }
 
     private struct Sparkle {
         let layer: CALayer
@@ -520,7 +563,8 @@ final class VillageView: NSView, FrameDriven {
         var px = Int.min, py = Int.min
     }
 
-    private var glints: [Glint] = []
+    private static let firstGlint = 1.0
+    private var glintWait = VillageView.firstGlint
     private var sparkles: [Sparkle] = []
 
     private func burst(at x: Double, color: RGB, count: Int) {
@@ -582,13 +626,14 @@ final class VillageView: NSView, FrameDriven {
 
     // MARK: Snapshot
 
-    /// The village without anything on its way (files, carts, sparkles, studies), for a screen with `scale` pixels per
+    /// The village without anything on its way (files, carts, relics and who has them, sparkles, studies), for a screen with `scale` pixels per
     /// point. Nil before anything is shown.
     func picture(scale: CGFloat, includeResidentWarmth: Bool = true) -> VillagePicture? {
         guard let ambience else { return nil }
         // Returning residents acquire a new layer. Preserve the visible layer order when
         // two residents overlap, rather than restoring their original id order.
-        let visible = Dictionary(uniqueKeysWithValues:villagers.values.map { (ObjectIdentifier($0.layer),$0) })
+        let visible = Dictionary(uniqueKeysWithValues:villagers.filter { relics[$0.key] == nil }.values
+            .map { (ObjectIdentifier($0.layer),$0) })
         let people = (actors.sublayers ?? []).compactMap { layer -> SceneSprite? in
             guard let actor = visible[ObjectIdentifier(layer)] else { return nil }
             return actor.image.map { (image:$0,x:actor.x,y:actor.y) }
@@ -615,6 +660,8 @@ final class VillageView: NSView, FrameDriven {
     var residentWindowWarmth: [Int:Double] { windowWarmth.values }
     var studySignsInTown: Set<Category> { studySigns.showing }
     var studyWindowWarmth: [Int: Double] { studyWarmth.values }
+    var relicSpritesInTown: Int { relics.count }
+    var surpriseMarksInTown: Int { surprises.count }
     var sparklesInTown: Int { sparkles.count }
     var starsInTown: Int { sparkles.count { $0.points?.isHidden == false } }
     var sparkleXsInTown: [Double] { sparkles.map(\.x) }

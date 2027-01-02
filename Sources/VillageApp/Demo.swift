@@ -18,6 +18,7 @@ import VillageCore
 ///     DV_DEMO_RESIDENT_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, export resident art and held poses
 ///     DV_DEMO_ENCOUNTER_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, export a simulation-driven greeting
 ///     DV_DEMO_VISIT_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, export actual home/research visits
+///     DV_DEMO_RELIC_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, close-ups of residents with relics
 ///     DV_DEMO_ROUTINE_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, measure daily habits and record a settled scene
 ///     DV_DEMO_WINDOW_WARMTH_STUDY=1 with DV_DEMO_SNAPSHOT=<folder>/, record visit-driven warm windows
 ///     DV_DEMO_SITE_EXPORT=<folder>  write the art and street plans the website uses, and quit (see SiteExport)
@@ -43,6 +44,7 @@ struct DemoOptions {
     var residentStudy = false
     var encounterStudy = false
     var visitStudy = false
+    var relicStudy = false
     var routineStudy = false
     var windowWarmthStudy = false
     var studySeconds: TimeInterval?
@@ -65,6 +67,7 @@ struct DemoOptions {
         residentStudy = snapshotPath != nil && env["DV_DEMO_RESIDENT_STUDY"] == "1"
         encounterStudy = snapshotPath != nil && env["DV_DEMO_ENCOUNTER_STUDY"] == "1"
         visitStudy = snapshotPath != nil && env["DV_DEMO_VISIT_STUDY"] == "1"
+        relicStudy = snapshotPath != nil && env["DV_DEMO_RELIC_STUDY"] == "1"
         routineStudy = snapshotPath != nil && env["DV_DEMO_ROUTINE_STUDY"] == "1"
         windowWarmthStudy = snapshotPath != nil && env["DV_DEMO_WINDOW_WARMTH_STUDY"] == "1"
         if let parts = env["DV_DEMO_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), parts.count == 2, parts[0] > 0, parts[1] > 0 {
@@ -91,6 +94,7 @@ enum DemoSnapshots {
         if demo.encounterStudy { encounters(path);return }
         let size = demo.snapshotSize ?? NSScreen.screens.first?.frame.size ?? CGSize(width: 1728, height: 1117)
         if demo.visitStudy { VisitStudy.write(to:path,size:size,demo:demo);return }
+        if demo.relicStudy { RelicStudy.write(to:path,size:size,demo:demo);return }
         if demo.routineStudy { RoutineStudy.write(to:path,size:size,demo:demo);return }
         if demo.windowWarmthStudy { WindowWarmthStudy.write(to:path,size:size,demo:demo);return }
         if demo.ambientStudy { ambientStudy(size,demo,path);return }

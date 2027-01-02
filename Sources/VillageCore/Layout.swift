@@ -5,6 +5,7 @@ public enum PlacedKind: Hashable, Sendable {
     case building(Category, level: Int)
     case house(variant: Int, tall: Bool)
     case tree(variant: Int)
+    /// Never part of a layout: residents carry them, and the Relic Book shows them.
     case relic(id: String)
 }
 
@@ -58,18 +59,17 @@ public enum VillageLayout {
 
     /// Layout rules: the landmark stands in the centre with a plaza margin; the leader's building is directly
     /// to its right; the other levelled buildings alternate left/right outward in `Category.allCases` order.
-    /// Houses alternate too, first in the gaps between the buildings, then at both ends; relic monuments follow,
-    /// the best ones first; trees stand at the extreme ends.
+    /// Houses alternate too, first in the gaps between the buildings, then at both ends; trees stand at the
+    /// extreme ends.
     ///
-    /// Where space is short, the gaps become narrower; then the trees go, then the relics from the least precious
-    /// on. Dense late stages may use the entire frontage for buildings. The houses are only as many as there will be room for later, when everything
-    /// else has grown, so a growing village never loses any. The landmark and the buildings always stay.
+    /// Where space is short, the gaps become narrower; then the trees go. Dense late stages may use the entire
+    /// frontage for buildings. The houses are only as many as there will be room for later, when everything else
+    /// has grown, so a growing village never loses any. The landmark and the buildings always stay.
     public static func compute(
         level: Int,
         buildingLevels: [Category: Int],
         leader: Category?,
         landmark: LandmarkAppearance,
-        relics: [String],
         sceneWidth: Int,
         metrics: ArtMetrics
     ) -> [PlacedItem] {
@@ -85,12 +85,11 @@ public enum VillageLayout {
 
         let houseCount = min(houseCount(level: level), houseRoom(sceneWidth: sceneWidth, landmark: landmark, metrics: metrics))
         let houses = alternating((0..<houseCount).map(house))
-        let monuments = alternating(bestFirst(relics).map { PlacedKind.relic(id: $0) })
         let trees = alternating((0..<(level + 2)).map { PlacedKind.tree(variant: $0 % 3) })
 
         // From the centre outward.
-        var left = withHouses(houses.left, between: buildings.left) + monuments.left + trees.left
-        var right = withHouses(houses.right, between: buildings.right) + monuments.right + trees.right
+        var left = withHouses(houses.left, between: buildings.left) + trees.left
+        var right = withHouses(houses.right, between: buildings.right) + trees.right
 
         let landmarkWidth = width(.landmark)
         let plaza = max(0, 7-level)
@@ -102,8 +101,8 @@ public enum VillageLayout {
         func residential(_ side: [PlacedKind]) -> [PlacedKind] {
             side.filter { switch $0 { case .building,.house:return true;default:return false } }
         }
-        // Housing gets the available street frontage; monuments and trees yield
-        // before we tighten an otherwise comfortable residential block.
+        // Housing gets the available street frontage; trees yield before
+        // we tighten an otherwise comfortable residential block.
         let gap = total(residential(left),gap:preferredGap) <= room.left
             && total(residential(right),gap:preferredGap) <= room.right ? preferredGap : 0
         while total(left, gap: gap) > room.left, dropOne(from: &left) {}
@@ -140,12 +139,6 @@ public enum VillageLayout {
         (kinds.indices.filter { $0 % 2 == 0 }.map { kinds[$0] }, kinds.indices.filter { $0 % 2 == 1 }.map { kinds[$0] })
     }
 
-    /// By grade, and among equals the one found last first. `relics` are in the order in which they were found.
-    private static func bestFirst(_ relics: [String]) -> [String] {
-        let ranked = relics.enumerated().map { (id: $1, grade: RelicGrade.ofRelic(id: $1), found: $0) }
-        return ranked.sorted { ($0.grade, $0.found) > ($1.grade, $1.found) }.map(\.id)
-    }
-
     /// One house in each gap between buildings, the others at the end.
     private static func withHouses(_ houses: [PlacedKind], between buildings: [PlacedKind]) -> [PlacedKind] {
         var rest = houses[...]
@@ -163,8 +156,7 @@ public enum VillageLayout {
         return (x - plaza - sceneMargin, sceneWidth - sceneMargin - plaza - landmarkWidth - x)
     }
 
-    /// Reserve housing against the finished dense street. Props yield space first;
-    /// the collection remains in the village even when a monument no longer fits.
+    /// Reserve housing against the finished dense street. Props yield space first.
     private static func houseRoom(sceneWidth: Int, landmark: LandmarkAppearance, metrics: ArtMetrics) -> Int {
         let all = Category.allCases
         func width(_ kind: PlacedKind) -> Int { max(0, metrics.width(of: kind, landmark: landmark)) }
@@ -188,11 +180,9 @@ public enum VillageLayout {
         return houseCount(level: 8)
     }
 
-    /// The outermost tree, or else the outermost relic. (The last one only goes where no house has room either.)
+    /// The outermost tree.
     private static func dropOne(from side: inout [PlacedKind]) -> Bool {
-        func last(_ isOne: (PlacedKind) -> Bool) -> Int? { side.lastIndex(where: isOne) }
-        guard let i = last({ if case .tree = $0 { true } else { false } })
-                ?? last({ if case .relic = $0 { true } else { false } }) else { return false }
+        guard let i = side.lastIndex(where: { if case .tree = $0 { true } else { false } }) else { return false }
         side.remove(at: i)
         return true
     }

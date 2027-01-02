@@ -27,7 +27,7 @@ private final class Policy {
     @Test func aRefusedRefreshComesLater() {
         let policy = Policy()
         #expect(policy.shouldRefresh(.buildingLevelUp, now: at(0)))
-        #expect(!policy.shouldRefresh(.relicPlaced, now: at(30)))
+        #expect(!policy.shouldRefresh(.skyPhaseChanged, now: at(30)))
         #expect(!policy.duePending(now: at(30)))
         #expect(!policy.duePending(now: at(59)))
         #expect(policy.duePending(now: at(61)))
@@ -71,7 +71,7 @@ private final class Policy {
         #expect(reason(.researched(village: v, category: .art, amount: 1),
                        .buildingLevelUp(village: v, category: .art, level: 2)) == .buildingLevelUp)
         #expect(reason(.villageLevelUp(village: v, level: 2)) == .villageLevelUp)
-        #expect(reason(.relicFound(id: "empty_box", village: v)) == .relicPlaced)
+        #expect(reason(.relicFound(id: "empty_box", village: v)) == nil)
         #expect(reason(.villageFounded(village: v, region: .snowpeak)) == .villageLevelUp)
     }
 

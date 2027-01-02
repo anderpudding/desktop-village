@@ -39,7 +39,7 @@ extension GroundInset {
 }
 
 extension RelicGrade {
-    /// Seconds between glints of a monument; nil for one that does not glint.
+    /// Seconds between glints of a relic on its way; nil for one that does not glint.
     public var glintInterval: Double? {
         switch self {
         case .common: return nil

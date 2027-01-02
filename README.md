@@ -65,6 +65,7 @@ A free idle pixel game that lives in your Mac's desktop wallpaper.
 
 ## What's New
 
+- **[v0.1.5: villagers show off their relics](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.5)**
 - **[v0.1.4: safer updates](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.4)**
 - **[v0.1.3: a real Relic Book, with a story for every relic](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.3)**
 - **[v0.1.2: research takes time](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.2)**
@@ -107,7 +108,7 @@ The first 30 files of a day count the most, so there's no need to throw away mor
 
 A study takes from 10 minutes to 2 hours, depending on how many files there are. It carries on while your Mac sleeps or the app is closed, and there's nothing to collect.
 
-Now and then, a relic turns up among the files. The villagers set it out in the village, and it gets a page in your Relic Book.
+Now and then, a relic turns up among the files. Every so often a villager brings one out to show around, and each gets a page in your Relic Book.
 
 ### What it looks at, and what it never does
 
