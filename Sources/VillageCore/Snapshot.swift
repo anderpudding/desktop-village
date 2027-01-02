@@ -4,7 +4,7 @@ import Foundation
 
 /// Why the wallpaper needs a new picture of the village.
 public enum SnapshotReason: Equatable, Sendable {
-    case launch, villageLevelUp, buildingLevelUp, relicPlaced, skyPhaseChanged, settingsChanged
+    case launch, villageLevelUp, buildingLevelUp, skyPhaseChanged, settingsChanged
 
     /// Nil when none of the events changes the picture.
     public init?(_ events: [GameEvent]) {
@@ -12,8 +12,7 @@ public enum SnapshotReason: Equatable, Sendable {
             switch event {
             case .villageLevelUp, .villageFounded: self = .villageLevelUp
             case .buildingLevelUp: self = .buildingLevelUp
-            case .relicFound: self = .relicPlaced
-            case .researched, .expeditionWaiting: continue
+            case .researched, .relicFound, .expeditionWaiting: continue
             }
             return
         }

@@ -60,7 +60,7 @@ private let a = UUID(), b = UUID(), t0 = Date(timeIntervalSince1970: 0), t1 = Da
             level: town.level,
             buildingLevels: Dictionary(uniqueKeysWithValues: Category.allCases.map { ($0, town.buildingLevel($0)) }),
             leader: town.leader, landmark: Landmark.appearance(stage: town.level, history: town.landmarkHistory),
-            relics: [], metrics: art)
+            metrics: art)
     }
 
     private func door(_ c: Category, in town: Village) throws -> Double {

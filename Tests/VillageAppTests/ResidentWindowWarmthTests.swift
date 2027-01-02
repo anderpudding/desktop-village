@@ -93,7 +93,7 @@ private func roomResident(_ phase:VisitPhase, id:Int=1, room:Int=7) -> VillagerS
         let framing=VillageFraming.compute(width:1200,metrics:art)
         let levels=Dictionary(uniqueKeysWithValues:Category.allCases.map { ($0,8) })
         let c=Backdrop.Content(width:1200,height:300,groundY:14,sky:.night,
-                               items:framing.layout(level:8,buildingLevels:levels,leader:.mystic,landmark:hall,relics:[],metrics:art),landmark:hall,framing:framing)
+                               items:framing.layout(level:8,buildingLevels:levels,leader:.mystic,landmark:hall,metrics:art),landmark:hall,framing:framing)
         let front=Backdrop.foreground(c,art:art,includeTrees:false),lights=NightWindowLights(c,art:art,foreground:front)
         let steady=try #require(lights.windows.first(where:{ !$0.isAnimated }))
         let g=PixelCanvas(width:front.width,height:front.height),base=PixelCanvas(width:front.width,height:front.height)

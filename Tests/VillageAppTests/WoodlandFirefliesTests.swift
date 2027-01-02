@@ -10,7 +10,7 @@ import VillageCore
         let landmark=LandmarkAppearance(stage:stage,base:.mystic,accents:[])
         let levels=Dictionary(uniqueKeysWithValues:VillageCore.Category.allCases.map { ($0,stage) })
         return .init(width:width,height:360,groundY:11,sky:sky,
-                     items:frame.layout(level:stage,buildingLevels:levels,leader:.mystic,landmark:landmark,relics:[],metrics:art),
+                     items:frame.layout(level:stage,buildingLevels:levels,leader:.mystic,landmark:landmark,metrics:art),
                      landmark:landmark,framing:frame)
     }
 

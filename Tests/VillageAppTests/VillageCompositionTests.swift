@@ -14,7 +14,7 @@ import VillageCore
                     let levels=Dictionary(uniqueKeysWithValues:VillageCore.Category.allCases.map { ($0,level) })
                     let frame=VillageFraming.compute(width:width,metrics:art)
                     let original=frame.layout(level:level,buildingLevels:levels,leader:leader,
-                                              landmark:appearance,relics:[],metrics:art)
+                                              landmark:appearance,metrics:art)
                     let composition=VillageComposition.compute(items:original,width:width,level:level)
                     #expect(composition == VillageComposition.compute(items:original,width:width,level:level))
                     #expect(composition.placements.count==original.count)
@@ -59,7 +59,7 @@ import VillageCore
                 let levels=Dictionary(uniqueKeysWithValues:VillageCore.Category.allCases.map { ($0,level) })
                 let frame=VillageFraming.compute(width:width,metrics:art)
                 let items=frame.layout(level:level,buildingLevels:levels,leader:.mystic,
-                                       landmark:appearance,relics:[],metrics:art)
+                                       landmark:appearance,metrics:art)
                 let composition=VillageComposition.compute(items:items,width:width,level:level)
                 let architecture=composition.placements.filter { VillageComposition.isBuilding($0.item.kind) }
                 let occupied=(0..<width).filter { x in architecture.contains { x >= $0.item.x && x < $0.item.x+$0.item.width } }.count

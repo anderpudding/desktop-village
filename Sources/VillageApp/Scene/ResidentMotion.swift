@@ -5,7 +5,8 @@ struct ResidentMotion {
     private var positions: [Int:Double] = [:]
     private var distances: [Int:Double] = [:]
 
-    mutating func pose(for v: VillagerState, time: Double, reducedMotion: Bool) -> ResidentPose {
+    mutating func pose(for v: VillagerState, time: Double, reducedMotion: Bool,
+                       pullsRelic: Bool = false) -> ResidentPose {
         let last = positions.updateValue(v.x,forKey:v.id) ?? v.x
         // A resize may relocate a resident; it must not advance a hundred strides.
         let moved = min(4,abs(v.x-last))
@@ -15,6 +16,10 @@ struct ResidentMotion {
         if v.carrying != nil {
             return v.carryingBundle ? [.pullA,.pullPassing,.pullB][v.isWalking ? gait : 1]
                                     : [.carryA,.carryPassing,.carryB][v.isWalking ? gait : 1]
+        }
+        if v.relic != nil {
+            return pullsRelic ? [.pullA,.pullPassing,.pullB][v.isWalking ? gait : 1]
+                              : [.carryA,.carryPassing,.carryB][v.isWalking ? gait : 1]
         }
         if let visit = v.visit, visit.phase == .entering || visit.phase == .exiting || visit.phase == .inside {
             if reducedMotion { return .doorBack }
@@ -33,6 +38,7 @@ struct ResidentMotion {
         guard !reducedMotion else { return .idle }
         if let meeting = v.encounter {
             let t = meeting.elapsed
+            if meeting.showsRelic { return (1.3..<1.7).contains(t) ? .nod : .idle }
             if meeting.isInitiator {
                 if (0.2..<0.8).contains(t) { return .greet }
                 if (1.35..<1.95).contains(t) { return .talk }

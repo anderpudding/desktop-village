@@ -13,7 +13,7 @@ import VillageCore
                 let levels = Dictionary(uniqueKeysWithValues: VillageCore.Category.allCases.map { ($0, level) })
                 let frame=VillageFraming.compute(width:width,metrics:art)
                 let items=frame.layout(level:level,buildingLevels:levels,leader:.mystic,
-                                       landmark:appearance,relics:[],metrics:art)
+                                       landmark:appearance,metrics:art)
                 #expect(items.allSatisfy { $0.x >= 0 && $0.x+$0.width <= width })
                 #expect(zip(items,items.dropFirst()).allSatisfy { $0.x+$0.width <= $1.x })
                 let homes = items.filter { if case .house = $0.kind { true } else { false } }

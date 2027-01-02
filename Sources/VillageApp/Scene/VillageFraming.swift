@@ -27,7 +27,7 @@ struct VillageFraming: Equatable {
         func density(_ reserve: Int) -> Double {
             let townWidth=width-reserve
             let items=VillageLayout.compute(level:8,buildingLevels:levels,leader:.mystic,
-                                           landmark:complete,relics:[],sceneWidth:townWidth,metrics:metrics)
+                                           landmark:complete,sceneWidth:townWidth,metrics:metrics)
             let composition=VillageComposition.compute(items:items,width:townWidth,level:8)
             let buildings=composition.placements.map(\.item)
                 .filter { VillageComposition.isBuilding($0.kind) }.sorted { $0.x<$1.x }
@@ -53,9 +53,9 @@ struct VillageFraming: Equatable {
     }
 
     func layout(level: Int, buildingLevels: [Category:Int], leader: Category?,
-                landmark: LandmarkAppearance, relics: [String], metrics: ArtMetrics) -> [PlacedItem] {
+                landmark: LandmarkAppearance, metrics: ArtMetrics) -> [PlacedItem] {
         VillageLayout.compute(level:level,buildingLevels:buildingLevels,leader:leader,
-                              landmark:landmark,relics:relics,sceneWidth:townWidth,metrics:metrics)
+                              landmark:landmark,sceneWidth:townWidth,metrics:metrics)
             .map { PlacedItem(kind:$0.kind,x:$0.x+left,width:$0.width) }
     }
 }

@@ -44,7 +44,7 @@ import VillageCore
             for stage in [1,4,8] {
                 let appearance=LandmarkAppearance(stage:stage,base:.mystic,accents:[])
                 let levels=Dictionary(uniqueKeysWithValues:VillageCore.Category.allCases.map { ($0,stage) })
-                let items=frame.layout(level:stage,buildingLevels:levels,leader:.mystic,landmark:appearance,relics:[],metrics:art)
+                let items=frame.layout(level:stage,buildingLevels:levels,leader:.mystic,landmark:appearance,metrics:art)
                 let placed=VillageComposition.compute(items:items,width:width,level:stage).placements.map(\.item)
                 let plants=WoodlandGroves.transitionPlan(framing:frame,items:placed)
                 #expect(!plants.isEmpty)

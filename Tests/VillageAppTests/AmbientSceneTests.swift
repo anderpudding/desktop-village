@@ -60,7 +60,7 @@ import VillageCore
     @Test func ticksReuseRasterImagesAndKeepBuildingsAndGroundStill() {
         let art = AtlasArt(), frame = VillageFraming.compute(width:640,metrics:art)
         let landmark = LandmarkAppearance(stage:8,base:.mystic,accents:[])
-        let items = frame.layout(level:8,buildingLevels:[:],leader:.mystic,landmark:landmark,relics:[],metrics:art)
+        let items = frame.layout(level:8,buildingLevels:[:],leader:.mystic,landmark:landmark,metrics:art)
         let scene = AmbientScene(.init(width:640,height:360,groundY:11,sky:.sunset,
                                       items:items,landmark:landmark,framing:frame),art:art)
         let before = scene.sprites(at:0), after = scene.sprites(at:20)
