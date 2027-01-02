@@ -65,6 +65,7 @@ Mac 배경화면에서 혼자 굴러가는 무료 픽셀 게임이에요.
 
 ## 새 소식
 
+- **[v0.1.5: 주민이 유물을 들고 나와 자랑해요](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.5)**
 - **[v0.1.4: 더 안전해진 업데이트](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.4)**
 - **[v0.1.3: 책이 된 유물 도감, 유물마다 이야기](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.3)**
 - **[v0.1.2: 연구에 시간이 걸려요](https://github.com/anderpudding/desktop-village/releases/tag/v0.1.2)**

@@ -1,3 +1,4 @@
+#if !DV_RELEASE   // like SiteExport itself
 import CoreGraphics
 import Foundation
 import Testing
@@ -64,3 +65,4 @@ import Testing
         }
     }
 }
+#endif
