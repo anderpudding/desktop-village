@@ -23,6 +23,8 @@ protocol ArtProvider: ArtMetrics {
     func residentImage(style: Int, pose: ResidentPose) -> CGImage
     /// A falling or carried file, or the bundle (cart) that stands for many.
     func fileImage(_ c: Category, bundle: Bool) -> CGImage
+    /// An empty cart facing right; its top row is the bed.
+    var relicCart: CGImage { get }
     /// Sky and distant mountains; the bottom row meets the ground line.
     func sky(_ p: SkyPhase, size: CGSize) -> CGImage
     func skyLayers(_ p: SkyPhase, size: CGSize) -> SkyLayers
@@ -32,6 +34,7 @@ protocol ArtProvider: ArtMetrics {
 
 extension ArtProvider {
     func entrance(for kind: PlacedKind, landmark: LandmarkAppearance) -> BuildingEntrance? { nil }
+    var relicCart: CGImage { PlaceholderArt.relicCart }
     var residentStyleCount: Int { ArtSpec.shirtCount }
     var carriedFileHeight: Int { villagerFrames(shirt:0)[0].height }
     func residentImage(style: Int, pose: ResidentPose) -> CGImage {

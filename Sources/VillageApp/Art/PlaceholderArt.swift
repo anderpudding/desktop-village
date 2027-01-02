@@ -178,8 +178,18 @@ final class PlaceholderArt: ArtProvider {
         let g = PixelCanvas(width: 13, height: 11), color = Pal.category(c)
         g.disc(6, 6, 3, color); g.rect(3, 4, 7, 3, color); g.rect(5, 9, 3, 2, shade(color, 0.75)); g.rect(5, 9, 3, 1, 0xf3e6d0)
         g.rect(3, 5, 1, 2, shade(color, 1.25))
+        Self.drawCart(g)
+        return g.image()
+    }
+
+    static let relicCart: CGImage = {
+        let g = PixelCanvas(width: 13, height: 5)
+        drawCart(g)
+        return g.image()
+    }()
+
+    private static func drawCart(_ g: PixelCanvas) {
         g.rect(1, 2, 11, 3, 0x9b6a3a); g.rect(1, 4, 11, 1, 0xb9864e); g.rect(12, 4, 1, 1, Pal.wood)
         for wx in [2, 8] { g.rect(wx, 0, 3, 3, 0x3a2a20); g.set(wx + 1, 1, 0x9b6a3a) }
-        return g.image()
     }
 }
