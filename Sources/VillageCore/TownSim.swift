@@ -302,7 +302,10 @@ public struct TownSim: Sendable {
     /// back any file they were carrying or fetching: it returns to the ground unclaimed.
     public mutating func configure(villagerCount: Int, minX: Double, maxX: Double) {
         if (minX.isFinite && minX != self.minX) || (maxX.isFinite && maxX != self.maxX)
-            || max(0,villagerCount) != people.count { endEncounter();clearVisits() }
+            || max(0,villagerCount) != people.count {
+            // In this order: a showing that is cut short here does not count as seen.
+            clearVisits();endEncounter()
+        }
         if minX.isFinite { self.minX = minX }
         if maxX.isFinite { self.maxX = maxX }
         self.maxX = max(self.maxX, self.minX)

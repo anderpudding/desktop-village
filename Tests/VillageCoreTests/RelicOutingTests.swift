@@ -147,6 +147,21 @@ private func townWithCarrier(_ relics: [String] = ["a", "b"]) throws -> (TownSim
         #expect(sim.carrier == nil)
     }
 
+    @Test(arguments: [false, true])
+    func anInterruptedNewRelicComesOutAgain(duringShowing: Bool) throws {
+        var sim = town(["a", "b"])
+        sim.configureRelics(["a", "b", "new"], village: home)
+        try #require(sim.run(atMost: 120) { $0.carrier != nil })
+        if duringShowing {
+            try #require(sim.run(atMost: 60) { $0.villagers.contains { $0.encounter?.showsRelic == true } })
+        }
+        #expect(sim.carrier?.relic == "new")
+        sim.configure(villagerCount: 10, minX: 0, maxX: 160)
+        #expect(sim.carrier == nil)
+        try #require(sim.run(atMost: 120) { $0.carrier != nil })
+        #expect(sim.carrier?.relic == "new")
+    }
+
     @Test func aCarrierWaitsForAFreeDoor() {
         var sim = town(["a", "b"], doors: [doors[0]])
         var last: VillagerState?, outings = 0
