@@ -13,6 +13,10 @@ public struct VillagerEncounter: Equatable, Sendable {
     public let elapsed: Double
     public let duration: Double
     public let isInitiator: Bool
+    /// The initiator has a relic and lets the other one see it.
+    public var showsRelic = false
+    /// The moment for an exclamation mark over the one who sees it.
+    public var isSurprised: Bool { showsRelic && !isInitiator && (0.2..<1.2).contains(elapsed) }
 }
 
 public struct TownEntrance: Equatable, Sendable {
@@ -110,6 +114,10 @@ public struct TownSim: Sendable {
     static let firstOutingWait = 60.0
     static let outingWaits = 180.0...300.0
     static let outingLimit = 45.0
+    /// A carrier strolls this long before looking for someone.
+    static let outingStroll = 8.0
+    static let showingTime = 3.0
+    static let talkingGap = 9.0...12.0
 
     private enum Mode: Sendable { case idle, fetching(Int), carrying(Int) }
     private enum Phase: Sendable { case falling, ground, claimed, carried }
@@ -141,6 +149,7 @@ public struct TownSim: Sendable {
         var first: Int, second: Int
         var elapsed = 0.0
         var duration: Double
+        var showsRelic = false
         func contains(_ id: Int) -> Bool { id == first || id == second }
     }
 
@@ -263,7 +272,8 @@ public struct TownSim: Sendable {
             let meeting = encounter.flatMap { pair -> VillagerEncounter? in
                 guard pair.contains(v.id) else { return nil }
                 return VillagerEncounter(partnerID:v.id == pair.first ? pair.second : pair.first,
-                                         elapsed:pair.elapsed,duration:pair.duration,isInitiator:v.id == pair.first)
+                                         elapsed:pair.elapsed,duration:pair.duration,isInitiator:v.id == pair.first,
+                                         showsRelic:pair.showsRelic)
             }
             return VillagerState(id: v.id, x: v.x, facing: v.facing, carrying: carried?.category,
                                  isWalking: v.walking, carryingBundle: carried?.isBundle ?? false,
@@ -469,7 +479,8 @@ public struct TownSim: Sendable {
     }
 
     private mutating func endEncounter() {
-        guard encounter != nil else { return }
+        guard let pair = encounter else { return }
+        if pair.showsRelic { outing?.shown = true }
         encounter = nil
         encounterWait = 1.8
     }
@@ -485,6 +496,7 @@ public struct TownSim: Sendable {
             else { pair.elapsed += dt; encounter = pair }
         }
         guard encounter == nil, encounterWait <= 0 else { return }
+        if showRelicIfMet() { return }
         var best: (Int,Int,Double)?
         for a in people.indices {
             guard case .idle = people[a].mode, people[a].id != outing?.resident, people[a].visit == nil, people[a].walking, people[a].socialCooldown <= 0,
@@ -493,7 +505,7 @@ public struct TownSim: Sendable {
                 guard case .idle = people[b].mode, people[b].id != outing?.resident, people[b].visit == nil, people[b].walking, people[b].socialCooldown <= 0,
                       let targetB = people[b].target else { continue }
                 let gap = abs(people[a].x-people[b].x)
-                guard (9...12).contains(gap) else { continue }
+                guard Self.talkingGap.contains(gap) else { continue }
                 let approaching = people[a].x < people[b].x
                     ? targetA > people[a].x && targetB < people[b].x
                     : targetA < people[a].x && targetB > people[b].x
@@ -507,6 +519,34 @@ public struct TownSim: Sendable {
         for i in [a,b] { people[i].walking = false;people[i].socialCooldown = Double.random(in:22...34,using:&rng) }
         people[a].facing = people[a].x < people[b].x ? 1 : -1
         people[b].facing = -people[a].facing
+    }
+
+    private func canSeeRelic(_ v: Villager) -> Bool {
+        guard case .idle = v.mode else { return false }
+        return v.visit == nil && v.id != outing?.resident
+    }
+
+    /// Unlike a greeting, this may also stop someone who is resting or has just talked.
+    private mutating func showRelicIfMet() -> Bool {
+        guard let outing, !outing.isOver, outing.elapsed >= Self.outingStroll,
+              let a = people.firstIndex(where: { $0.id == outing.resident }), people[a].visit == nil else { return false }
+        func gap(_ i: Int) -> Double { abs(people[i].x - people[a].x) }
+        guard let b = people.indices.filter({ canSeeRelic(people[$0]) && Self.talkingGap.contains(gap($0)) })
+            .min(by: { gap($0) < gap($1) }) else { return false }
+        encounter = Encounter(first: people[a].id, second: people[b].id, duration: Self.showingTime, showsRelic: true)
+        for i in [a, b] {
+            people[i].walking = false
+            people[i].socialCooldown = Double.random(in: 22...34, using: &rng)
+        }
+        people[a].facing = people[a].x < people[b].x ? 1 : -1
+        people[b].facing = -people[a].facing
+        return true
+    }
+
+    /// Just in front of the nearest resident who has time; nil when there is none.
+    private func placeToShowRelic(from x: Double) -> Double? {
+        guard let other = people.filter(canSeeRelic).min(by: { abs($0.x - x) < abs($1.x - x) }) else { return nil }
+        return [other.x - 10, other.x + 10].filter { (minX...maxX).contains($0) }.min { abs($0 - x) < abs($1 - x) }
     }
 
     private mutating func startVisitIfReady() {
@@ -576,10 +616,12 @@ public struct TownSim: Sendable {
     }
 
     private mutating func wander(_ pi: Int, _ dt: Double) {
+        let isCarrier = outing?.resident == people[pi].id
         if let t = people[pi].target {
             if move(pi, to: t, speed: TownSim.wanderSpeed, dt) {
                 people[pi].target = nil
                 rest(pi)
+                if isCarrier { people[pi].wait = min(people[pi].wait, 1) }
             }
             return
         }
@@ -587,6 +629,10 @@ public struct TownSim: Sendable {
         people[pi].wait -= dt
         if people[pi].wait <= 0 {
             let x = people[pi].x
+            if isCarrier, let outing, outing.elapsed >= Self.outingStroll, let place = placeToShowRelic(from: x) {
+                people[pi].target = place
+                return
+            }
             people[pi].target = clamp(x + Double.random(in: -40...40, using: &rng))
         }
     }

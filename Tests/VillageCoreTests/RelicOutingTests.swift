@@ -169,3 +169,89 @@ private func townWithCarrier(_ relics: [String] = ["a", "b"]) throws -> (TownSim
         }
     }
 }
+
+@Suite struct RelicShowingTests {
+    @Test func aCarrierShowsTheRelicOnceThenGoesHome() {
+        var sim = town(["a", "b", "c"])
+        var shows = 0, showsInOuting = 0, showing: [VillagerState]?, sinceShow: Double?
+        for _ in 0..<36_000 {
+            let pair = sim.villagers.filter { $0.encounter?.showsRelic == true }
+            if sim.carrier == nil { showsInOuting = 0; sinceShow = nil }
+            if !pair.isEmpty {
+                #expect(pair.count == 2)
+                let a = pair[0], b = pair[1]
+                #expect((9...12).contains(abs(a.x - b.x)))
+                #expect(a.facing == (a.x < b.x ? 1 : -1) && b.facing == -a.facing)
+                #expect(!a.isWalking && !b.isWalking)
+                if let showing { #expect(showing.map(\.x) == pair.map(\.x)) } else { shows += 1; showsInOuting += 1 }
+                #expect(showsInOuting == 1)
+                showing = pair
+            } else if showing != nil {
+                showing = nil; sinceShow = 0
+            }
+            if let since = sinceShow {
+                if since >= 5 { #expect(sim.carrier?.visit != nil) }
+                sinceShow = since + 0.05
+            }
+            _ = sim.step(dt: 0.05) { _ in 150 }
+        }
+        #expect(shows >= 3)
+    }
+
+    @Test func onlyTheViewerIsSurprised() throws {
+        var (sim, _) = try townWithCarrier()
+        try #require(sim.run(atMost: 2000) { $0.villagers.contains { $0.encounter?.showsRelic == true } })
+        var surprised = 0
+        for _ in 0..<100 {
+            let marked = sim.villagers.filter { $0.encounter?.isSurprised == true }
+            #expect(marked.count <= 1)
+            if let viewer = marked.first {
+                surprised += 1
+                #expect(viewer.relic == nil)
+                #expect(sim.carrier?.id == viewer.encounter?.partnerID)
+                #expect(sim.carrier?.encounter?.isInitiator == true)
+            }
+            _ = sim.step(dt: 0.05) { _ in 150 }
+        }
+        #expect((18...22).contains(surprised))
+    }
+
+    @Test func ordinaryGreetingsHaveNoSurprise() {
+        var sim = town([]), greetings = 0
+        for _ in 0..<12_000 {
+            for meeting in sim.villagers.compactMap(\.encounter) {
+                greetings += 1
+                #expect(!meeting.showsRelic && !meeting.isSurprised)
+            }
+            _ = sim.step(dt: 0.05) { _ in 150 }
+        }
+        #expect(greetings > 0)
+    }
+
+    @Test func restingResidentsCanBeShown() {
+        var resting = 0
+        for seed in UInt64(17)...26 {
+            var sim = town(["a", "b"], seed: seed), before = sim.villagers, wasShowing = false
+            for _ in 0..<12_000 {
+                let viewer = sim.villagers.first { $0.encounter?.showsRelic == true && $0.relic == nil }
+                if let viewer, !wasShowing, before.first(where: { $0.id == viewer.id })?.isWalking == false { resting += 1 }
+                wasShowing = viewer != nil
+                before = sim.villagers
+                _ = sim.step(dt: 0.05) { _ in 150 }
+            }
+        }
+        #expect(resting > 0)
+    }
+
+    @Test func workEndsTheShowing() throws {
+        var (sim, _) = try townWithCarrier()
+        try #require(sim.run(atMost: 2000) { $0.villagers.contains { $0.encounter?.showsRelic == true } })
+        let viewer = try #require(sim.villagers.first { $0.encounter?.showsRelic == true && $0.relic == nil })
+        let dropped = sim.dropFile(category: .music, fromX: viewer.x, fromHeight: 0, landingX: viewer.x)
+        #expect(dropped)
+        _ = sim.step(dt: 0.05) { _ in 150 }
+        #expect(sim.villagers.allSatisfy { $0.encounter?.showsRelic != true })
+        #expect(sim.villagers.first { $0.id == viewer.id }?.carrying == .music)
+        #expect(sim.carrier != nil)
+    }
+}
